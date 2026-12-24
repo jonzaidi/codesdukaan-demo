@@ -1435,6 +1435,62 @@ button:active,.btn:active{transform:translateY(0) scale(.99)}
 .seo-reset-btn{margin-top:6px}
 .pe-var-img-hint{font-size:12px;margin:8px 0 0}
 
+
+/* ================= add-product modal redesign ================= */
+.np-hero{display:flex;align-items:center;gap:14px;padding:18px 22px 15px;border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,rgba(176,84,240,.13),transparent 95%);flex:0 0 auto}
+.np-hero .np-ico{width:46px;height:46px;flex:0 0 auto;border-radius:13px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;box-shadow:0 8px 24px rgba(176,84,240,.4)}
+.np-hero .np-t{font-family:var(--ff-heading);font-weight:800;font-size:21px;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.np-hero .np-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.np-body{padding:16px 22px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex:1 1 auto;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(176,84,240,.45) transparent}
+.np-section{border:1px solid var(--line-soft);border-radius:14px;background:rgba(16,10,24,.55);padding:14px 15px 16px}
+.np-section-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.np-section-n{width:23px;height:23px;flex:0 0 auto;border-radius:7px;background:var(--brand-soft);color:#e7bdff;display:grid;place-items:center;font-family:var(--ff-heading);font-weight:800;font-size:12px}
+.np-section-t{font-family:var(--ff-heading);font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:#e9dff0}
+.np-section-h{font-size:11.5px;color:var(--muted);margin-left:auto;font-weight:500;letter-spacing:.02em;text-transform:none}
+.np-upload{display:flex;align-items:center;gap:12px;border:1.5px dashed rgba(176,84,240,.42);border-radius:12px;padding:10px 12px;background:rgba(176,84,240,.06);cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
+.np-upload:hover{border-color:var(--brand);background:rgba(176,84,240,.11)}
+.np-upload:active{transform:scale(.985)}
+.np-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.np-upload-ico{width:40px;height:40px;flex:0 0 auto;border-radius:10px;background:rgba(176,84,240,.18);color:#e7bdff;display:grid;place-items:center}
+.np-upload-body b{display:block;font-size:13.5px;color:#ece3f2;font-weight:700}
+.np-upload-body small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.np-banner-preview{display:grid;place-items:center;width:74px;height:74px;border-radius:12px;overflow:hidden;border:1px solid var(--line-soft);background:var(--raised);flex:0 0 auto}
+.np-banner-preview img{width:100%;height:100%;object-fit:cover}
+.np-banner-preview .ph{display:grid;place-items:center;width:100%;height:100%;color:var(--muted)}
+.np-var-row{display:grid;grid-template-columns:30px minmax(110px,1.2fr) 1.3fr 96px;gap:9px;align-items:center;border:1px solid var(--line-soft);border-radius:11px;padding:8px 10px;background:rgba(26,17,34,.55)}
+.np-var-i{width:26px;height:26px;flex:0 0 auto;border-radius:8px;background:var(--raised);color:#d9c7ea;display:grid;place-items:center;font-family:var(--ff-heading);font-weight:800;font-size:13px}
+.np-var-lbl{font-size:13.5px;color:#e4dcee;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-file{position:relative;margin:0}
+.np-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.np-file-btn{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:1px solid var(--field);border-radius:9px;background:var(--page);color:#dcd6e6;font-size:12.5px;font-weight:700;cursor:pointer;transition:border-color .15s,color .15s;letter-spacing:.03em}
+.np-file-btn:hover{border-color:var(--brand);color:#e7bdff}
+@media(max-width:640px){.np-var-row{grid-template-columns:28px 1fr}.np-var-row .np-file{grid-column:span 2}.np-var-row select{grid-column:2/-1}}
+.np-foot{flex:0 0 auto;padding:13px 22px 15px;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--page);border-top:1px solid rgba(176,84,240,.22)}
+.np-foot .hint{font-size:12px;color:var(--muted);flex:1;min-width:0;line-height:1.4}
+.np-foot .hint b{color:#e2d5ee}
+.np-foot .np-actions{display:flex;gap:9px;flex:0 0 auto}
+.np-seg{display:flex;gap:6px;flex-wrap:wrap}
+.np-seg .chip{cursor:pointer}
+.upld-style{display:flex;align-items:center;gap:10px;border:1.5px dashed rgba(176,84,240,.42);border-radius:12px;padding:9px 12px;background:rgba(176,84,240,.06);cursor:pointer;transition:border-color .15s,background .15s}
+.upld-style:hover{border-color:var(--brand);background:rgba(176,84,240,.11)}
+.upld-style input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upld-style .upld-ico{width:36px;height:36px;flex:0 0 auto;border-radius:9px;background:rgba(176,84,240,.18);color:#e7bdff;display:grid;place-items:center}
+.upld-style b{display:block;font-size:13.5px;color:#ece3f2}
+.upld-style small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+
+
+/* ================= add-product modal shell ================= */
+.np-modal-shell{width:min(760px,100%)!important;padding:0!important;max-height:92vh;overflow:hidden;display:flex;flex-direction:column}
+.np-blurb-row{margin-top:12px}
+.np-hint{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.np-hint a{color:var(--brand);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(176,84,240,.35);transition:border-color .15s}
+.np-hint a:hover{border-color:var(--brand)}
+.np-banner-grid{display:flex;gap:14px;align-items:stretch}
+.np-banner-grid .np-banner-preview{align-self:center}
+.np-var-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.np-var-list:empty{display:none}
+@media(max-width:640px){.np-banner-grid{flex-direction:column}.np-banner-preview{margin:0 auto}}
+
 @media(max-width:640px){.cd-auth-hero{align-items:flex-start;padding:25px 0 18px;gap:12px}.cd-auth-mark{width:45px;height:45px;flex-basis:45px;border-radius:13px}.cd-auth-hero h1{font-size:28px}.cd-auth-hero p:last-child{font-size:13.5px}.cd-auth-columns{grid-template-columns:minmax(0,1fr);gap:12px}.cd-auth-card{padding:19px}.cd-auth-card-head h2{font-size:19px}.acc-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-panel{padding:16px}.reserve-flow-card{padding:13px}}
 @media(prefers-reduced-motion:reduce){#app.page-leave,#app.page-enter{animation:none!important}button:hover,.btn:hover,.acc-nav button:hover{transform:none}button,a,.btn,.field,.co-card,.acc-panel,.stat-card,.info-cell,.order-row,.voucher,.page-card,.product-card,.deal-card{transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -1498,6 +1554,7 @@ const IC = (() => {
     facebook:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
     link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
     package:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
     ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
     tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
@@ -4646,6 +4703,15 @@ function wireSeoBlock(prefix, p, customTitle, customDesc, customKw){
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => syncSeoPreview(prefix, p, customTitle, customDesc, customKw)); });
   syncSeoPreview(prefix, p, customTitle, customDesc, customKw);
 }
+function syncBannerPreview(){
+  const box = document.getElementById('np-banner-preview');
+  if (!box) return;
+  const sel = document.getElementById('np-img');
+  if (sel && sel.dataset.uploadedImage){ box.innerHTML = `<img src="${sel.dataset.uploadedImage}" alt="">`; return; }
+  const v = sel ? sel.value : '';
+  const url = v ? (IMG[v] || '') : '';
+  box.innerHTML = url ? `<img src="${url}" alt="">` : `<div class="ph">${IC('image',24)}</div>`;
+}
 function renderNewVariantImages(){
   const ta = document.getElementById('np-vars');
   const wrap = document.getElementById('np-var-images');
@@ -4655,8 +4721,8 @@ function renderNewVariantImages(){
   wrap.querySelectorAll('[data-np-vimage-i]').forEach(sel => { if (sel.value) saved[sel.dataset.npVimageI] = sel.value; });
   wrap.innerHTML = lines.length ? lines.map((ln, i) => {
     const label = (ln.split('|')[0] || '').trim() || 'Option ' + (i + 1);
-    return `<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(label)}</span><select class="field" data-np-vimage-i="${i}">${imageOptions(saved[i] || '')}</select><input class="field" type="file" accept="image/*" data-image-upload="new-variant" data-idx="${i}" aria-label="Upload image for ${esc(label)}"></div>`;
-  }).join('') : `<p class="muted" style="font-size:12.5px;margin:6px 0 0">Add a variant line above — one row per variant, inherited artwork unless you override it.</p>`;
+    return `<div class="np-var-row"><span class="np-var-i">${i + 1}</span><span class="np-var-lbl" title="${esc(label)}">${esc(label)}</span><select class="field" data-np-vimage-i="${i}" aria-label="Artwork for ${esc(label)}">${imageOptions(saved[i] || '')}</select><label class="np-file"><input type="file" accept="image/*" data-image-upload="new-variant" data-idx="${i}" aria-label="Upload artwork for ${esc(label)}"><span class="np-file-btn">${IC('image',13)} Upload</span></label></div>`;
+  }).join('') : '';
 }
 
 /* ----- products & categories ----- */
@@ -4761,49 +4827,77 @@ function admOpenEdit(pid){
 }
 function admOpenNew(){
   const cats = DATA.CATS.filter(c=>!c.hidden).map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join('');
+  const imgOptions = Object.keys(IMG).filter(k => k !== 'icon' && k !== 'logo').map(k => `<option value="${k}">${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('');
   ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Add product">
     <div class="m-back" data-act="close-ov"></div>
-    <div class="modal" style="width:min(720px,100%)">
-      <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',16)}</button>
-      <div class="adm-modal">
-        <h3 class="adm-mtitle">${IC('plus',18)} Add product</h3>
-        <div class="form-grid">
-          <div><label class="field-label" for="np-name">Name *</label><input class="field" id="np-name" placeholder="e.g. Valorant Points"></div>
-          <div><label class="field-label" for="np-cat">Category *</label><select class="field" id="np-cat">${cats}</select></div>
-          <div><label class="field-label" for="np-platform">Platform</label><input class="field" id="np-platform" placeholder="e.g. Riot Games"></div>
-          <div><label class="field-label" for="np-region">Region</label><input class="field" id="np-region" placeholder="e.g. Pakistan" value="Pakistan"></div>
-          <div><label class="field-label" for="np-tag">Badge</label><input class="field" id="np-tag" value="TOP-UP"></div>
+    <div class="modal np-modal-shell" role="document">
+      <div class="np-hero">
+        <span class="np-ico">${IC('plus',22)}</span>
+        <div>
+          <div class="np-t">Add product</div>
+          <div class="np-sub">Create a new product in the catalogue — artwork, pricing, stock & SEO</div>
         </div>
-        <label class="field-label" style="margin-top:10px">Banner image</label>
-        <div class="form-grid"><select class="field" id="np-img">${Object.keys(IMG).filter(k => k !== 'icon' && k !== 'logo').map(k => `<option value="${k}">${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('')}</select><label class="field-label">Upload banner image <input class="field" type="file" accept="image/*" data-image-upload="new-product" aria-label="Upload banner image"></label></div>
-        <label class="field-label" for="np-blurb" style="margin-top:10px">Short blurb</label>
-        <input class="field" id="np-blurb" placeholder="One-line description shown on the product page">
-        <label class="field-label" for="np-vars" style="margin-top:12px">Variants & prices — one per line: <b style="color:#ddd">Label | Price (PKR)</b></label>
-        <textarea class="field" id="np-vars" placeholder="100 Points | 950&#10;500 Points | 4500&#10;1000 Points | 8800" style="min-height:100px"></textarea>
-        <label class="field-label" style="margin-top:12px">Variation images</label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">One row per variant. Leaving a row empty inherits the banner image.</p>
-        <div class="pe-vars" id="np-var-images"></div>
-        <p class="muted" style="font-size:12.5px;margin:12px 0 0"><b style="color:#ddd">Stock & licence keys:</b> new products start empty — stock = the keys available in the pool per variant. Add keys under <a href="#/admin?tab=keys" data-act="close-ov" style="color:var(--brand)">Licence keys</a> after creating the product; each variant's stock will then show automatically.</p>
-        <label class="field-label" style="margin-top:16px">SEO meta details</label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines. Leave blank to auto-generate from the name and blurb.</p>
-        <div class="seo-grid">
-          <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
-          <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
-          <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
+        <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',17)}</button>
+      </div>
+      <div class="np-body">
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">1</span><span class="np-section-t">Basics</span><span class="np-section-h">Name, category & identity</span></div>
+          <div class="form-grid" style="margin-top:0">
+            <div><label class="field-label" for="np-name">Name *</label><input class="field" id="np-name" placeholder="e.g. Valorant Points" autocomplete="off"></div>
+            <div><label class="field-label" for="np-cat">Category *</label><select class="field" id="np-cat">${cats}</select></div>
+            <div><label class="field-label" for="np-platform">Platform</label><input class="field" id="np-platform" placeholder="e.g. Riot Games" autocomplete="off"></div>
+            <div><label class="field-label" for="np-region">Region</label><input class="field" id="np-region" placeholder="e.g. Pakistan" value="Pakistan" autocomplete="off"></div>
+            <div class="fg-full"><label class="field-label" for="np-tag">Badge</label><input class="field" id="np-tag" value="TOP-UP" placeholder="TOP-UP" autocomplete="off"></div>
+          </div>
+          <div class="np-blurb-row">
+            <label class="field-label" for="np-blurb" style="margin-bottom:6px">Short blurb</label>
+            <input class="field" id="np-blurb" placeholder="One-line description shown on the product page" autocomplete="off">
+          </div>
         </div>
-        <div id="np-seo-preview"></div>
-        <div class="tag-row" style="margin-top:14px">
-          <button class="btn" data-act="adm-np-save">${IC('check',16)} Create product</button>
-          <button class="btn btn-ghost" data-act="close-ov">Cancel</button>
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">2</span><span class="np-section-t">Banner image</span><span class="np-section-h">Shown on the storefront</span></div>
+          <div class="np-banner-grid">
+            <div class="np-banner-preview" id="np-banner-preview"><div class="ph">${IC('image',24)}</div></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+              <select class="field" id="np-img">${imgOptions}</select>
+              <label class="np-upload" for="np-img-file">
+                <input type="file" id="np-img-file" accept="image/*" data-image-upload="new-product" data-target="np-banner-preview" aria-label="Upload banner image">
+                <span class="np-upload-ico">${IC('image',20)}</span>
+                <span class="np-upload-body"><b>Upload a custom image</b><small>Click to upload · PNG/JPG/WebP · stored in this browser</small></span>
+              </label>
+            </div>
+          </div>
         </div>
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">3</span><span class="np-section-t">Variants & prices</span><span class="np-section-h">Stock comes from the pool</span></div>
+          <label class="field-label" for="np-vars">One per line — <b style="color:#ddd">Label | Price (PKR)</b></label>
+          <textarea class="field" id="np-vars" placeholder="100 Points | 950&#10;500 Points | 4500&#10;1000 Points | 8800" style="min-height:84px"></textarea>
+          <div class="np-var-list" id="np-var-images"></div>
+          <p class="np-hint"><b>Stock & licence keys:</b> new products start empty — stock = keys available in the pool per variant. Add keys under <a href="#/admin?tab=keys" data-act="close-ov">Licence keys</a> after creating the product.</p>
+        </div>
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">4</span><span class="np-section-t">SEO meta details</span><span class="np-section-h">Optional · auto-generated when blank</span></div>
+          <div class="seo-grid" style="margin-top:0">
+            <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120" autocomplete="off"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
+            <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200" autocomplete="off"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
+            <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
+          </div>
+          <div id="np-seo-preview"></div>
+        </div>
+      </div>
+      <div class="np-foot">
+        <span class="hint">Nothing is taken live until you press <b>Create</b> — changes apply immediately to the store afterwards.</span>
+        <span class="np-actions"><button class="btn btn-ghost" data-act="close-ov">Cancel</button><button class="btn" data-act="adm-np-save">${IC('check',16)} Create product</button></span>
       </div>
     </div>
   </div>`;
   document.body.style.overflow = 'hidden';
+  syncBannerPreview();
   const ta = document.getElementById('np-vars');
   ta.addEventListener('input', renderNewVariantImages);
   renderNewVariantImages();
   wireSeoBlock('np', {name: 'Product name', desc: '', blurb: '', slug: null}, 'Product name — CodesDukaan.pk', 'Short SEO-friendly summary shown in search results');
+  document.getElementById('np-img').addEventListener('change', () => { const sel = document.getElementById('np-img'); delete sel.dataset.uploadedImage; syncBannerPreview(); });
 }
 function admSaveProduct(pid){
   const p = DATA.PRODUCTS.find(x => x.id === pid); if (!p) return;
@@ -5303,7 +5397,7 @@ document.addEventListener('change', async e=>{
   const scale=Math.min(1,maxDim/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
   const packed=canvas.toDataURL('image/webp',.75);
   if(input.dataset.imageUpload==='product'){const sel=document.getElementById('pe-image'); if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
-  if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed;}
+  if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed; syncBannerPreview();}
   if(input.dataset.imageUpload==='variant'){const sel=document.querySelector(`[data-pe-vimage="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='new-variant'){const sel=document.querySelector(`[data-np-vimage-i="${CSS.escape(input.dataset.idx)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='category'){const sel=document.getElementById('cat-image');if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}

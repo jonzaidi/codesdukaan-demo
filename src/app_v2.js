@@ -1155,6 +1155,15 @@ function wireSeoBlock(prefix, p, customTitle, customDesc, customKw){
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => syncSeoPreview(prefix, p, customTitle, customDesc, customKw)); });
   syncSeoPreview(prefix, p, customTitle, customDesc, customKw);
 }
+function syncBannerPreview(){
+  const box = document.getElementById('np-banner-preview');
+  if (!box) return;
+  const sel = document.getElementById('np-img');
+  if (sel && sel.dataset.uploadedImage){ box.innerHTML = `<img src="${sel.dataset.uploadedImage}" alt="">`; return; }
+  const v = sel ? sel.value : '';
+  const url = v ? (IMG[v] || '') : '';
+  box.innerHTML = url ? `<img src="${url}" alt="">` : `<div class="ph">${IC('image',24)}</div>`;
+}
 function renderNewVariantImages(){
   const ta = document.getElementById('np-vars');
   const wrap = document.getElementById('np-var-images');
@@ -1164,8 +1173,8 @@ function renderNewVariantImages(){
   wrap.querySelectorAll('[data-np-vimage-i]').forEach(sel => { if (sel.value) saved[sel.dataset.npVimageI] = sel.value; });
   wrap.innerHTML = lines.length ? lines.map((ln, i) => {
     const label = (ln.split('|')[0] || '').trim() || 'Option ' + (i + 1);
-    return `<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(label)}</span><select class="field" data-np-vimage-i="${i}">${imageOptions(saved[i] || '')}</select><input class="field" type="file" accept="image/*" data-image-upload="new-variant" data-idx="${i}" aria-label="Upload image for ${esc(label)}"></div>`;
-  }).join('') : `<p class="muted" style="font-size:12.5px;margin:6px 0 0">Add a variant line above — one row per variant, inherited artwork unless you override it.</p>`;
+    return `<div class="np-var-row"><span class="np-var-i">${i + 1}</span><span class="np-var-lbl" title="${esc(label)}">${esc(label)}</span><select class="field" data-np-vimage-i="${i}" aria-label="Artwork for ${esc(label)}">${imageOptions(saved[i] || '')}</select><label class="np-file"><input type="file" accept="image/*" data-image-upload="new-variant" data-idx="${i}" aria-label="Upload artwork for ${esc(label)}"><span class="np-file-btn">${IC('image',13)} Upload</span></label></div>`;
+  }).join('') : '';
 }
 
 /* ----- products & categories ----- */
@@ -1270,49 +1279,77 @@ function admOpenEdit(pid){
 }
 function admOpenNew(){
   const cats = DATA.CATS.filter(c=>!c.hidden).map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join('');
+  const imgOptions = Object.keys(IMG).filter(k => k !== 'icon' && k !== 'logo').map(k => `<option value="${k}">${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('');
   ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Add product">
     <div class="m-back" data-act="close-ov"></div>
-    <div class="modal" style="width:min(720px,100%)">
-      <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',16)}</button>
-      <div class="adm-modal">
-        <h3 class="adm-mtitle">${IC('plus',18)} Add product</h3>
-        <div class="form-grid">
-          <div><label class="field-label" for="np-name">Name *</label><input class="field" id="np-name" placeholder="e.g. Valorant Points"></div>
-          <div><label class="field-label" for="np-cat">Category *</label><select class="field" id="np-cat">${cats}</select></div>
-          <div><label class="field-label" for="np-platform">Platform</label><input class="field" id="np-platform" placeholder="e.g. Riot Games"></div>
-          <div><label class="field-label" for="np-region">Region</label><input class="field" id="np-region" placeholder="e.g. Pakistan" value="Pakistan"></div>
-          <div><label class="field-label" for="np-tag">Badge</label><input class="field" id="np-tag" value="TOP-UP"></div>
+    <div class="modal np-modal-shell" role="document">
+      <div class="np-hero">
+        <span class="np-ico">${IC('plus',22)}</span>
+        <div>
+          <div class="np-t">Add product</div>
+          <div class="np-sub">Create a new product in the catalogue — artwork, pricing, stock & SEO</div>
         </div>
-        <label class="field-label" style="margin-top:10px">Banner image</label>
-        <div class="form-grid"><select class="field" id="np-img">${Object.keys(IMG).filter(k => k !== 'icon' && k !== 'logo').map(k => `<option value="${k}">${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('')}</select><label class="field-label">Upload banner image <input class="field" type="file" accept="image/*" data-image-upload="new-product" aria-label="Upload banner image"></label></div>
-        <label class="field-label" for="np-blurb" style="margin-top:10px">Short blurb</label>
-        <input class="field" id="np-blurb" placeholder="One-line description shown on the product page">
-        <label class="field-label" for="np-vars" style="margin-top:12px">Variants & prices — one per line: <b style="color:#ddd">Label | Price (PKR)</b></label>
-        <textarea class="field" id="np-vars" placeholder="100 Points | 950&#10;500 Points | 4500&#10;1000 Points | 8800" style="min-height:100px"></textarea>
-        <label class="field-label" style="margin-top:12px">Variation images</label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">One row per variant. Leaving a row empty inherits the banner image.</p>
-        <div class="pe-vars" id="np-var-images"></div>
-        <p class="muted" style="font-size:12.5px;margin:12px 0 0"><b style="color:#ddd">Stock & licence keys:</b> new products start empty — stock = the keys available in the pool per variant. Add keys under <a href="#/admin?tab=keys" data-act="close-ov" style="color:var(--brand)">Licence keys</a> after creating the product; each variant's stock will then show automatically.</p>
-        <label class="field-label" style="margin-top:16px">SEO meta details</label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines. Leave blank to auto-generate from the name and blurb.</p>
-        <div class="seo-grid">
-          <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
-          <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
-          <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
+        <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',17)}</button>
+      </div>
+      <div class="np-body">
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">1</span><span class="np-section-t">Basics</span><span class="np-section-h">Name, category & identity</span></div>
+          <div class="form-grid" style="margin-top:0">
+            <div><label class="field-label" for="np-name">Name *</label><input class="field" id="np-name" placeholder="e.g. Valorant Points" autocomplete="off"></div>
+            <div><label class="field-label" for="np-cat">Category *</label><select class="field" id="np-cat">${cats}</select></div>
+            <div><label class="field-label" for="np-platform">Platform</label><input class="field" id="np-platform" placeholder="e.g. Riot Games" autocomplete="off"></div>
+            <div><label class="field-label" for="np-region">Region</label><input class="field" id="np-region" placeholder="e.g. Pakistan" value="Pakistan" autocomplete="off"></div>
+            <div class="fg-full"><label class="field-label" for="np-tag">Badge</label><input class="field" id="np-tag" value="TOP-UP" placeholder="TOP-UP" autocomplete="off"></div>
+          </div>
+          <div class="np-blurb-row">
+            <label class="field-label" for="np-blurb" style="margin-bottom:6px">Short blurb</label>
+            <input class="field" id="np-blurb" placeholder="One-line description shown on the product page" autocomplete="off">
+          </div>
         </div>
-        <div id="np-seo-preview"></div>
-        <div class="tag-row" style="margin-top:14px">
-          <button class="btn" data-act="adm-np-save">${IC('check',16)} Create product</button>
-          <button class="btn btn-ghost" data-act="close-ov">Cancel</button>
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">2</span><span class="np-section-t">Banner image</span><span class="np-section-h">Shown on the storefront</span></div>
+          <div class="np-banner-grid">
+            <div class="np-banner-preview" id="np-banner-preview"><div class="ph">${IC('image',24)}</div></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+              <select class="field" id="np-img">${imgOptions}</select>
+              <label class="np-upload" for="np-img-file">
+                <input type="file" id="np-img-file" accept="image/*" data-image-upload="new-product" data-target="np-banner-preview" aria-label="Upload banner image">
+                <span class="np-upload-ico">${IC('image',20)}</span>
+                <span class="np-upload-body"><b>Upload a custom image</b><small>Click to upload · PNG/JPG/WebP · stored in this browser</small></span>
+              </label>
+            </div>
+          </div>
         </div>
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">3</span><span class="np-section-t">Variants & prices</span><span class="np-section-h">Stock comes from the pool</span></div>
+          <label class="field-label" for="np-vars">One per line — <b style="color:#ddd">Label | Price (PKR)</b></label>
+          <textarea class="field" id="np-vars" placeholder="100 Points | 950&#10;500 Points | 4500&#10;1000 Points | 8800" style="min-height:84px"></textarea>
+          <div class="np-var-list" id="np-var-images"></div>
+          <p class="np-hint"><b>Stock & licence keys:</b> new products start empty — stock = keys available in the pool per variant. Add keys under <a href="#/admin?tab=keys" data-act="close-ov">Licence keys</a> after creating the product.</p>
+        </div>
+        <div class="np-section">
+          <div class="np-section-head"><span class="np-section-n">4</span><span class="np-section-t">SEO meta details</span><span class="np-section-h">Optional · auto-generated when blank</span></div>
+          <div class="seo-grid" style="margin-top:0">
+            <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120" autocomplete="off"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
+            <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200" autocomplete="off"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
+            <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
+          </div>
+          <div id="np-seo-preview"></div>
+        </div>
+      </div>
+      <div class="np-foot">
+        <span class="hint">Nothing is taken live until you press <b>Create</b> — changes apply immediately to the store afterwards.</span>
+        <span class="np-actions"><button class="btn btn-ghost" data-act="close-ov">Cancel</button><button class="btn" data-act="adm-np-save">${IC('check',16)} Create product</button></span>
       </div>
     </div>
   </div>`;
   document.body.style.overflow = 'hidden';
+  syncBannerPreview();
   const ta = document.getElementById('np-vars');
   ta.addEventListener('input', renderNewVariantImages);
   renderNewVariantImages();
   wireSeoBlock('np', {name: 'Product name', desc: '', blurb: '', slug: null}, 'Product name — CodesDukaan.pk', 'Short SEO-friendly summary shown in search results');
+  document.getElementById('np-img').addEventListener('change', () => { const sel = document.getElementById('np-img'); delete sel.dataset.uploadedImage; syncBannerPreview(); });
 }
 function admSaveProduct(pid){
   const p = DATA.PRODUCTS.find(x => x.id === pid); if (!p) return;
@@ -1812,7 +1849,7 @@ document.addEventListener('change', async e=>{
   const scale=Math.min(1,maxDim/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
   const packed=canvas.toDataURL('image/webp',.75);
   if(input.dataset.imageUpload==='product'){const sel=document.getElementById('pe-image'); if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
-  if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed;}
+  if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed; syncBannerPreview();}
   if(input.dataset.imageUpload==='variant'){const sel=document.querySelector(`[data-pe-vimage="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='new-variant'){const sel=document.querySelector(`[data-np-vimage-i="${CSS.escape(input.dataset.idx)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='category'){const sel=document.getElementById('cat-image');if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
