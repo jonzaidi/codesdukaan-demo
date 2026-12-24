@@ -298,7 +298,9 @@ function render(skipRouteExit=false){
   if(view.after)view.after();
   bindGlobal();
   observeReveals();
-  document.title=(view.title?view.title+' — ':'')+'CodesDukaan.pk · Buy Digital Codes in Pakistan';
+  const seo = view && view.seo ? view.seo : null;
+  document.title = seo && seo.title ? seo.title : (view.title?view.title+' — ':'')+'CodesDukaan.pk · Buy Digital Codes in Pakistan';
+  setSeoTags(seo);
 }
 /* reveal-on-scroll */
 let io = null;
@@ -307,6 +309,29 @@ function observeReveals(){
   if (!('IntersectionObserver' in window)) { document.querySelectorAll('.reveal').forEach(e => e.classList.add('in')); return; }
   io = new IntersectionObserver(ents => ents.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .08, rootMargin: '0px 0px -6% 0px'});
   document.querySelectorAll('.reveal').forEach(e => io.observe(e));
+}
+
+/* ---------- SEO meta ---------- */
+const DEFAULT_META_DESC = 'Buy PlayStation, Xbox, Steam, Nintendo, iTunes gift cards, PUBG UC, Robux, game top-ups and software keys in Pakistan. Instant delivery, best rates.';
+function setSeoTags(seo){
+  const desc = (seo && seo.description) ? seo.description : DEFAULT_META_DESC;
+  const m = document.querySelector('meta[name="description"]');
+  if (m) m.setAttribute('content', desc);
+  let kw = document.querySelector('meta[name="keywords"]');
+  if (seo && seo.keywords){
+    if (!kw){ kw = document.createElement('meta'); kw.setAttribute('name', 'keywords'); document.head.appendChild(kw); }
+    kw.setAttribute('content', seo.keywords);
+  } else if (kw) kw.remove();
+  const setOg = (prop, content) => {
+    let el = document.querySelector(`meta[property="${prop}"]`);
+    if (!content){ if (el) el.remove(); return; }
+    if (!el){ el = document.createElement('meta'); el.setAttribute('property', prop); document.head.appendChild(el); }
+    el.setAttribute('content', content);
+  };
+  setOg('og:title', seo && seo.title ? seo.title : undefined);
+  setOg('og:description', desc);
+  setOg('og:type', 'website');
+  setOg('og:site_name', 'CodesDukaan');
 }
 
 /* ---------- small UI atoms ---------- */
