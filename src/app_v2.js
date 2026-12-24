@@ -191,6 +191,7 @@ function applyAdminEdits(){
     if (ov.cat) p.cat = ov.cat;
     if (ov.image) p.image = ov.image;
     if (ov.vimages) p.vimages = Object.assign({}, ov.vimages);
+    if (ov.seo) p.seo = Object.assign({}, ov.seo);
     if (p.vars.length){ const baseImage=(p.image && p.image!=='__original__')?(p.image.startsWith('data:')?'':p.image):p.img; p.vimages=Object.assign(Object.fromEntries(p.vars.map(v=>[v.id,baseImage])),p.vimages||{}); }
     if (ov.hidden !== undefined) p.hidden = !!ov.hidden;
     if (ov.coming !== undefined) p.coming = !!ov.coming;
@@ -210,7 +211,7 @@ function applyAdminEdits(){
     if(ov.name)cp.name=ov.name; if(ov.cat)cp.cat=ov.cat; if(ov.image)cp.image=ov.image;
     if(ov.hidden!==undefined)cp.hidden=!!ov.hidden; if(ov.coming!==undefined)cp.coming=!!ov.coming;
     if(ov.prices)for(const v of cp.vars)if(ov.prices[v.id]!==undefined)v.p=Math.max(0,+ov.prices[v.id]||0);
-    if(ov.vimages)cp.vimages=Object.assign({},ov.vimages);
+    if(ov.vimages)cp.vimages=Object.assign({},ov.vimages); if(ov.seo)cp.seo=Object.assign({},ov.seo);
     if(cp.vars.length){const bi=(cp.image&&cp.image!=='__original__')?(cp.image.startsWith('data:')?'':cp.image):cp.img;cp.vimages=Object.assign(Object.fromEntries(cp.vars.map(v=>[v.id,bi])),cp.vimages||{});}
     if (!cp.hidden && cp.vars.length){
       const ps = cp.vars.map(v => v.p).filter(n => n > 0);
@@ -895,6 +896,9 @@ function admOverview(){
   const walletLiab = Object.values(S.wallets || {}).reduce((a, w) => a + (w.balance || 0), 0);
   const lowStock = [];
   for (const p of CATALOG()) for (const v of p.vars) if ((!p.coming && !p.quote_only) && v.p) { const arr = S.keys[v.id] || []; if (!arr.some(k => !k.usedBy)) lowStock.push(`${p.name} — ${VLABEL(p, v)}`); }
+  const lowStockPlain = [];
+  for (const p of CATALOG()) for (const v of p.vars) if ((!p.coming && !p.quote_only) && v.p) { const st = variantStock(v.id); if (st.total && st.avail <= 1) lowStockPlain.push({p, v, st}); }
+  lowStockPlain.sort((a, b) => a.st.avail - b.st.avail);
   return `<h3>Overview</h3>
   <div class="stat-grid">
     <div class="stat-card"><span class="sc-ico">${IC('coins',19)}</span><b>${fmtPKR(revenue)}</b><span>Confirmed revenue</span></div>
@@ -921,6 +925,10 @@ function admOverview(){
         <div class="health-line">${IC('tag',15)} Active coupons: <b>${Object.keys(couponsAll()).length}</b></div>
         <div class="health-line">${IC('package',15)} Products live: <b>${CATALOG().filter(p => !p.coming).length}</b> · hidden: <b>${DATA.PRODUCTS.filter(p => p.hidden).length}</b></div>
       </div>
+      ${lowStockPlain.length ? `<div class="ky-head" style="margin-top:12px;margin-bottom:0">
+        <label class="field-label" style="margin:0">Lowest stock variants</label>
+        <div class="pe-stock">${lowStockPlain.slice(0, 5).map(x => `<a class="pe-stock-row" href="#/admin?tab=keys&p=${x.p.id}&v=${x.v.id}" style="text-decoration:none;color:inherit"><span>${esc(x.p.name)} — ${esc(VLABEL(x.p, x.v))}</span>${x.st.avail === 0 ? '<span class="chip chip-warn">Out of stock</span>' : `<span class="chip chip-ok">${x.st.avail} left</span>`}</a>`).join('')}</div>
+      </div>` : ''}
       ${lowStock.length ? `<div class="pending-note" style="margin-top:12px">${IC('alert',15)} ${lowStock.length} variant${lowStock.length === 1 ? ' has' : 's have'} no keys left in the pool — orders will use fallback codes until you add keys. <a href="#/admin?tab=keys" style="color:var(--brand);font-weight:700">Manage keys →</a></div>` : ''}
     </div>
   </div>`;
@@ -1076,6 +1084,90 @@ function admApprovals(){
   </div>`).join('')}</div>` : `<div class="acc-empty"><span class="ic-box">${IC('checkCircle',24)}</span><b>Queue is clear</b><p>No payments are waiting for approval. New submissions from customers will appear here.</p><a class="btn btn-sm" href="#/admin?tab=orders">View all orders</a></div>`}`;
 }
 
+
+/* ---------- stock & seo helpers ---------- */
+function variantStock(vid){
+  const arr = S.keys[vid] || [];
+  const used = arr.filter(k => k.usedBy).length;
+  return {avail: arr.length - used, used, total: arr.length};
+}
+function productStock(p){
+  let avail = 0, used = 0, total = 0;
+  for (const v of (p.vars || [])){ const s = variantStock(v.id); avail += s.avail; used += s.used; total += s.total; }
+  return {avail, used, total};
+}
+function stockChip(s, small){
+  if (!s.total) return `<span class="chip chip-meta">${IC('key',12)} No keys yet</span>`;
+  if (s.avail > 0) return `<span class="chip chip-ok">${s.avail} available</span>`;
+  return `<span class="chip chip-warn">Out of stock</span>`;
+}
+function stockCell(p){
+  const s = productStock(p);
+  if (!s.total) return `<div class="stock-cell"><span class="chip chip-meta">${IC('key',12)} No keys yet</span><span class="muted">Add keys in Licence keys tab</span></div>`;
+  if (s.avail > 0) return `<div class="stock-cell"><span class="chip chip-ok">${s.avail} available</span><span class="muted">${s.used} sold · ${s.total} in pool</span></div>`;
+  return `<div class="stock-cell"><span class="chip chip-warn">0 in stock</span><span class="muted stock-empty">${s.used} sold · ${s.total} in pool</span></div>`;
+}
+function productSeo(p){
+  const ov = (S.padmin && S.padmin[p.id] && S.padmin[p.id].seo) || p.seo || {};
+  const t = (ov.title || '').trim();
+  const d = (ov.description || '').trim();
+  const k = (ov.keywords || '').trim();
+  const defTitle = p.name + ' — CodesDukaan.pk';
+  const defDesc = (p.blurb || p.desc || '').trim().replace(/\s+/g, ' ').slice(0, 160) || ('Buy ' + p.name + ' in Pakistan from CodesDukaan with instant delivery and best rates.');
+  return {
+    title: t || defTitle,
+    description: d || defDesc,
+    keywords: k,
+    custom: !!(t || d || k),
+    defTitle, defDesc,
+  };
+}
+function seoSlug(p){ return p.slug || p.id || 'product'; }
+function seoPreviewHTML(title, desc, kw, slug){
+  const u = 'https://codesdukaan.pk/product/' + encodeURIComponent(slug);
+  return `<div class="seo-preview"><span class="seo-prev-url">${esc(u)}</span><span class="seo-prev-title">${esc(title)}</span><span class="seo-prev-desc">${esc(desc)}</span>${kw ? `<div class="seo-prev-kw">Keywords: <b>${esc(kw)}</b></div>` : ''}</div>`;
+}
+function syncSeoPreview(prefix, p, customTitle, customDesc, customKw){
+  const tI = document.getElementById(prefix + '-seo-title');
+  const dI = document.getElementById(prefix + '-seo-desc');
+  const kI = document.getElementById(prefix + '-seo-keywords');
+  const nameEl = document.getElementById(prefix + '-name');
+  const blurbEl = document.getElementById(prefix + '-blurb');
+  const nameVal = nameEl && nameEl.value.trim() ? nameEl.value.trim() : '';
+  const blurbVal = blurbEl && blurbEl.value.trim() ? blurbEl.value.trim() : '';
+  const t = (tI && tI.value.trim()) || (nameVal ? nameVal + ' — CodesDukaan.pk' : '') || customTitle || p.name + ' — CodesDukaan.pk';
+  const d = (dI && dI.value.trim()) || blurbVal || customDesc || ((p.blurb || p.desc || '').trim().slice(0, 160) || 'Add a short blurb for this product.');
+  const k = kI && kI.value.trim() ? kI.value.trim() : '';
+  const el = document.getElementById(prefix + '-seo-preview');
+  if (el) el.innerHTML = seoPreviewHTML(t, d, k, seoSlug(p));
+  setSeoCount(prefix + '-seo-title', (tI ? tI.value : '').length, 60);
+  setSeoCount(prefix + '-seo-desc', (dI ? dI.value : '').length, 160);
+  setSeoCount(prefix + '-seo-keywords', (kI ? kI.value : '').length, 100);
+}
+function setSeoCount(id, len, max){
+  const el = document.getElementById(id + '-count');
+  if (!el) return;
+  el.textContent = len + ' / ' + max;
+  el.classList.toggle('warn', len > max);
+}
+function wireSeoBlock(prefix, p, customTitle, customDesc, customKw){
+  const ids = ['seo-title', 'seo-desc', 'seo-keywords', 'name', 'blurb'].map(x => prefix + '-' + x);
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => syncSeoPreview(prefix, p, customTitle, customDesc, customKw)); });
+  syncSeoPreview(prefix, p, customTitle, customDesc, customKw);
+}
+function renderNewVariantImages(){
+  const ta = document.getElementById('np-vars');
+  const wrap = document.getElementById('np-var-images');
+  if (!ta || !wrap) return;
+  const lines = ta.value.split('\n').map(x => x.trim()).filter(Boolean);
+  const saved = {};
+  wrap.querySelectorAll('[data-np-vimage-i]').forEach(sel => { if (sel.value) saved[sel.dataset.npVimageI] = sel.value; });
+  wrap.innerHTML = lines.length ? lines.map((ln, i) => {
+    const label = (ln.split('|')[0] || '').trim() || 'Option ' + (i + 1);
+    return `<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(label)}</span><select class="field" data-np-vimage-i="${i}">${imageOptions(saved[i] || '')}</select><input class="field" type="file" accept="image/*" data-image-upload="new-variant" data-idx="${i}" aria-label="Upload image for ${esc(label)}"></div>`;
+  }).join('') : `<p class="muted" style="font-size:12.5px;margin:6px 0 0">Add a variant line above — one row per variant, inherited artwork unless you override it.</p>`;
+}
+
 /* ----- products & categories ----- */
 function imageOptions(selected){ return `<option value="">Use live product default</option>`+Object.keys(IMG).filter(k=>k!=='icon'&&k!=='logo').map(k=>`<option value="${k}" ${selected===k?'selected':''}>${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('')+(selected&&selected.startsWith('data:')?`<option value="${selected}" selected>Uploaded image</option>`:''); }
 function productImage(p){ const ov=S.padmin?.[p.id]||{}; const src=Object.prototype.hasOwnProperty.call(ov,'image')?ov.image:(p.image||p.img); return src==='__original__'?IMG[p.img]:(src&&src.startsWith('data:')?src:(IMG[src]||IMG[p.img]||'')); }
@@ -1085,19 +1177,21 @@ function admProducts(){
   const prods = DATA.PRODUCTS;
   return `<h3>Products <button class="btn btn-sm" style="margin-left:auto" data-act="adm-np-open">${IC('plus',15)} Add product</button></h3>
   <div style="overflow-x:auto"><table class="order-table">
-    <thead><tr><th>Product</th><th>Category</th><th class="r">Variants</th><th class="r">Price range</th><th>Status</th><th class="r">Actions</th></tr></thead>
+    <thead><tr><th>Product</th><th>Category</th><th class="r">Variants</th><th class="r">Price range</th><th class="r">Stock (keys)</th><th>Status</th><th class="r">Actions</th></tr></thead>
     <tbody>
       ${prods.map(p => {
         const cat = catOf(p.cat);
         const ov = S.padmin[p.id] || {};
         const isNew = !!p.custom;
+        const seo = productSeo(p);
         return `<tr>
           <td><div class="ot-prod"><img src="${productImage(p)}" alt="">
-            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}
+            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
             <div class="ot-tags"><span class="muted" style="font-size:12.5px">${esc(p.platform || '')} · ${esc(p.region || '')}</span></div></div></div></td>
           <td>${esc(cat ? cat.name : p.cat)}</td>
           <td class="r">${p.vars.length}</td>
           <td class="r" style="white-space:nowrap">${p.quote_only ? 'Quote' : p.coming || !p.vars.length ? '—' : p.min === p.max ? money(p.min) : money(p.min) + ' – ' + money(p.max)}</td>
+          <td class="r">${stockCell(p)}</td>
           <td>${p.hidden ? '<span class="chip chip-meta">Hidden</span>' : p.coming ? '<span class="chip chip-warn">Coming soon</span>' : p.quote_only ? '<span class="chip chip-meta">Quote only</span>' : '<span class="chip chip-ok">Live</span>'}</td>
           <td class="r" style="white-space:nowrap">
             <button class="btn btn-sm btn-ghost" data-act="adm-p-edit" data-pid="${p.id}">${IC('settings',14)} Edit</button>
@@ -1108,7 +1202,7 @@ function admProducts(){
       }).join('')}
     </tbody>
   </table></div>
-  <p class="muted" style="font-size:13px;margin-top:10px">Manage product artwork, variant artwork, pricing, visibility, and categories. Changes save in this browser and reset with the demo reset control.</p>
+  <p class="muted" style="font-size:13px;margin-top:10px">Stock shows the keys available in this browser's licence pool — not a fixed quantity. Add keys under <b style="color:#ddd">Licence keys</b> per variant. Artwork, pricing, visibility and SEO details are edited per product. Changes save in this browser and reset with the demo reset control.</p>
   ${admCategories()}`;
 }
 function admCategories(){
@@ -1128,6 +1222,9 @@ function admSaveCategory(slug,edit){
 }
 function admOpenEdit(pid){
   const p = DATA.PRODUCTS.find(x => x.id === pid); if (!p) return;
+  const ov = S.padmin[pid] || {};
+  const seo = productSeo(p);
+  const ovOpt = (ov.image ?? p.image ?? p.img) === '__original__' ? p.img : (ov.image ?? p.image ?? p.img);
   ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Edit product">
     <div class="m-back" data-act="close-ov"></div>
     <div class="modal" style="width:min(720px,100%)">
@@ -1138,8 +1235,8 @@ function admOpenEdit(pid){
         <input class="field" id="pe-name" value="${esc(p.name)}">
         <label class="field-label" style="margin-top:12px" for="pe-cat">Category</label>
         <select class="field" id="pe-cat">${DATA.CATS.filter(c=>!c.hidden||c.slug===p.cat).map(c=>`<option value="${c.slug}" ${c.slug===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-        <label class="field-label" style="margin-top:12px">Product image (live CodesDukaan artwork)</label>
-        <div class="form-grid"><select class="field" id="pe-image">${imageOptions((S.padmin[pid]||{}).image === '__original__' ? p.img : ((S.padmin[pid]||{}).image ?? p.image ?? p.img))}</select><label class="field-label">Upload product image <input class="field" type="file" accept="image/*" data-image-upload="product" data-pid="${p.id}"></label></div>
+        <label class="field-label" style="margin-top:12px">Banner image</label>
+        <div class="form-grid"><select class="field" id="pe-image">${imageOptions(ovOpt)}</select><label class="field-label">Upload banner image <input class="field" type="file" accept="image/*" data-image-upload="product" data-pid="${p.id}"></label></div>
         <div class="adm-checks">
           <label><input type="checkbox" class="checkbox" id="pe-hidden" ${p.hidden ? 'checked' : ''} style="margin-top:0"> Hidden from store</label>
           <label><input type="checkbox" class="checkbox" id="pe-coming" ${p.coming ? 'checked' : ''} style="margin-top:0"> Coming soon (no buying)</label>
@@ -1147,8 +1244,20 @@ function admOpenEdit(pid){
         ${p.vars.length ? `<label class="field-label" style="margin-top:12px">Variant prices (PKR)</label>
         <div class="pe-vars">
           ${p.vars.map(v => `<div class="pe-row"><span class="pe-lbl">${esc(VLABEL(p, v))}</span><input class="field" type="number" min="0" step="10" data-pe-price="${v.id}" value="${v.p}"></div>`).join('')}
-        </div>` : '<p class="muted" style="margin-top:10px">This product has no priced variants (quote / coming soon).</p>'}
-        ${p.vars.length ? `<label class="field-label" style="margin-top:16px">Individual variation images</label><p class="muted" style="font-size:12px;margin:0 0 8px">Every option is prefilled with this live product’s CodesDukaan artwork. Pick a different bundled image or upload one to override it.</p><div class="pe-vars">${p.vars.map(v=>`<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(VLABEL(p,v))}</span><select class="field" data-pe-vimage="${v.id}">${imageOptions(vImage(p,v))}</select><input class="field" type="file" accept="image/*" data-image-upload="variant" data-pid="${p.id}" data-vid="${v.id}"></div>`).join('')}</div>` : ''}
+        </div>
+        <label class="field-label" style="margin-top:16px">Stock (licence keys in pool)</label>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">Counts reflect the licence-key pool per variant — add keys under <b style="color:#ddd">Licence keys</b>.</p>
+        <div class="pe-stock">${p.vars.map(v => { const s = variantStock(v.id); return `<div class="pe-stock-row"><span>${esc(VLABEL(p, v))}</span>${stockChip(s)}</div>`; }).join('')}</div>
+        <label class="field-label" style="margin-top:16px">Variation images</label><p class="muted" style="font-size:12px;margin:0 0 8px">Every option is prefilled with this live product’s CodesDukaan artwork. Pick a different bundled image or upload one to override it.</p><div class="pe-vars">${p.vars.map(v=>`<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(VLABEL(p,v))}</span><select class="field" data-pe-vimage="${v.id}">${imageOptions(vImage(p,v))}</select><input class="field" type="file" accept="image/*" data-image-upload="variant" data-pid="${p.id}" data-vid="${v.id}"></div>`).join('')}</div>` : '<p class="muted" style="margin-top:10px">This product has no priced variants (quote / coming soon).</p>'}
+        <label class="field-label" style="margin-top:16px">SEO meta details</label>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines and link previews. Leave blank to auto-generate from the product name and blurb.</p>
+        <div class="seo-grid">
+          <div><label class="field-label" for="pe-seo-title">SEO title</label><input class="field" id="pe-seo-title" value="${esc(seo.custom ? (ov.seo?.title || p.seo?.title || '') : '')}" placeholder="${esc(seo.defTitle)}" maxlength="120"><div class="seo-count" id="pe-seo-title-count">0 / 60</div></div>
+          <div><label class="field-label" for="pe-seo-keywords">Keywords</label><input class="field" id="pe-seo-keywords" value="${esc(seo.custom ? (ov.seo?.keywords || p.seo?.keywords || '') : '')}" placeholder="${esc(p.name)}, ${esc(catOf(p.cat)?.name || p.cat)}, digital code, ..." maxlength="200"><div class="seo-count" id="pe-seo-keywords-count">0 / 100</div></div>
+          <div style="grid-column:1/-1"><label class="field-label" for="pe-seo-desc">Meta description</label><textarea class="field" id="pe-seo-desc" rows="3" maxlength="200" placeholder="${esc(seo.defDesc)}">${esc(seo.custom ? (ov.seo?.description || p.seo?.description || '') : '')}</textarea><div class="seo-count" id="pe-seo-desc-count">0 / 160</div></div>
+        </div>
+        <div id="pe-seo-preview"></div>
+        <button class="btn btn-ghost btn-sm seo-reset-btn" data-act="adm-p-seo-reset" data-pid="${p.id}">${IC('refresh',13)} Reset SEO to auto-generated</button>
         <div class="tag-row" style="margin-top:16px">
           <button class="btn" data-act="adm-p-save" data-pid="${p.id}">${IC('check',16)} Save changes</button>
           <button class="btn btn-ghost" data-act="adm-p-reset" data-pid="${p.id}">Reset to original</button>
@@ -1157,10 +1266,10 @@ function admOpenEdit(pid){
     </div>
   </div>`;
   document.body.style.overflow = 'hidden';
+  wireSeoBlock('pe', p, seo.defTitle, seo.defDesc, seo.keywords);
 }
 function admOpenNew(){
   const cats = DATA.CATS.filter(c=>!c.hidden).map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join('');
-  const imgs = Object.keys(IMG).filter(k => k !== 'icon' && k !== 'logo').map(k => `<option value="${k}">${k}</option>`).join('');
   ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Add product">
     <div class="m-back" data-act="close-ov"></div>
     <div class="modal" style="width:min(720px,100%)">
@@ -1172,13 +1281,26 @@ function admOpenNew(){
           <div><label class="field-label" for="np-cat">Category *</label><select class="field" id="np-cat">${cats}</select></div>
           <div><label class="field-label" for="np-platform">Platform</label><input class="field" id="np-platform" placeholder="e.g. Riot Games"></div>
           <div><label class="field-label" for="np-region">Region</label><input class="field" id="np-region" placeholder="e.g. Pakistan" value="Pakistan"></div>
-          <div><label class="field-label" for="np-img">Live-site tile image</label><select class="field" id="np-img">${imgs}</select><input class="field" style="margin-top:8px" type="file" accept="image/*" data-image-upload="new-product" aria-label="Upload product image"></div>
           <div><label class="field-label" for="np-tag">Badge</label><input class="field" id="np-tag" value="TOP-UP"></div>
         </div>
+        <label class="field-label" style="margin-top:10px">Banner image</label>
+        <div class="form-grid"><select class="field" id="np-img">${Object.keys(IMG).filter(k => k !== 'icon' && k !== 'logo').map(k => `<option value="${k}">${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('')}</select><label class="field-label">Upload banner image <input class="field" type="file" accept="image/*" data-image-upload="new-product" aria-label="Upload banner image"></label></div>
         <label class="field-label" for="np-blurb" style="margin-top:10px">Short blurb</label>
         <input class="field" id="np-blurb" placeholder="One-line description shown on the product page">
-        <label class="field-label" for="np-vars" style="margin-top:10px">Variants & prices — one per line: <b style="color:#ddd">Label | Price (PKR)</b></label>
-        <textarea class="field" id="np-vars" placeholder="100 Points | 950&#10;500 Points | 4500&#10;1000 Points | 8800" style="min-height:110px"></textarea>
+        <label class="field-label" for="np-vars" style="margin-top:12px">Variants & prices — one per line: <b style="color:#ddd">Label | Price (PKR)</b></label>
+        <textarea class="field" id="np-vars" placeholder="100 Points | 950&#10;500 Points | 4500&#10;1000 Points | 8800" style="min-height:100px"></textarea>
+        <label class="field-label" style="margin-top:12px">Variation images</label>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">One row per variant. Leaving a row empty inherits the banner image.</p>
+        <div class="pe-vars" id="np-var-images"></div>
+        <p class="muted" style="font-size:12.5px;margin:12px 0 0"><b style="color:#ddd">Stock & licence keys:</b> new products start empty — stock = the keys available in the pool per variant. Add keys under <a href="#/admin?tab=keys" data-act="close-ov" style="color:var(--brand)">Licence keys</a> after creating the product; each variant's stock will then show automatically.</p>
+        <label class="field-label" style="margin-top:16px">SEO meta details</label>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines. Leave blank to auto-generate from the name and blurb.</p>
+        <div class="seo-grid">
+          <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
+          <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
+          <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
+        </div>
+        <div id="np-seo-preview"></div>
         <div class="tag-row" style="margin-top:14px">
           <button class="btn" data-act="adm-np-save">${IC('check',16)} Create product</button>
           <button class="btn btn-ghost" data-act="close-ov">Cancel</button>
@@ -1187,6 +1309,10 @@ function admOpenNew(){
     </div>
   </div>`;
   document.body.style.overflow = 'hidden';
+  const ta = document.getElementById('np-vars');
+  ta.addEventListener('input', renderNewVariantImages);
+  renderNewVariantImages();
+  wireSeoBlock('np', {name: 'Product name', desc: '', blurb: '', slug: null}, 'Product name — CodesDukaan.pk', 'Short SEO-friendly summary shown in search results');
 }
 function admSaveProduct(pid){
   const p = DATA.PRODUCTS.find(x => x.id === pid); if (!p) return;
@@ -1206,7 +1332,15 @@ function admSaveProduct(pid){
   const imageSel=document.getElementById('pe-image'); if(imageSel) ov.image=imageSel.value || '__original__';
   const vimages={}; document.querySelectorAll('[data-pe-vimage]').forEach(el=>{if(el.value) vimages[el.dataset.peVimage]=el.value;});
   ov.vimages=Object.keys(vimages).length?vimages:undefined;
-  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages) delete S.padmin[pid]; else S.padmin[pid] = ov;
+  const seo = {};
+  const seoT = document.getElementById('pe-seo-title'); const seoD = document.getElementById('pe-seo-desc'); const seoK = document.getElementById('pe-seo-keywords');
+  if (seoT && seoT.value.trim()) seo.title = seoT.value.trim();
+  if (seoD && seoD.value.trim()) seo.description = seoD.value.trim();
+  if (seoK && seoK.value.trim()) seo.keywords = seoK.value.trim();
+  ov.seo = Object.keys(seo).length ? seo : undefined;
+  const np = (S.pnew || []).find(x => x.id === pid);
+  if (np && ov.seo) np.seo = Object.assign({}, ov.seo);
+  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo) delete S.padmin[pid]; else S.padmin[pid] = ov;
   saveState(); applyAdminEdits(); closeOverlays();
   toast('Product saved', 'ok'); render();
 }
@@ -1230,6 +1364,16 @@ function admCreateProduct(){
     return {id: `${id}-${i}`, k: 's', n: label || `Option ${i + 1}`, d: '', p: Math.max(0, +String(price).replace(/[^\d.]/g, '') || 0)};
   });
   const prices = vars.map(v => v.p).filter(n => n > 0);
+  const seo = {};
+  const npT = document.getElementById('np-seo-title'); const npD = document.getElementById('np-seo-desc'); const npK = document.getElementById('np-seo-keywords');
+  if (npT && npT.value.trim()) seo.title = npT.value.trim();
+  if (npD && npD.value.trim()) seo.description = npD.value.trim();
+  if (npK && npK.value.trim()) seo.keywords = npK.value.trim();
+  const vimages = {};
+  document.querySelectorAll('[data-np-vimage-i]').forEach(sel => {
+    const i = +sel.dataset.npVimageI;
+    if (sel.value && vars[i]) vimages[vars[i].id] = sel.value;
+  });
   const prod = {
     id, cat, name, img, image:document.getElementById('np-img').dataset.uploadedImage || '', tag, platform, region,
     region_note: 'Region cannot be changed after purchase.',
@@ -1239,6 +1383,8 @@ function admCreateProduct(){
     min: prices.length ? Math.min(...prices) : 0, max: prices.length ? Math.max(...prices) : 0,
     fam: 'custom', desc: blurb || `${name} — digital code delivered instantly from CodesDukaan.pk.`, redeem_url: '', redeem_steps: null,
     plat: platform, custom: true,
+    vimages: Object.keys(vimages).length ? vimages : undefined,
+    seo: Object.keys(seo).length ? seo : undefined,
   };
   S.pnew.push(prod);
   saveState(); applyAdminEdits(); closeOverlays();
@@ -1248,6 +1394,27 @@ function admCreateProduct(){
 /* ----- licence keys ----- */
 function admKeys(q){
   const prods = CATALOG().filter(p => p.vars.length && !p.coming && !p.quote_only);
+  /* ---- inventory across the whole catalogue ---- */
+  const inv = [];
+  for (const p of prods) for (const v of p.vars){
+    const arr = S.keys[v.id] || [];
+    const avail = arr.filter(k => !k.usedBy).length;
+    inv.push({p, v, arr, avail, used: arr.length - avail, total: arr.length});
+  }
+  const totalAvail = inv.reduce((a, x) => a + x.avail, 0);
+  const totalUsed = inv.reduce((a, x) => a + x.used, 0);
+  const totalKeys = totalAvail + totalUsed;
+  const outStock = inv.filter(x => x.total > 0 && x.avail === 0).length;
+  const empty = inv.filter(x => x.total === 0).length;
+
+  /* ---- all-keys table (product + variation name, available vs sold) ---- */
+  const allRows = [];
+  for (const x of inv) for (const k of x.arr) allRows.push({p: x.p, v: x.v, k});
+  allRows.sort((a, b) => b.k.at - a.k.at);
+  const filt = q.get('f') || 'all';
+  const shown = allRows.filter(r => filt === 'all' ? true : filt === 'avail' ? !r.k.usedBy : !!r.k.usedBy);
+  const counts = {all: allRows.length, avail: allRows.filter(r => !r.k.usedBy).length, sold: allRows.filter(r => !!r.k.usedBy).length};
+
   const pid = q.get('p') || (prods[0] ? prods[0].id : '');
   const p = prods.find(x => x.id === pid) || prods[0];
   if (!p) return `<h3>Licence keys</h3><p class="muted">No buyable products in the catalogue.</p>`;
@@ -1257,7 +1424,32 @@ function admKeys(q){
   const avail = arr.filter(k => !k.usedBy).length;
   const ps = poolStats();
   return `<h3>Licence keys</h3>
-  <p class="muted" style="font-size:14px;margin-top:-4px">Keys are assigned to orders automatically when a payment is confirmed. Stock: <b style="color:#ddd">${ps.avail} available</b> · <b style="color:#ddd">${ps.used} used</b>.</p>
+  <p class="muted" style="font-size:14px;margin-top:-4px">Keys are assigned to orders automatically when a payment is approved. Stock shown is <b style="color:#ddd">available keys</b> — not a fixed physical quantity.</p>
+  <div class="ky-summary">
+    <div class="stat-card"><span class="sc-ico">${IC('key',19)}</span><b>${totalAvail}</b><span>Available keys</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('checkCircle',19)}</span><b>${totalUsed}</b><span>Sold / used keys</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('package',19)}</span><b>${inv.length - empty}</b><span>Variants stocked</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('alert',19)}</span><b>${outStock + empty}</b><span>${outStock ? outStock + ' ' : ''}${empty ? empty + ' empty' : ''} variant${outStock + empty === 1 ? '' : 's'} need keys</span></div>
+  </div>
+  <h4 class="ky-sec-h4">All keys <span class="chip chip-meta" style="font-size:11px">${totalKeys} total</span></h4>
+  <div class="tag-row" style="margin-bottom:12px">
+    <a class="chip click ${filt === 'all' ? 'active' : ''}" href="#/admin?tab=keys&f=all${q.get('p') ? '&p=' + q.get('p') : ''}${q.get('v') ? '&v=' + q.get('v') : ''}">All · ${counts.all}</a>
+    <a class="chip click ${filt === 'avail' ? 'active' : ''}" href="#/admin?tab=keys&f=avail${q.get('p') ? '&p=' + q.get('p') : ''}${q.get('v') ? '&v=' + q.get('v') : ''}">Available · ${counts.avail}</a>
+    <a class="chip click ${filt === 'sold' ? 'active' : ''}" href="#/admin?tab=keys&f=sold${q.get('p') ? '&p=' + q.get('p') : ''}${q.get('v') ? '&v=' + q.get('v') : ''}">Sold · ${counts.sold}</a>
+  </div>
+  <div style="overflow-x:auto"><table class="order-table">
+    <thead><tr><th>Product</th><th>Variation</th><th>Key</th><th>Status</th><th class="r">Added</th></tr></thead>
+    <tbody>
+      ${shown.length ? shown.map(r => `<tr>
+        <td><div class="ot-prod"><img src="${productImage(r.p)}" alt=""><div><b>${esc(r.p.name)}</b><div class="muted" style="font-size:12px">${esc(catOf(r.p.cat)?.name || r.p.cat)}</div></div></div></td>
+        <td><span style="font-size:13px">${esc(VLABEL(r.p, r.v))}</span></td>
+        <td><span class="code-pill">${esc(r.k.code)}</span></td>
+        <td>${r.k.usedBy ? `<span class="chip chip-meta">Sold · ${esc(r.k.usedBy)}</span>` : `<span class="chip chip-ok">${IC('checkCircle',12)} Available</span>`}</td>
+        <td class="r" style="white-space:nowrap">${todayStr(r.k.at)}</td>
+      </tr>`).join('') : `<tr><td colspan="5" class="muted">No keys in this filter yet.</td></tr>`}
+    </tbody>
+  </table></div>
+  <h4 class="ky-sec-h4" style="margin-top:26px">Pool by variant</h4>
   <div class="ky-head">
     <div>
       <label class="field-label" for="ky-prod">Product</label>
@@ -1527,7 +1719,21 @@ document.addEventListener('click', e => {
     case 'adm-cat-hide': { const ov=S.cadmin[el.dataset.slug]||{}; const c=DATA.CATS.find(x=>x.slug===el.dataset.slug); ov.hidden=!(c&&c.hidden); S.cadmin[el.dataset.slug]=ov; saveState();applyAdminEdits();render();break; }
     case 'adm-cat-del': { const slug=el.dataset.slug; if(DATA.PRODUCTS.some(p=>p.cat===slug)){toast('Move or delete this category’s products first','err');break;} S.cnew=S.cnew.filter(x=>x.slug!==slug); delete S.cadmin[slug]; saveState();applyAdminEdits();render();break; }
     case 'adm-p-save': admSaveProduct(el.dataset.pid); break;
-    case 'adm-p-reset': { delete S.padmin[el.dataset.pid]; saveState(); applyAdminEdits(); closeOverlays(); toast('Product reset to original', 'ok'); render(); break; }
+    case 'adm-p-reset': {
+      delete S.padmin[el.dataset.pid];
+      const npr = (S.pnew || []).find(x => x.id === el.dataset.pid);
+      if (npr) npr.seo = undefined;
+      saveState(); applyAdminEdits(); closeOverlays(); toast('Product reset to original', 'ok'); render(); break;
+    }
+    case 'adm-p-seo-reset': {
+      const sid = el.dataset.pid;
+      const sov = S.padmin[sid] || {};
+      delete sov.seo;
+      if (!sov.name && !sov.cat && !sov.hidden && !sov.coming && !sov.prices && !sov.image && !sov.vimages) delete S.padmin[sid]; else S.padmin[sid] = sov;
+      const sn = (S.pnew || []).find(x => x.id === sid);
+      if (sn) sn.seo = undefined;
+      saveState(); applyAdminEdits(); closeOverlays(); toast('SEO reset to auto-generated', 'ok'); render(); break;
+    }
     case 'adm-p-hide': {
       const ov = S.padmin[el.dataset.pid] || {};
       const cur = DATA.PRODUCTS.find(x => x.id === el.dataset.pid);
@@ -1608,6 +1814,7 @@ document.addEventListener('change', async e=>{
   if(input.dataset.imageUpload==='product'){const sel=document.getElementById('pe-image'); if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed;}
   if(input.dataset.imageUpload==='variant'){const sel=document.querySelector(`[data-pe-vimage="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
+  if(input.dataset.imageUpload==='new-variant'){const sel=document.querySelector(`[data-np-vimage-i="${CSS.escape(input.dataset.idx)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='category'){const sel=document.getElementById('cat-image');if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='account-avatar'&&S.user){S.user.avatar=packed;const u=(S.users||[]).find(x=>x.id===S.user.id);if(u)u.avatar=packed;saveState();toast('Profile photo updated','ok');render();return;}
   toast('Image ready — save to apply it','ok');

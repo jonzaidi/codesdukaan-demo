@@ -6,7 +6,9 @@ Nintendo/iTunes/PUBG UC/Roblox/Razer Gold/Softwares — with:
 - Shop: homepage, category → product mega-menu, product page, search, cart, checkout, order success
 - Account: login/register, dashboard, orders, licence keys, wallet, wishlist, account details
 - Admin: analytics (revenue, funnel, top products, payment mix, top customers), approvals queue,
-  products, licence-key pool, orders, customers, coupons
+  products (banner/variation artwork, per-variant stock from the licence pool, SEO meta details
+  with live SERP preview), licence-key pool (all-keys table with product/variation names,
+  available vs sold, per-variant pools), orders, customers, coupons
 - Seamless SPA navigation (no page reloads) with enter/leave page transitions and a route-change
   progress indicator
 

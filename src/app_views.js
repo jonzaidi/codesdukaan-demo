@@ -487,7 +487,7 @@ function viewProduct(m){
 
     ${relatedSection(p)}
   </div>`;
-  return {name:'product', title:p.name, main, after(){
+  return {name:'product', title:p.name, main, seo: productSeo(p), after(){
     const grid = document.getElementById('denom-grid');
     if (grid) grid.addEventListener('click', e => {
       const b = e.target.closest('.denom'); if (!b || b.classList.contains('oos')) return;
