@@ -164,6 +164,13 @@ const VLABEL = (p, v) => {
    - pct:  `value`% off the original (clamped 1..99).
    Returns the sale price for a variant, or null when no sale applies. */
 function saleFor(p, v){
+  // 1) per-variant sale price (flat PKR) — WooCommerce-style override, wins over the product-level sale
+  const sv = v && v.sale;
+  if (sv !== null && sv !== undefined && sv !== ''){
+    const n = +sv;
+    if (isFinite(n) && n > 0 && n < v.p) return Math.round(n);
+  }
+  // 2) product-level sale (fixed flat price or percent off)
   const s = p && p.sale;
   if (!s || !s.on) return null;
   const n = +s.value;

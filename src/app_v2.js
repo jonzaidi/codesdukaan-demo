@@ -197,6 +197,7 @@ function applyAdminEdits(){
     if (ov.coming !== undefined) p.coming = !!ov.coming;
     if (ov.prices) for (const v of p.vars) if (ov.prices[v.id] !== undefined && ov.prices[v.id] !== '') v.p = Math.max(0, +ov.prices[v.id] || 0);
     p.sale = normalizeSale(ov.sale);
+    for (const v of p.vars) v.sale = normVarSale(ov, v.id);
     if (!p.coming && !p.quote_only && p.vars.length){
       const ps = p.vars.map(v => v.p).filter(n => n > 0);
       if (ps.length){ p.min = Math.min(...ps); p.max = Math.max(...ps); }
@@ -213,6 +214,7 @@ function applyAdminEdits(){
     if(ov.hidden!==undefined)cp.hidden=!!ov.hidden; if(ov.coming!==undefined)cp.coming=!!ov.coming;
     if(ov.prices)for(const v of cp.vars)if(ov.prices[v.id]!==undefined)v.p=Math.max(0,+ov.prices[v.id]||0);
     cp.sale = normalizeSale(ov.sale);
+    for (const v of cp.vars) v.sale = normVarSale(ov, v.id);
     if(ov.vimages)cp.vimages=Object.assign({},ov.vimages); if(ov.seo)cp.seo=Object.assign({},ov.seo);
     if(cp.vars.length){const bi=(cp.image&&cp.image!=='__original__')?(cp.image.startsWith('data:')?'':cp.image):cp.img;cp.vimages=Object.assign(Object.fromEntries(cp.vars.map(v=>[v.id,bi])),cp.vimages||{});}
     if (!cp.hidden && cp.vars.length){
@@ -1198,7 +1200,7 @@ function admProducts(){
         const seo = productSeo(p);
         return `<tr>
           <td><div class="ot-prod"><img src="${productImage(p)}" alt="">
-            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices || ov.sale ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${ov.sale ? ` <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">Sale · ${esc(saveSaleLabel(p))}</span>` : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
+            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices || ov.sale ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${(ov.sale || (ov.varSale && Object.keys(ov.varSale).length)) ? ` <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">Sale${ov.sale ? ' · ' + esc(saveSaleLabel(p)) : ''}${ov.varSale && Object.keys(ov.varSale).length ? ' · ' + Object.keys(ov.varSale).length + ' variant' + (Object.keys(ov.varSale).length === 1 ? '' : 's') + ' overridden' : ''}</span>` : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
             <div class="ot-tags"><span class="muted" style="font-size:12.5px">${esc(p.platform || '')} · ${esc(p.region || '')}</span></div></div></div></td>
           <td>${esc(cat ? cat.name : p.cat)}</td>
           <td class="r">${p.vars.length}</td>
@@ -1263,9 +1265,10 @@ function admOpenEdit(pid){
           <label><input type="checkbox" class="checkbox" id="pe-hidden" ${p.hidden ? 'checked' : ''} style="margin-top:0"> Hidden from store</label>
           <label><input type="checkbox" class="checkbox" id="pe-coming" ${p.coming ? 'checked' : ''} style="margin-top:0"> Coming soon (no buying)</label>
         </div>
-        ${p.vars.length ? `<label class="field-label" style="margin-top:12px">Variant prices (PKR)</label>
+        ${p.vars.length ? `<label class="field-label" style="margin-top:12px">Variant prices (PKR) <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· sale price per variant</span></label>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">Enter a sale price per variant (flat PKR) — it overrides the whole-product sale for that variant. Leave blank to use the product-level sale.</p>
         <div class="pe-vars">
-          ${p.vars.map(v => `<div class="pe-row"><span class="pe-lbl">${esc(VLABEL(p, v))}</span><input class="field" type="number" min="0" step="10" data-pe-price="${v.id}" value="${v.p}"></div>`).join('')}
+          ${p.vars.map(v => `<div class="pe-row pe-price-row"><span class="pe-lbl">${esc(VLABEL(p, v))}</span><div class="pe-price-col"><input class="field" type="number" min="0" step="10" data-pe-price="${v.id}" value="${v.p}" aria-label="Regular price for ${esc(VLABEL(p, v))}"><input class="field pe-sale-in" type="number" min="0" step="10" data-pe-sale="${v.id}" value="${v.sale != null ? v.sale : ''}" placeholder="Sale price" aria-label="Sale price for ${esc(VLABEL(p, v))}"></div></div>`).join('')}
         </div>
         <label class="field-label" style="margin-top:16px">Stock (licence keys in pool)</label>
         <p class="muted" style="font-size:12px;margin:0 0 8px">Counts reflect the licence-key pool per variant — add keys under <b style="color:#ddd">Licence keys</b>.</p>
@@ -1285,7 +1288,7 @@ function admOpenEdit(pid){
             </div>
             <div class="sale-preview" id="pe-sale-preview"></div>
           </div>
-          <p class="sale-hint">Set either a fixed sale price in PKR or a percentage off. Every variant sells at the sale price on the storefront, cart and checkout.</p>
+          <p class="sale-hint">Whole-product sale — applies to every variant. For a per-variant sale (flat PKR), use the <b style="color:#ddd">sale price</b> field in the variant list above — it overrides this product-level sale for that variant.</p>
         </div>
         <label class="field-label" style="margin-top:16px">SEO meta details</label>
         <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines and link previews. Leave blank to auto-generate from the product name and blurb.</p>
@@ -1428,6 +1431,20 @@ function admSaveProduct(pid){
     if (v && ovv && +inp.value !== ovv.p) prices[inp.dataset.pePrice] = +inp.value;
   });
   ov.prices = Object.keys(prices).length ? prices : undefined;
+  /* ----- per-variant sale prices (flat PKR, override product-level) ----- */
+  const varSale = {};
+  let varSaleError = null;
+  document.querySelectorAll('[data-pe-sale]').forEach(inp => {
+    const v = p.vars.find(x => x.id === inp.dataset.peSale);
+    if (!v) return;
+    const raw = inp.value.trim();
+    if (!raw) return;
+    const n = +raw;
+    if (!isFinite(n) || n <= 0 || n >= v.p){ varSaleError = varSaleError || {label: VLABEL(p, v), regular: v.p}; return; }
+    varSale[v.id] = Math.round(n);
+  });
+  if (varSaleError){ toast(`Sale price for ${varSaleError.label} must be a positive amount below the regular price (${fmtPKR(varSaleError.regular)})`, 'err'); return; }
+  ov.varSale = Object.keys(varSale).length ? varSale : undefined;
   const imageSel=document.getElementById('pe-image'); if(imageSel) ov.image=imageSel.value || '__original__';
   const vimages={}; document.querySelectorAll('[data-pe-vimage]').forEach(el=>{if(el.value) vimages[el.dataset.peVimage]=el.value;});
   ov.vimages=Object.keys(vimages).length?vimages:undefined;
@@ -1453,11 +1470,17 @@ function admSaveProduct(pid){
   }
   const np = (S.pnew || []).find(x => x.id === pid);
   if (np && ov.seo) np.seo = Object.assign({}, ov.seo);
-  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo && !ov.sale) delete S.padmin[pid]; else S.padmin[pid] = ov;
+  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo && !ov.sale && !ov.varSale) delete S.padmin[pid]; else S.padmin[pid] = ov;
   saveState(); applyAdminEdits(); closeOverlays();
   toast('Product saved', 'ok'); render();
 }
 /* ---------- sale override helpers ---------- */
+function normVarSale(ov, vid){
+  if (!ov || !ov.varSale || typeof ov.varSale !== 'object') return null;
+  const n = +ov.varSale[vid];
+  if (!isFinite(n) || n <= 0) return null;
+  return Math.round(n);
+}
 function normalizeSale(s){
   if (!s || !s.on) return null;
   const type = s.type === 'pct' ? 'pct' : s.type === 'fixed' ? 'fixed' : null;
