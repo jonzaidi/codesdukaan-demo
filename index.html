@@ -2507,6 +2507,23 @@ function denomPriceHTML(p, v){
   if (sp == null) return money(v.p);
   return `<b class="sale-price">${money(sp)}</b> <s class="was">${money(v.p)}</s>`;
 }
+
+const KNOWN_UNITS = new Set(['USD','EUR','GBP','AED','SAR','TRY','CAD','UC','MRH','PKR','RS','$','£','€','₹']);
+const SYM_UNITS = {'$':'USD','£':'GBP','€':'EUR','₹':'INR'};
+const UX = (u) => SYM_UNITS[u] || u;
+function splitDenom(label){
+  const t = String(label ?? '').trim();
+  if (!t) return null;
+  let m = t.match(/^([$£€₹])\s*([\d,]+(?:\.\d+)?)$/);
+  if (m) return { num: m[2], unit: UX(m[1]) };
+  m = t.match(/^([\d,]+(?:\.\d+)?)$/);
+  if (m) return { num: m[1], unit: '' };
+  m = t.match(/^([\d,]+(?:\.\d+)?)\s*([A-Za-z$£€₹]{1,12})$/);
+  if (m){ const unit = m[2].toUpperCase(); if (KNOWN_UNITS.has(unit)) return { num: m[1], unit: UX(unit) }; return null; }
+  m = t.match(/^([A-Za-z$£€₹]{1,6})\s*([\d,]+(?:\.\d+)?)$/);
+  if (m){ const unit = m[1].toUpperCase(); if (KNOWN_UNITS.has(unit)) return { num: m[2], unit: UX(unit) }; return null; }
+  return null;
+}
 function denomHTML(p, v, i){
   const hidden = !PSEL.expanded && i >= 12;
   const oos = v.o ? 'oos' : '';
@@ -2517,6 +2534,15 @@ function denomHTML(p, v, i){
       <span class="d-radio"></span>
       ${v.o ? '<span class="d-oos">Out of stock</span>' : ''}
       <span class="d-top"><span class="unit">${unit}</span><span class="num">${fmtNum(v.n)}</span></span>
+      <span class="d-foot">${denomPriceHTML(p, v)}</span>
+    </button>`;
+  }
+  const parts = v.d ? null : splitDenom(v.n);
+  if (parts){
+    return `<button type="button" class="denom ${oos}" data-vid="${v.id}" role="radio" aria-checked="false"${style}>
+      <span class="d-radio"></span>
+      ${v.o ? '<span class="d-oos">Out of stock</span>' : ''}
+      <span class="d-top">${parts.unit ? `<span class="unit">${esc(parts.unit)}</span>` : ''}<span class="num">${esc(parts.num)}</span></span>
       <span class="d-foot">${denomPriceHTML(p, v)}</span>
     </button>`;
   }
