@@ -520,7 +520,7 @@ function denomHTML(p, v, i){
     return `<button type="button" class="denom ${oos}" data-vid="${v.id}" role="radio" aria-checked="false"${style}>
       <span class="d-radio"></span>
       ${v.o ? '<span class="d-oos">Out of stock</span>' : ''}
-      <span class="d-top"><span class="num">${fmtNum(v.n)}</span><span class="unit">${unit}</span></span>
+      <span class="d-top"><span class="unit">${unit}</span><span class="num">${fmtNum(v.n)}</span></span>
       <span class="d-foot">${denomPriceHTML(p, v)}</span>
     </button>`;
   }
