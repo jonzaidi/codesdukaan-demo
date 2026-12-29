@@ -60,7 +60,7 @@ function headerHTML(){
           </details>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
           <button class="cd-bag" data-act="open-cart" aria-label="Shopping bag">${IC('cart',20)}<span class="cd-bag-count" data-n="${t.n}">${t.n}</span></button>
-          <button class="cd-mobile-menu" data-act="open-menu" aria-label="Open menu">${IC('menu',22)}</button>
+          <button type="button" class="cd-reveal-btn" data-act="open-menu" aria-expanded="false" aria-controls="cd-reveal-panel" aria-label="Open menu"><span></span><span></span><span></span></button>
         </div>
       </div>
     </header>

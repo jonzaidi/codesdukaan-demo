@@ -798,8 +798,6 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
   transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.7,.2,1);
 }
 .drawer.show{transform:none}
-.drawer.left{left:0;right:auto;border-left:0;border-right:1px solid var(--line);transform:translateX(-105%)}
-.drawer.left.show{transform:none}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line-soft)}
 .drawer-head h3{font-size:22px;font-weight:800;text-transform:uppercase;display:flex;align-items:center;gap:9px}
 .drawer-head .cnt{font-family:var(--ff-body);font-size:13.5px;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none}
@@ -1040,7 +1038,7 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
   --ff-body:'Exo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   --wrap:1360px;
 }
-body{background-color:var(--page);background-image:none;PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDgwMCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTEyZGViIiBzdHJva2Utb3BhY2l0eT0iLjM4IiBzdHJva2Utd2lkdGg9IjEiPjxwYXRoIGQ9Ik0xMCA4MCAxMzAgMzAgMjIwIDEyMCAzNTAgNjUgNDcwIDE2MCA2MDAgNzUgNzEwIDE3MCA4NTAgNDUgOTgwIDEzMCAxMTUwIDM1TTAgMzQwIDExMCAyNTAgMjUwIDM2MCAzOTAgMjQwIDUxMCAzNDAgNjYwIDI1MCA4MDAgMzYwIDkzMCAyMjAgMTA3MCAzMzAgMTIwMCAyMzBNLTIwIDYxMCAxMDAgNTAwIDI1MCA2NDAgMzcwIDQ5MCA1MjAgNjIwIDY4MCA1MDAgODMwIDYyMCA5NzAgNDcwIDExMDAgNTkwIDEyMjAgNDcwTTEzMCAzMCAxMTAgMjUwIDEwMCA1MDBNMjIwIDEyMCAyNTAgMzYwIDI1MCA2NDBNMzUwIDY1IDM5MCAyNDAgMzcwIDQ5ME00NzAgMTYwIDUxMCAzNDAgNTIwIDYyME02MDAgNzUgNjYwIDI1MCA2ODAgNTAwTTcxMCAxNzAgODAwIDM2MCA4MzAgNjIwTTg1MCA0NSA5MzAgMjIwIDk3MCA0NzBNOTgwIDEzMCAxMDcwIDMzMCAxMTAwIDU5MCIvPjwvZz48ZyBmaWxsPSIjYjk0MmZmIiBmaWxsLW9wYWNpdHk9Ii43MiI+PGNpcmNsZSBjeD0iMTMwIiBjeT0iMzAiIHI9IjMiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjAiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjM1MCIgY3k9IjY1IiByPSIyLjUiLz48Y2lyY2xlIGN4PSI0NzAiIGN5PSIxNjAiIHI9IjMiLz48Y2lyY2xlIGN4PSI2MDAiIGN5PSI3NSIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iNzEwIiBjeT0iMTcwIiByPSIzIi8+PGNpcmNsZSBjeD0iODUwIiBjeT0iNDUiIHI9IjIuNSIvPjxjaXJjbGUgY3g9Ijk4MCIgY3k9IjEzMCIgcj0iMyIvPjxjaXJjbGUgY3g9IjExMCIgY3k9IjI1MCIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iMjUwIiBjeT0iMzYwIiByPSIzIi8+PGNpcmNsZSBjeD0iMzkwIiBjeT0iMjQwIiByPSIyLjUiLz48Y2lyY2xlIGN4PSI1MTAiIGN5PSIzNDAiIHI9IjMiLz48Y2lyY2xlIGN4PSI2NjAiIGN5PSIyNTAiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjgwMCIgY3k9IjM2MCIgcj0iMyIvPjxjaXJjbGUgY3g9IjkzMCIgY3k9IjIyMCIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iMTA3MCIgY3k9IjMzMCIgcj0iMyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjUwMCIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iMjUwIiBjeT0iNjQwIiByPSIzIi8+PGNpcmNsZSBjeD0iMzcwIiBjeT0iNDkwIiByPSIyLjUiLz48Y2lyY2xlIGN4PSI1MjAiIGN5PSI2MjAiIHI9IjMiLz48Y2lyY2xlIGN4PSI2ODAiIGN5PSI1MDAiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjgzMCIgY3k9IjYyMCIgcj0iMyIvPjxjaXJjbGUgY3g9Ijk3MCIgY3k9IjQ3MCIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iMTEwMCIgY3k9IjU5MCIgcj0iMyIvPjwvZz48L3N2Zz4=");background-size:1200px 800px;background-attachment:fixed;background-position:center top;color:var(--fg);font-family:var(--ff-body);font-size:15px;}
+body{background-color:var(--page);background-image:none;background-size:1200px 800px;background-attachment:fixed;background-position:center top;color:var(--fg);font-family:var(--ff-body);font-size:15px;}
 h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 #hdr{position:sticky;top:0;z-index:100;box-shadow:0 6px 24px rgba(0,0,0,.24)}
 .cd-site-head{background:#100625}
@@ -1078,7 +1076,81 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 .cd-search-form input{height:42px;border:0;outline:0;background:#0b0319;min-width:0;flex:1;padding:0 12px;border-radius:6px}
 .cd-search-form button{width:42px;border-radius:6px;background:var(--brand);color:#fff}
 .cd-search-form .suggest{position:absolute;left:0;right:0;top:50px;background:#160a2e;border:1px solid #674083;border-radius:8px;max-height:380px;overflow:auto;z-index:80}
-.cd-mobile-menu{display:none;color:#fff}
+/* Reveal navigation (mobile + tablet hamburger header) ------------------
+   Animated hamburger that unfolds a numbered, scrollable panel. Replaces the
+   old left drawer. Keyboard-focusable, Escape-to-close, outside-click close,
+   reduced-motion aware. Desktop header (>1000px) is unchanged. */
+.cd-reveal-btn{display:none;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:36px;height:36px;border-radius:10px;border:1px solid #573174;background:#1b0e38;color:#ede3f7;cursor:pointer;transition:border-color .18s,background .18s,color .18s,transform .18s}
+.cd-reveal-btn:hover{border-color:#a84fcc;color:#fff;background:#231145;transform:translateY(-1px)}
+.cd-reveal-btn:active{transform:translateY(0)}
+.cd-reveal-btn span{display:block;width:16px;height:2px;border-radius:2px;background:currentColor;transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .22s ease,width .28s ease}
+.cd-reveal-btn[aria-expanded="true"]{border-color:#b636f2;background:#2c1146;color:#ffe3fb;transform:none}
+.cd-reveal-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.cd-reveal-btn[aria-expanded="true"] span:nth-child(2){opacity:0;width:0;transform:scaleX(.2)}
+.cd-reveal-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.cd-reveal-backdrop{position:fixed;inset:0;z-index:90;background:rgba(5,2,12,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .24s ease}
+.cd-reveal-backdrop.show{opacity:1;pointer-events:auto}
+.cd-reveal{position:fixed;inset:0;z-index:96;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#1c0c37 0%,#150827 45%,#0d0321 100%);padding:98px 18px 30px;display:flex;flex-direction:column;opacity:0;transform:translateY(-14px);pointer-events:none;transition:transform .3s cubic-bezier(.2,.75,.25,1),opacity .24s ease}
+.cd-reveal.show{opacity:1;transform:none;pointer-events:auto}
+.cd-reveal::-webkit-scrollbar{width:0}
+.cd-reveal{scrollbar-width:none}
+.cd-reveal-kicker{display:flex;align-items:center;gap:10px;font-family:var(--ff-heading);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d8b8f2;margin:0 0 12px}
+.cd-reveal-kicker i{width:30px;height:2px;background:linear-gradient(90deg,#c94eff,transparent);border-radius:2px}
+.cd-reveal-kicker b{color:#f5ddff;font-weight:750}
+.cd-reveal-count{margin-left:auto;font-size:10px;color:#8f7a9c;letter-spacing:.1em}
+.cd-reveal-links{display:flex;flex-direction:column;gap:8px}
+.cd-reveal-link{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:15px;border:1px solid rgba(208,176,225,.15);background:rgba(255,255,255,.03);color:#f3ecf9;text-decoration:none;opacity:0;transform:translateY(14px);animation:cd-reveal-in .42s cubic-bezier(.2,.75,.25,1) forwards;animation-delay:calc(var(--i,0)*55ms);transition:transform .18s ease,border-color .18s,background .18s}
+.cd-reveal-link:hover{border-color:rgba(208,133,255,.5);background:rgba(182,54,242,.13);transform:translateX(4px)}
+.cd-reveal-idx{font-family:var(--ff-heading);font-weight:700;font-size:12px;letter-spacing:.12em;color:#d379ff}
+.cd-reveal-txt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.cd-reveal-txt b{font-family:var(--ff-heading);font-weight:750;font-size:20px;letter-spacing:.04em;text-transform:uppercase;line-height:1.05}
+.cd-reveal-txt small{font-size:11.5px;color:#a894b8;letter-spacing:.02em}
+.cd-reveal-arrow{color:#8f6a9c;flex:0 0 auto;transition:color .18s,transform .18s}
+.cd-reveal-link:hover .cd-reveal-arrow{color:#ffd5fc;transform:translateX(3px)}
+.cd-reveal-search{display:flex;gap:8px;margin-top:14px;opacity:0;transform:translateY(10px);animation:cd-reveal-in .42s ease forwards;animation-delay:calc(var(--i,0)*55ms)}
+.cd-reveal-search input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid rgba(208,176,225,.22);background:#0d0519;padding:0 15px;color:#fff;outline:none;font-size:15px;transition:border-color .15s,box-shadow .15s}
+.cd-reveal-search input::placeholder{color:#7d6b88}
+.cd-reveal-search input:focus{border-color:#b636f2;box-shadow:0 0 0 3px rgba(182,54,242,.18)}
+.cd-reveal-search button{width:48px;height:48px;border-radius:12px;border:0;background:#b636f2;color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .18s,transform .18s}
+.cd-reveal-search button:hover{background:#c95cf5}
+.cd-reveal-search button:active{transform:scale(.94)}
+.cd-reveal-sec{display:flex;align-items:center;gap:10px;margin:16px 2px 8px;font-family:var(--ff-heading);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9d84ab;opacity:0;transform:translateY(10px);animation:cd-reveal-in .42s ease forwards;animation-delay:calc(var(--i,0)*55ms)}
+.cd-reveal-sec::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+.cd-reveal-cats{opacity:0;transform:translateY(10px);animation:cd-reveal-in .4s ease forwards;animation-delay:calc(var(--i,0)*55ms)}
+.cd-reveal .mobile-cat-menu{margin:0 0 6px;border:1px solid rgba(208,176,225,.12);background:rgba(255,255,255,.02);border-radius:13px;overflow:hidden}
+.cd-reveal .mobile-cat-menu>summary{display:flex;align-items:center;gap:10px;padding:11px 13px;list-style:none;cursor:pointer;transition:background .15s}
+.cd-reveal .mobile-cat-menu>summary::-webkit-details-marker{display:none}
+.cd-reveal .mobile-cat-menu>summary:hover{background:rgba(182,54,242,.09)}
+.cd-reveal .mobile-cat-menu>summary .ic{flex:0 0 auto;color:#d99bff;transition:transform .2s ease}
+.cd-reveal .mobile-cat-menu[open]>summary .ic{transform:rotate(180deg)}
+.cd-reveal .mobile-cat-menu>summary>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.cd-reveal .mobile-cat-menu>summary>span b{font-family:var(--ff-heading);font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#f0e7f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-reveal .mobile-cat-menu>summary>span small{font-size:11px;color:#a894b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-reveal .mobile-cat-products{margin:0;padding:2px 9px 8px 13px;border:0;border-top:1px solid rgba(255,255,255,.06);background:rgba(9,3,20,.4)}
+.cd-reveal .mobile-cat-product{padding:9px 8px;border-radius:9px}
+.cd-reveal .mobile-cat-product img{width:42px;height:42px}
+.cd-reveal .mobile-cat-all{padding:9px 8px 4px}
+.cd-reveal-card{display:flex;align-items:center;gap:12px;width:100%;border:1px solid rgba(208,176,225,.13);background:rgba(255,255,255,.025);border-radius:13px;padding:11px 13px;margin-bottom:7px;color:#f0e9f7;text-decoration:none;opacity:0;transform:translateY(10px);animation:cd-reveal-in .42s ease forwards;animation-delay:calc(var(--i,0)*55ms);transition:border-color .18s,background .18s}
+.cd-reveal-card:hover{border-color:rgba(208,133,255,.42);background:rgba(182,54,242,.11)}
+.cd-reveal-card i.ic{color:#d379ff;flex:0 0 auto}
+.cd-reveal-card>.rv-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.cd-reveal-card b{font-family:var(--ff-heading);font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.cd-reveal-card small{font-size:11.5px;color:#a894b8}
+.cd-reveal-card>svg,.cd-reveal-card .chev{color:#8f6a9c;flex:0 0 auto}
+.cd-reveal-wa{justify-content:center;gap:10px;margin-top:12px;border-radius:13px;padding:14px 12px;font-size:16px;width:100%;opacity:0;transform:translateY(10px);animation:cd-reveal-in .42s ease forwards;animation-delay:calc(var(--i,0)*55ms)}
+.cd-reveal-btn:focus-visible,.cd-reveal-link:focus-visible,.cd-reveal-card:focus-visible,.cd-reveal-wa:focus-visible,.cd-reveal-search button:focus-visible{outline:2px solid #e2a6ff;outline-offset:2px}
+@keyframes cd-reveal-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.cd-reveal-btn span,.cd-reveal-backdrop,.cd-reveal{transition:none!important;animation:none!important}.cd-reveal-link,.cd-reveal-search,.cd-reveal-sec,.cd-reveal-cats,.cd-reveal-card,.cd-reveal-wa{animation:none!important;opacity:1;transform:none}}
+/* Keep header + reveal over the overlay stack, below the cart drawer. */
+#hdr{z-index:100}
+@media(max-width:680px){
+  .cd-reveal{padding-top:96px;padding-left:15px;padding-right:15px}
+  .cd-reveal-link{padding:11px 12px}
+  .cd-reveal-txt b{font-size:18px}
+}
+@media(min-width:681px) and (max-width:1000px){
+  .cd-reveal{padding-top:104px;padding-left:22px;padding-right:22px}
+}
 
 .cd-home .wrap{max-width:1240px}
 .cd-banner-section{padding:48px 0 0}
@@ -1160,7 +1232,7 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
   .cd-search-menu{display:none}
   .cd-login{font-size:11px}
   .cd-bag{width:34px;height:34px}
-  .cd-mobile-menu{display:grid;place-items:center;width:34px;height:34px;border:1px solid #603582;border-radius:6px}
+  .cd-reveal-btn{display:flex;width:35px;height:35px}
   .cd-home .wrap{padding-left:14px;padding-right:14px}
   .cd-banner-section{padding-top:20px}
   .cd-banner-slider{border-width:1px;border-radius:8px}
@@ -1270,7 +1342,7 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 @media(min-width:681px) and (max-width:1000px){
   .cd-brand{width:178px}
   .cd-primary-links{display:none}
-  .cd-mobile-menu{display:grid;place-items:center;width:36px;height:36px;border:1px solid #603582;border-radius:6px}
+  .cd-reveal-btn{display:flex;width:36px;height:36px}
   .cd-nav-actions{margin-left:auto;gap:13px}
 }
 
@@ -2056,7 +2128,7 @@ function headerHTML(){
           </details>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
           <button class="cd-bag" data-act="open-cart" aria-label="Shopping bag">${IC('cart',20)}<span class="cd-bag-count" data-n="${t.n}">${t.n}</span></button>
-          <button class="cd-mobile-menu" data-act="open-menu" aria-label="Open menu">${IC('menu',22)}</button>
+          <button type="button" class="cd-reveal-btn" data-act="open-menu" aria-expanded="false" aria-controls="cd-reveal-panel" aria-label="Open menu"><span></span><span></span><span></span></button>
         </div>
       </div>
     </header>
@@ -2760,6 +2832,13 @@ function closeOverlays(){
   document.querySelectorAll('.overlay.show').forEach(e => e.classList.remove('show'));
   document.querySelectorAll('.drawer.show').forEach(e => e.classList.remove('show'));
   document.querySelectorAll('.modal-wrap.show').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.cd-reveal.show').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.cd-reveal-backdrop.show').forEach(e => e.classList.remove('show'));
+  if (document.getElementById('cd-reveal-panel')?.contains(document.activeElement)){
+    document.querySelector('.cd-reveal-btn')?.focus({preventScroll:true});
+  }
+  const rb = document.querySelector('.cd-reveal-btn');
+  if (rb && rb.getAttribute('aria-expanded') !== 'false'){ rb.setAttribute('aria-expanded','false'); rb.setAttribute('aria-label','Open menu'); }
   document.body.style.overflow = '';
 }
 function openCartDrawer(){
@@ -2768,11 +2847,58 @@ function openCartDrawer(){
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => document.querySelector('.drawer')?.classList.add('show'));
 }
-function openMenuDrawer(){
+function openReveal(){
   closeOverlays();
-  ovRoot().innerHTML = `<div class="overlay show" data-act="close-ov"></div>` + menuDrawerHTML();
+  ovRoot().innerHTML = revealHTML();
   document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => document.querySelector('.drawer.left')?.classList.add('show'));
+  const btn = document.querySelector('.cd-reveal-btn');
+  if (btn){ btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','Close menu'); }
+  requestAnimationFrame(() => {
+    document.querySelector('.cd-reveal-backdrop')?.classList.add('show');
+    document.querySelector('.cd-reveal')?.classList.add('show');
+    const first = document.querySelector('.cd-reveal-link, .cd-reveal-search input');
+    first?.focus({preventScroll:true});
+  });
+  const msearch = document.getElementById('r-search');
+  if (msearch) msearch.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = new FormData(msearch).get('q').toString().trim();
+    closeOverlays();
+    if (q) go('/search?q=' + encodeURIComponent(q));
+  });
+}
+function revealHTML(){
+  const links = [
+    {n:'01', label:'Home', href:'#/', meta:'All products & categories', icon:null},
+    {n:'02', label:'Payment Methods', href:'#/page/payments', meta:'JazzCash · EasyPaisa · Cards', icon:null},
+    {n:'03', label:'My Account', href:'#/account', meta:S.user ? `Signed in as ${esc(S.user.name.split(' ')[0])}` : 'Orders & codes', icon:'user'},
+    {n:'04', label:'FAQs', href:'#/page/faq', meta:'Delivery & payments', icon:null},
+    {n:'05', label:'WhatsApp Support', href:SITE.waLink, meta:'+92 324 7666222', icon:'whatsapp', external:true},
+  ];
+  const cats = DATA.CATS.filter(c=>!c.hidden);
+  return `<div class="cd-reveal-backdrop" data-act="close-ov"></div>
+  <section class="cd-reveal" id="cd-reveal-panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="cd-reveal-kicker" style="--i:0"><i></i><b>Menu</b><span class="cd-reveal-count">${links.length} LINKS · ${cats.length} CATEGORIES</span></div>
+    <nav class="cd-reveal-links" aria-label="Primary">
+      ${links.map((l,i)=>`<a class="cd-reveal-link" style="--i:${i+1}" href="${l.href}" ${l.external ? 'target="_blank" rel="noopener"' : 'data-act="close-ov"'}>
+        <span class="cd-reveal-idx">${l.n}</span>
+        <span class="cd-reveal-txt"><b>${esc(l.label)}</b><small>${l.meta}</small></span>
+        <span class="cd-reveal-arrow">${l.external ? IC('whatsapp',18) : IC('arrowR',18)}</span>
+      </a>`).join('')}
+    </nav>
+    <form class="cd-reveal-search" id="r-search" role="search" autocomplete="off" style="--i:6">
+      <input name="q" type="search" placeholder="Search codes…" aria-label="Search codes">
+      <button type="submit" aria-label="Search">${IC('search',18)}</button>
+    </form>
+    <p class="cd-reveal-sec" style="--i:7">Browse by category</p>
+    <div class="cd-reveal-cats" style="--i:8">
+      ${cats.map((c, idx) => { const products = CATALOG().filter(p=>p.cat===c.slug); return `<details class="mobile-cat-menu" style="--i:${idx+9}"><summary>${IC('chevD',15)}<span><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small></span></summary><div class="mobile-cat-products"><div class="mobile-cat-prods">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`; }).join('')}
+    </div>
+    <p class="cd-reveal-sec" style="--i:9">More</p>
+    <a class="cd-reveal-card" style="--i:10" href="#/account?tab=wallet" data-act="close-ov">${IC('wallet',18)}<span class="rv-txt"><b>Wallet</b><small>${S.user ? fmtPKR(walletBal()) + ' balance' : 'Top up & pay instantly'}</small></span>${IC('chevR',15)}</a>
+    <a class="cd-reveal-card" style="--i:11" href="#/admin" data-act="close-ov">${IC('settings',18)}<span class="rv-txt"><b>Admin dashboard</b><small>Products · licence keys · orders</small></span>${IC('chevR',15)}</a>
+    <a class="btn cd-reveal-wa" style="--i:12" href="${SITE.waLink}" target="_blank" rel="noopener">${IC('whatsapp',18)} WhatsApp support</a>
+  </section>`;
 }
 function cartDrawerHTML(){
   const lines = cartLines(); const t = cartTotals();
@@ -2816,28 +2942,7 @@ function drawerLine(l){
     </div>
   </div>`;
 }
-function menuDrawerHTML(){
-  return `<aside class="drawer left" role="dialog" aria-label="Menu">
-    <div class="drawer-head">
-      <h3>${IC('menu',22)} Menu</h3>
-      <button class="icon-btn" data-act="close-ov" aria-label="Close">${IC('x',17)}</button>
-    </div>
-    <div class="drawer-body">
-      <form class="h-search" id="m-search" style="display:block;max-width:none" role="search" autocomplete="off">
-        <input name="q" type="search" placeholder="Search codes..." style="height:46px">
-        <button class="s-btn" type="submit" aria-label="Search" style="width:38px;height:38px;font-size:17px">${IC('search',17)}</button>
-      </form>
-      <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:6px">Categories</p>
-      ${DATA.CATS.filter(c=>!c.hidden).map(c => {const products=CATALOG().filter(p=>p.cat===c.slug);return `<details class="mobile-cat-menu"><summary class="explore-row" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></span><span class="spacer"></span><span class="mobile-cat-arrow">${IC('chevD',15)}</span></summary><div class="mobile-cat-products">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`;}).join('')}
-      <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:8px">More</p>
-      <a class="explore-row" href="#/account" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>My account</b><span>Orders &amp; codes</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-      <a class="explore-row" href="#/wishlist" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Wishlist</b><span>Saved products</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-      <a class="explore-row" href="#/page/faq" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>FAQs</b><span>Delivery &amp; payments</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-      ${typeof menuDrawerExtra === 'function' ? menuDrawerExtra() : ''}
-      <a class="btn" style="margin-top:6px" href="${SITE.waLink}" target="_blank" rel="noopener">${IC('whatsapp',17)} WhatsApp support</a>
-    </div>
-  </aside>`;
-}
+/* menu replaced by reveal panel — see openReveal() */
 
 /* ---------------- added-to-cart modal ---------------- */
 function showAddedModal(vid, qty){
@@ -3505,13 +3610,6 @@ function bindGlobal(){
     if (q) go('/search?q=' + encodeURIComponent(q));
   });
   document.querySelectorAll('.cur-switch [data-cur]').forEach(btn => btn.addEventListener('click', () => setCur(btn.dataset.cur)));
-  const msearch = document.getElementById('m-search');
-  if (msearch) msearch.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = new FormData(msearch).get('q').toString().trim();
-    closeOverlays();
-    if (q) go('/search?q=' + encodeURIComponent(q));
-  });
 }
 
 /* delegated click handling (overlays + app) */
@@ -3537,7 +3635,7 @@ document.addEventListener('click', e => {
 
   switch(act){
     case 'open-cart': openCartDrawer(); break;
-    case 'open-menu': openMenuDrawer(); break;
+    case 'open-menu': if (document.querySelector('.cd-reveal.show')) closeOverlays(); else openReveal(); break;
     case 'close-ov': closeOverlays(); if (el.closest('.drawer, .modal-wrap')) { /* noop */ } break;
     case 'welcome-close': document.getElementById('welcome')?.remove(); document.body.style.overflow = ''; S.seenDemo = true; saveState(); break;
     case 'open-account': {
@@ -5749,12 +5847,6 @@ function admCoupons(){
     <div><label class="field-label" for="cp-pct">Discount %</label><input class="field" id="cp-pct" type="number" min="1" max="90" placeholder="15"></div>
     <div style="display:flex;align-items:flex-end"><button class="btn" data-act="adm-add-coupon">${IC('plus',16)} Add coupon</button></div>
   </div>`;
-}
-
-/* ================= menu drawer additions (patch via override) ================= */
-function menuDrawerExtra(){
-  return `<a class="explore-row" href="#/account?tab=wallet" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Wallet</b><span>${S.user ? fmtPKR(walletBal()) + ' balance' : 'Top up & pay instantly'}</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-  <a class="explore-row" href="#/admin" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Admin dashboard</b><span>Products · licence keys · orders</span></span><span class="spacer"></span>${IC('chevR',15)}</a>`;
 }
 
 /* ================= welcome modal (override) ================= */
