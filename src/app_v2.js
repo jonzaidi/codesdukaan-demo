@@ -865,6 +865,7 @@ function viewAdmin(m, q){
     ['orders', 'cart', 'Orders'],
     ['customers', 'user', 'Customers'],
     ['coupons', 'tag', 'Coupons'],
+    ['settings', 'settings', 'Settings'],
   ];
   const pendN = S.orders.filter(o => orderState(o) === 'review').length;
   const main = `
@@ -880,7 +881,7 @@ function viewAdmin(m, q){
         ${tabs.map(([id, ico, label]) => `<a class="anav ${tab===id?'on':''}" href="#/admin?tab=${id}">${IC(ico,18)} ${label}${id === 'approvals' && pendN ? ` <span class="nav-badge">${pendN}</span>` : ''}</a>`).join('')}
       </nav>
       <div class="acc-panel">
-        ${tab === 'overview' ? admOverview() : tab === 'analytics' ? admAnalytics() : tab === 'approvals' ? admApprovals() : tab === 'products' ? admProducts() : tab === 'keys' ? admKeys(q) : tab === 'orders' ? admOrders(q) : tab === 'customers' ? admCustomers() : admCoupons()}
+        ${tab === 'overview' ? admOverview() : tab === 'analytics' ? admAnalytics() : tab === 'approvals' ? admApprovals() : tab === 'products' ? admProducts() : tab === 'keys' ? admKeys(q) : tab === 'orders' ? admOrders(q) : tab === 'customers' ? admCustomers() : tab === 'settings' ? admSettings() : admCoupons()}
       </div>
     </div>
   </div>`;
@@ -1587,7 +1588,34 @@ function admCustomers(){
   <p class="muted" style="font-size:13px;margin-top:10px">Wallet adjustments are recorded as manual credit/debit transactions on the customer's wallet ledger. Use negative amounts to deduct.</p>`;
 }
 
-/* ----- coupons ----- */
+/* ----- settings ----- */
+function admSettings(){
+  const rate = rateUSD();
+  const isDefault = !(S.ratePKRtoUSD > 0) || S.ratePKRtoUSD === 276;
+  const example = 3100;
+  return `<h3>Settings</h3>
+  <p class="sec-lede" style="margin-top:-6px">Manage storefront settings. Every change applies to the live demo store instantly.</p>
+  <div class="ky-row" style="margin-top:10px">
+    <div>
+      <label class="field-label" for="rate-usd">PKR per 1 USD</label>
+      <input class="field" id="rate-usd" type="number" min="1" max="10000" step="0.1" value="${rate}" style="max-width:240px">
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Default demo rate: PKR 276. Enter how many PKR equal 1 USD.</p>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:10px">
+      <button class="btn" data-act="adm-set-rate">${IC('check',16)} Save rate</button>
+      <button class="btn btn-ghost" data-act="adm-rate-reset" ${isDefault ? 'disabled style="opacity:.45"' : ''}>${IC('refresh',15)} Reset</button>
+    </div>
+  </div>
+  <div class="ky-row" style="margin-top:14px;gap:16px;align-items:stretch;justify-content:center;border:1px solid var(--line-soft);border-radius:12px;padding:18px;background:#160824">
+    <b>Current effective rate</b>
+    <div class="quick-col" style="margin-top:8px;gap:8px">
+      <div class="health-line">${IC('globe',15)} 1 USD = <b>PKR ${fmtNum(rate)}</b> ${isDefault ? '<span class="chip chip-meta">default</span>' : '<span class="chip chip-ok">custom</span>'}</div>
+      <div class="health-line">${IC('coins',15)} PKR 3,100 paid = <b>$${(example / rate).toFixed(2)} USD</b></div>
+      <div class="health-line">${IC('info',15)} Applies everywhere USD is displayed: store prices, cart, checkout, orders — live on every page.</div>
+    </div>
+  </div>`;
+}
+
 function admCoupons(){
   const all = couponsAll();
   return `<h3>Coupons</h3>
@@ -1747,6 +1775,16 @@ document.addEventListener('click', e => {
       saveState(); toast(`${fmtPKR(amt)} added to your wallet`, 'ok'); render();
       break;
     }
+    /* ----- admin: settings ----- */
+    case 'adm-set-rate': {
+      const inp = document.getElementById('rate-usd');
+      const v = Number(inp && inp.value);
+      if (!isFinite(v) || v < 1 || v > 10000){ toast('Enter a valid rate — 1 to 10,000 PKR per USD', 'err'); break; }
+      S.ratePKRtoUSD = Math.round(v * 100) / 100;
+      saveState(); toast(`Rate saved — 1 USD = PKR ${fmtNum(S.ratePKRtoUSD)}`, 'ok'); render();
+      break;
+    }
+    case 'adm-rate-reset': delete S.ratePKRtoUSD; saveState(); toast('Rate reset to default (PKR 276 / USD)', 'ok'); render(); break;
     /* ----- admin: products ----- */
     case 'adm-p-edit': admOpenEdit(el.dataset.pid); break;
     case 'adm-np-open': admOpenNew(); break;

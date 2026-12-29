@@ -103,6 +103,7 @@ const defaultState = () => ({
   pnew: [],            // custom products added from admin
   cadmin: {},           // category edits {slug:{name,blurb,image,hidden}}
   cnew: [],             // custom categories added in demo admin
+  ratePKRtoUSD: 276,    // admin-configurable PKR per 1 USD (default demo rate)
   seeded: false,
 });
 let S = defaultState();
@@ -160,7 +161,8 @@ const VLABEL = (p, v) => {
 function fmtNum(n){ return Number(n).toLocaleString('en-US'); }
 function fmtPKR(n){ return 'PKR ' + Math.round(n).toLocaleString('en-US'); }
 function fmtPKRshort(n){ return '₨ ' + Math.round(n).toLocaleString('en-US'); }
-function usdHint(pkr){ return SHOW_CONVERT ? ` · ≈ $${(pkr/RATE_USD).toFixed(0)}` : ''; }
+function rateUSD(){ const r = +(S && S.ratePKRtoUSD); return (isFinite(r) && r > 0) ? r : RATE_USD; }
+function usdHint(pkr){ return SHOW_CONVERT ? ` · ≈ $${(pkr/rateUSD()).toFixed(0)}` : ''; }
 const pct = (sale, base) => Math.max(0, Math.round((1 - sale / base) * 100));
 
 /* ---------- cart math ---------- */
