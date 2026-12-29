@@ -59,6 +59,8 @@ const IC = (() => {
     refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
     settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    layers:'<path d="m12 2 9 4.9-9 4.9-9-4.9L12 2z"/><path d="m3 12 9 4.9 9-4.9"/><path d="m3 17.1 9 4.9 9-4.9"/>',
+    grip:'<circle cx="9" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="19" r="1.4" fill="currentColor" stroke="none"/>',
   };
   const fill = new Set(['whatsapp']);
   return (name, size=18, cls='') => {
@@ -140,7 +142,7 @@ function varOf(vid){
   return null;
 }
 function vLabel(p, v){
-  if (v.k === 's') return `${v.n} · ${v.d}`;
+  if (v.k === 's') return `${v.n}${v.d ? ` · ${v.d}` : ''}`;
   if (p.vlabels && p.vlabels[v.n] !== undefined) return p.vlabels[v.n];
   if (v.k === 'n') return `${v.u === '$' ? '$' : ''}${fmtNum(v.n)} ${v.u === '$' ? '' : v.u}${v.u === '$' ? ' USD' : ''}`.replace(' USD$','');
   return `${v.n} ${v.u||''}`;
@@ -151,7 +153,7 @@ function vShort(p, v){
   return `${v.u === '$' ? '$' : v.u + ' '}${fmtNum(v.n)}`.trim();
 }
 const VLABEL = (p, v) => {
-  if (v.k === 's') return `${v.n} · ${v.d}`;
+  if (v.k === 's') return `${v.n}${v.d ? ` · ${v.d}` : ''}`;
   if (v.u === '$') return `USD ${fmtNum(v.n)}`;
   if (p.vlabels && p.vlabels[v.n] !== undefined) return p.vlabels[v.n];
   return `${v.u} ${fmtNum(v.n)}`;

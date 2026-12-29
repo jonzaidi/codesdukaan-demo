@@ -182,6 +182,34 @@ function ensureSeed(){
 }
 
 /* ---------- admin catalogue edits ---------- */
+/* ---------- variant list helpers (full replacement list, or legacy per-field) ---------- */
+function mergeVariantList(baseVars, ov, baseFallbacks){
+  if (ov.variants !== undefined && Array.isArray(ov.variants)){
+    const baseById = Object.fromEntries((baseVars || []).map(v => [v.id, v]));
+    return ov.variants.map(rv => {
+      const b = baseById[rv.id] || {};
+      const price = Math.max(0, +rv.p || 0);
+      const sale = (rv.sale != null && rv.sale !== '' && isFinite(+rv.sale) && +rv.sale > 0 && +rv.sale < price) ? Math.round(+rv.sale) : null;
+      return {
+        id: rv.id,
+        k: b.k || rv.k || 's',
+        n: rv.n != null ? rv.n : (b.n != null ? b.n : ''),
+        d: rv.d != null ? rv.d : (b.d != null ? b.d : ''),
+        u: rv.u != null ? rv.u : (b.u != null ? b.u : ''),
+        p: price,
+        sale,
+        o: b.o ? 1 : 0,
+      };
+    });
+  }
+  return (baseVars || []).map(v => {
+    const nv = Object.assign({}, v);
+    if (ov.prices){ if (ov.prices[nv.id] !== undefined && ov.prices[nv.id] !== '') nv.p = Math.max(0, +ov.prices[nv.id] || 0); }
+    nv.sale = normVarSale(ov, nv.id);
+    return nv;
+  });
+}
+
 function applyAdminEdits(){
   const base = JSON.parse(JSON.stringify(origData()));
   const pa = S.padmin || {};
@@ -192,15 +220,16 @@ function applyAdminEdits(){
     if (ov.image) p.image = ov.image;
     if (ov.vimages) p.vimages = Object.assign({}, ov.vimages);
     if (ov.seo) p.seo = Object.assign({}, ov.seo);
-    if (p.vars.length){ const baseImage=(p.image && p.image!=='__original__')?(p.image.startsWith('data:')?'':p.image):p.img; p.vimages=Object.assign(Object.fromEntries(p.vars.map(v=>[v.id,baseImage])),p.vimages||{}); }
     if (ov.hidden !== undefined) p.hidden = !!ov.hidden;
     if (ov.coming !== undefined) p.coming = !!ov.coming;
-    if (ov.prices) for (const v of p.vars) if (ov.prices[v.id] !== undefined && ov.prices[v.id] !== '') v.p = Math.max(0, +ov.prices[v.id] || 0);
     p.sale = normalizeSale(ov.sale);
-    for (const v of p.vars) v.sale = normVarSale(ov, v.id);
+    p.vars = mergeVariantList(p.vars, ov, null);
     if (!p.coming && !p.quote_only && p.vars.length){
       const ps = p.vars.map(v => v.p).filter(n => n > 0);
       if (ps.length){ p.min = Math.min(...ps); p.max = Math.max(...ps); }
+      else { p.min = 0; p.max = 0; }
+    } else if (!p.vars.length && p.min !== null){
+      p.min = null; p.max = null;
     }
   }
   const cats = JSON.parse(JSON.stringify(origCats()));
@@ -212,14 +241,15 @@ function applyAdminEdits(){
     const cp = JSON.parse(JSON.stringify(np)); const ov=pa[cp.id]||{};
     if(ov.name)cp.name=ov.name; if(ov.cat)cp.cat=ov.cat; if(ov.image)cp.image=ov.image;
     if(ov.hidden!==undefined)cp.hidden=!!ov.hidden; if(ov.coming!==undefined)cp.coming=!!ov.coming;
-    if(ov.prices)for(const v of cp.vars)if(ov.prices[v.id]!==undefined)v.p=Math.max(0,+ov.prices[v.id]||0);
     cp.sale = normalizeSale(ov.sale);
-    for (const v of cp.vars) v.sale = normVarSale(ov, v.id);
+    cp.vars = mergeVariantList(cp.vars, ov, null);
     if(ov.vimages)cp.vimages=Object.assign({},ov.vimages); if(ov.seo)cp.seo=Object.assign({},ov.seo);
-    if(cp.vars.length){const bi=(cp.image&&cp.image!=='__original__')?(cp.image.startsWith('data:')?'':cp.image):cp.img;cp.vimages=Object.assign(Object.fromEntries(cp.vars.map(v=>[v.id,bi])),cp.vimages||{});}
     if (!cp.hidden && cp.vars.length){
       const ps = cp.vars.map(v => v.p).filter(n => n > 0);
       if (ps.length){ cp.min = Math.min(...ps); cp.max = Math.max(...ps); }
+      else { cp.min = 0; cp.max = 0; }
+    } else if (!cp.vars.length && cp.min !== null && cp.min !== undefined){
+      cp.min = null; cp.max = null;
     }
     base.push(cp);
   }
@@ -1182,6 +1212,17 @@ function renderNewVariantImages(){
   }).join('') : '';
 }
 
+/* ---------- sale chip helper ---------- */
+function saleChipFor(p, ov){
+  const legacyCount = ov.varSale ? Object.keys(ov.varSale).length : 0;
+  const listCount = ov.variants ? ov.variants.filter(v => v && v.sale != null).length : 0;
+  const total = legacyCount + listCount;
+  const saleParts = [];
+  if (ov.sale) saleParts.push('whole product · ' + saveSaleLabel(p));
+  if (total) saleParts.push(total + ' variant' + (total === 1 ? '' : 's') + ' overridden');
+  if (!saleParts.length) return '';
+  return ` <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">Sale · ${esc(saleParts.join(' + '))}</span>`;
+}
 /* ----- products & categories ----- */
 function imageOptions(selected){ return `<option value="">Use live product default</option>`+Object.keys(IMG).filter(k=>k!=='icon'&&k!=='logo').map(k=>`<option value="${k}" ${selected===k?'selected':''}>${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('')+(selected&&selected.startsWith('data:')?`<option value="${selected}" selected>Uploaded image</option>`:''); }
 function productImage(p){ const ov=S.padmin?.[p.id]||{}; const src=Object.prototype.hasOwnProperty.call(ov,'image')?ov.image:(p.image||p.img); return src==='__original__'?IMG[p.img]:(src&&src.startsWith('data:')?src:(IMG[src]||IMG[p.img]||'')); }
@@ -1200,7 +1241,7 @@ function admProducts(){
         const seo = productSeo(p);
         return `<tr>
           <td><div class="ot-prod"><img src="${productImage(p)}" alt="">
-            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices || ov.sale ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${(ov.sale || (ov.varSale && Object.keys(ov.varSale).length)) ? ` <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">Sale${ov.sale ? ' · ' + esc(saveSaleLabel(p)) : ''}${ov.varSale && Object.keys(ov.varSale).length ? ' · ' + Object.keys(ov.varSale).length + ' variant' + (Object.keys(ov.varSale).length === 1 ? '' : 's') + ' overridden' : ''}</span>` : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
+            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices || ov.sale || ov.variants ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${saleChipFor(p, ov)}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
             <div class="ot-tags"><span class="muted" style="font-size:12.5px">${esc(p.platform || '')} · ${esc(p.region || '')}</span></div></div></div></td>
           <td>${esc(cat ? cat.name : p.cat)}</td>
           <td class="r">${p.vars.length}</td>
@@ -1249,59 +1290,87 @@ function admOpenEdit(pid){
   const ov = S.padmin[pid] || {};
   const seo = productSeo(p);
   const ovOpt = (ov.image ?? p.image ?? p.img) === '__original__' ? p.img : (ov.image ?? p.image ?? p.img);
+  const sale = p.sale && p.sale.on ? p.sale : null;
+  const catName = catOf(p.cat)?.name || p.cat;
+  const hasSale = !!sale;
+  const seoTitleN = seo.custom ? (ov.seo?.title || p.seo?.title || '') : '';
+  const seoDescN = seo.custom ? (ov.seo?.description || p.seo?.description || '') : '';
+  const seoKwN = seo.custom ? (ov.seo?.keywords || p.seo?.keywords || '') : '';
   ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Edit product">
     <div class="m-back" data-act="close-ov"></div>
-    <div class="modal" style="width:min(720px,100%)">
+    <div class="modal modal-tabs">
       <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',16)}</button>
-      <div class="adm-modal">
-        <h3 class="adm-mtitle">${IC('settings',18)} Edit product</h3>
-        <label class="field-label" for="pe-name">Product name</label>
-        <input class="field" id="pe-name" value="${esc(p.name)}">
-        <label class="field-label" style="margin-top:12px" for="pe-cat">Category</label>
-        <select class="field" id="pe-cat">${DATA.CATS.filter(c=>!c.hidden||c.slug===p.cat).map(c=>`<option value="${c.slug}" ${c.slug===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-        <label class="field-label" style="margin-top:12px">Banner image</label>
-        <div class="form-grid"><select class="field" id="pe-image">${imageOptions(ovOpt)}</select><label class="field-label">Upload banner image <input class="field" type="file" accept="image/*" data-image-upload="product" data-pid="${p.id}"></label></div>
-        <div class="adm-checks">
-          <label><input type="checkbox" class="checkbox" id="pe-hidden" ${p.hidden ? 'checked' : ''} style="margin-top:0"> Hidden from store</label>
-          <label><input type="checkbox" class="checkbox" id="pe-coming" ${p.coming ? 'checked' : ''} style="margin-top:0"> Coming soon (no buying)</label>
-        </div>
-        ${p.vars.length ? `<label class="field-label" style="margin-top:12px">Variant prices (PKR) <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· sale price per variant</span></label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">Enter a sale price per variant (flat PKR) — it overrides the whole-product sale for that variant. Leave blank to use the product-level sale.</p>
-        <div class="pe-vars">
-          ${p.vars.map(v => `<div class="pe-row pe-price-row"><span class="pe-lbl">${esc(VLABEL(p, v))}</span><div class="pe-price-col"><input class="field" type="number" min="0" step="10" data-pe-price="${v.id}" value="${v.p}" aria-label="Regular price for ${esc(VLABEL(p, v))}"><input class="field pe-sale-in" type="number" min="0" step="10" data-pe-sale="${v.id}" value="${v.sale != null ? v.sale : ''}" placeholder="Sale price" aria-label="Sale price for ${esc(VLABEL(p, v))}"></div></div>`).join('')}
-        </div>
-        <label class="field-label" style="margin-top:16px">Stock (licence keys in pool)</label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">Counts reflect the licence-key pool per variant — add keys under <b style="color:#ddd">Licence keys</b>.</p>
-        <div class="pe-stock">${p.vars.map(v => { const s = variantStock(v.id); return `<div class="pe-stock-row"><span>${esc(VLABEL(p, v))}</span>${stockChip(s)}</div>`; }).join('')}</div>
-        <label class="field-label" style="margin-top:16px">Variation images</label><p class="muted" style="font-size:12px;margin:0 0 8px">Every option is prefilled with this live product’s CodesDukaan artwork. Pick a different bundled image or upload one to override it.</p><div class="pe-vars">${p.vars.map(v=>`<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(VLABEL(p,v))}</span><select class="field" data-pe-vimage="${v.id}">${imageOptions(vImage(p,v))}</select><input class="field" type="file" accept="image/*" data-image-upload="variant" data-pid="${p.id}" data-vid="${v.id}"></div>`).join('')}</div>` : '<p class="muted" style="margin-top:10px">This product has no priced variants (quote / coming soon).</p>'}
-        <label class="field-label" style="margin-top:16px">Sale price</label>
-        <div class="sale-box">
-          <label class="sale-enable"><input type="checkbox" class="checkbox" id="pe-sale-on" ${p.sale && p.sale.on ? 'checked' : ''}> Enable sale price</label>
-          <div class="sale-fields" id="pe-sale-fields" style="display:${p.sale && p.sale.on ? 'flex' : 'none'}">
-            <div class="sale-mode" role="radiogroup" aria-label="Sale type">
-              <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="fixed" ${p.sale && p.sale.type === 'fixed' ? 'checked' : ''}> Fixed price</label>
-              <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="pct" ${!p.sale || p.sale.type !== 'fixed' ? 'checked' : ''}> Percent off</label>
-            </div>
-            <div class="sale-input-row">
-              <input class="field" id="pe-sale-value" type="number" min="0" step="1" value="${p.sale && p.sale.on ? p.sale.value : ''}" placeholder="e.g. 20">
-              <span class="sale-suffix" id="pe-sale-suffix">${p.sale && p.sale.on ? (p.sale.type === 'pct' ? '% off' : 'PKR') : '% off'}</span>
-            </div>
-            <div class="sale-preview" id="pe-sale-preview"></div>
+      <div class="vt-shell">
+        <aside class="vt-side">
+          <div class="vt-hero">
+            <img src="${productImage(p)}" alt="">
+            <div><b>${esc(p.name)}</b><small>${esc(catName)} · ${p.vars.length} variation${p.vars.length === 1 ? '' : 's'}</small></div>
           </div>
-          <p class="sale-hint">Whole-product sale — applies to every variant. For a per-variant sale (flat PKR), use the <b style="color:#ddd">sale price</b> field in the variant list above — it overrides this product-level sale for that variant.</p>
-        </div>
-        <label class="field-label" style="margin-top:16px">SEO meta details</label>
-        <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines and link previews. Leave blank to auto-generate from the product name and blurb.</p>
-        <div class="seo-grid">
-          <div><label class="field-label" for="pe-seo-title">SEO title</label><input class="field" id="pe-seo-title" value="${esc(seo.custom ? (ov.seo?.title || p.seo?.title || '') : '')}" placeholder="${esc(seo.defTitle)}" maxlength="120"><div class="seo-count" id="pe-seo-title-count">0 / 60</div></div>
-          <div><label class="field-label" for="pe-seo-keywords">Keywords</label><input class="field" id="pe-seo-keywords" value="${esc(seo.custom ? (ov.seo?.keywords || p.seo?.keywords || '') : '')}" placeholder="${esc(p.name)}, ${esc(catOf(p.cat)?.name || p.cat)}, digital code, ..." maxlength="200"><div class="seo-count" id="pe-seo-keywords-count">0 / 100</div></div>
-          <div style="grid-column:1/-1"><label class="field-label" for="pe-seo-desc">Meta description</label><textarea class="field" id="pe-seo-desc" rows="3" maxlength="200" placeholder="${esc(seo.defDesc)}">${esc(seo.custom ? (ov.seo?.description || p.seo?.description || '') : '')}</textarea><div class="seo-count" id="pe-seo-desc-count">0 / 160</div></div>
-        </div>
-        <div id="pe-seo-preview"></div>
-        <button class="btn btn-ghost btn-sm seo-reset-btn" data-act="adm-p-seo-reset" data-pid="${p.id}">${IC('refresh',13)} Reset SEO to auto-generated</button>
-        <div class="tag-row" style="margin-top:16px">
-          <button class="btn" data-act="adm-p-save" data-pid="${p.id}">${IC('check',16)} Save changes</button>
-          <button class="btn btn-ghost" data-act="adm-p-reset" data-pid="${p.id}">Reset to original</button>
+          <div class="vt-nav">
+            <button class="vt-tab active" data-vtab="general">${IC('settings',15)} General settings</button>
+            <button class="vt-tab" data-vtab="variations">${IC('layers',15)} Variations <span class="cnt" id="vt-vcount">${p.vars.length}</span></button>
+            <button class="vt-tab" data-vtab="seo">${IC('eye',15)} SEO</button>
+          </div>
+          <div class="vt-status">
+            <div class="vt-chip">${p.hidden ? `${IC('eyeOff',13)} Hidden from store` : p.coming ? `${IC('clock',13)} Coming soon` : p.quote_only ? `${IC('package',13)} Quote only` : `${IC('checkCircle',13)} Live in store`}</div>
+            ${hasSale ? `<div class="vt-chip chip-sale">${IC('sparkles',13)} Sale · ${esc(saveSaleLabel(p))}</div>` : ''}
+          </div>
+        </aside>
+        <div class="vt-body">
+          <section class="vt-sec active" data-vsec="general">
+            <h3 class="vt-title">General settings</h3>
+            <p class="vt-sub">Identity, artwork, and availability.</p>
+            <div class="vt-grid-2">
+              <div><label class="field-label" for="pe-name">Product name</label><input class="field" id="pe-name" value="${esc(p.name)}"></div>
+              <div><label class="field-label" for="pe-cat">Category</label><select class="field" id="pe-cat">${DATA.CATS.filter(c=>!c.hidden||c.slug===p.cat).map(c=>`<option value="${c.slug}" ${c.slug===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+            </div>
+            <label class="field-label" style="margin-top:12px">Banner image</label>
+            <div class="form-grid"><select class="field" id="pe-image">${imageOptions(ovOpt)}</select><label class="field-label">Upload banner image <input class="field" type="file" accept="image/*" data-image-upload="product" data-pid="${p.id}"></label></div>
+            <div class="adm-checks">
+              <label><input type="checkbox" class="checkbox" id="pe-hidden" ${p.hidden ? 'checked' : ''} style="margin-top:0"> Hidden from store</label>
+              <label><input type="checkbox" class="checkbox" id="pe-coming" ${p.coming ? 'checked' : ''} style="margin-top:0"> Coming soon (no buying)</label>
+            </div>
+          </section>
+          <section class="vt-sec" data-vsec="variations">
+            <div class="vt-head-row">
+              <div><h3 class="vt-title">Variations</h3><p class="vt-sub">Full control per variation — drag a row to set the storefront order.</p></div>
+              <button class="btn btn-sm" id="pe-add-var">${IC('plus',15)} Add variation</button>
+            </div>
+            <div class="sale-box">
+              <label class="sale-enable"><input type="checkbox" class="checkbox" id="pe-sale-on" ${sale ? 'checked' : ''}> Enable whole-product sale</label>
+              <div class="sale-fields" id="pe-sale-fields" style="display:${sale ? 'flex' : 'none'}">
+                <div class="sale-mode" role="radiogroup" aria-label="Whole-product sale type">
+                  <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="fixed" ${sale && sale.type === 'fixed' ? 'checked' : ''}> Fixed price</label>
+                  <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="pct" ${!sale || sale.type !== 'fixed' ? 'checked' : ''}> Percent off</label>
+                </div>
+                <div class="sale-input-row">
+                  <input class="field" id="pe-sale-value" type="number" min="0" step="1" value="${sale ? sale.value : ''}" placeholder="e.g. 20">
+                  <span class="sale-suffix" id="pe-sale-suffix">${sale ? (sale.type === 'pct' ? '% off' : 'PKR') : '% off'}</span>
+                </div>
+                <div class="sale-preview" id="pe-sale-preview"></div>
+              </div>
+              <p class="sale-hint">Applies to every variation — a per-variation sale price (flat PKR) in the rows below overrides this for that variant.</p>
+            </div>
+            <div class="vrow-head" aria-hidden="true"><span></span><span>Artwork</span><span>Variation</span><span>Regular</span><span>Sale</span><span>Stock</span><span></span></div>
+            <div id="pe-rows" class="vrows">${p.vars.map(v => variationRowHTML(p, v)).join('')}</div>
+            ${p.vars.length === 0 ? `<p class="muted" style="margin-top:8px">No variations yet — use <b>Add variation</b> above.</p>` : ''}
+          </section>
+          <section class="vt-sec" data-vsec="seo">
+            <h3 class="vt-title">SEO</h3>
+            <p class="vt-sub">How this product appears in search engines and link previews. Leave blank to auto-generate from the product name and blurb.</p>
+            <div class="seo-grid">
+              <div><label class="field-label" for="pe-seo-title">SEO title</label><input class="field" id="pe-seo-title" value="${esc(seoTitleN)}" placeholder="${esc(seo.defTitle)}" maxlength="120"><div class="seo-count" id="pe-seo-title-count">0 / 60</div></div>
+              <div><label class="field-label" for="pe-seo-keywords">Keywords</label><input class="field" id="pe-seo-keywords" value="${esc(seoKwN)}" placeholder="${esc(p.name)}, ${esc(catOf(p.cat)?.name || p.cat)}, digital code, ..." maxlength="200"><div class="seo-count" id="pe-seo-keywords-count">0 / 100</div></div>
+              <div style="grid-column:1/-1"><label class="field-label" for="pe-seo-desc">Meta description</label><textarea class="field" id="pe-seo-desc" rows="3" maxlength="200" placeholder="${esc(seo.defDesc)}">${esc(seoDescN)}</textarea><div class="seo-count" id="pe-seo-desc-count">0 / 160</div></div>
+            </div>
+            <div id="pe-seo-preview"></div>
+            <button class="btn btn-ghost btn-sm seo-reset-btn" data-act="adm-p-seo-reset" data-pid="${p.id}">${IC('refresh',13)} Reset SEO to auto-generated</button>
+          </section>
+          <div class="vt-foot">
+            <span class="vt-dirty" id="vt-dirty"></span>
+            <button class="btn btn-ghost" data-act="adm-p-reset" data-pid="${p.id}">Reset to original</button>
+            <button class="btn" data-act="adm-p-save" data-pid="${p.id}">${IC('check',16)} Save changes</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1309,7 +1378,105 @@ function admOpenEdit(pid){
   document.body.style.overflow = 'hidden';
   wireSeoBlock('pe', p, seo.defTitle, seo.defDesc, seo.keywords);
   wireSaleBlock('pe', p);
+  wireVariations(p, ov);
 }
+function variationRowHTML(p, v){
+  const s = variantStock(v.id);
+  const isNumeric = v.k === 'n';
+  const label = VLABEL(p, v);
+  const editableLabel = !isNumeric;
+  const labelField = editableLabel
+    ? `<input class="field vlabel" data-vlabel="${v.id}" value="${esc(v.n != null ? v.n : '')}" placeholder="e.g. 1 Month, £10 Top-up" aria-label="Variation name" spellcheck="false">`
+    : `<span class="vstatic" title="${esc(label)}">${esc(label)}</span>`;
+  return `<div class="vrow" data-vvar="${v.id}" data-vk="${v.k}">
+    <button class="vdrag" draggable="true" title="Drag to reorder — controls storefront order" aria-label="Drag to reorder">${IC('grip',15)}</button>
+    <div class="vimg-wrap">
+      <select class="field vimg" data-vimg="${v.id}" aria-label="Artwork">${imageOptions(vImage(p,v))}</select>
+      <label class="vup" title="Upload artwork"><input type="file" accept="image/*" data-image-upload="variant" data-pid="${p.id}" data-vid="${v.id}" aria-label="Upload artwork">${IC('image',13)}</label>
+    </div>
+    ${labelField}
+    <input class="field vprice" data-vprice="${v.id}" type="number" min="0" step="10" value="${v.p}" placeholder="Regular" aria-label="Regular price (PKR)">
+    <input class="field vsale" data-vsale="${v.id}" type="number" min="0" step="10" value="${v.sale != null ? v.sale : ''}" placeholder="Sale" aria-label="Sale price (PKR)">
+    <span class="vstock">${stockChip(s)}</span>
+    <button class="vdel" data-vdel aria-label="Remove variation" title="Remove variation">${IC('trash',14)}</button>
+  </div>`;
+}
+function wireVariations(p, ov){
+  const modal = document.querySelector('.modal-tabs'); if (!modal) return;
+  const rows = document.getElementById('pe-rows'); if (!rows) return;
+  /* tab switching */
+  modal.querySelectorAll('.vt-tab').forEach(btn => btn.addEventListener('click', () => {
+    modal.querySelectorAll('.vt-tab').forEach(b => b.classList.toggle('active', b === btn));
+    modal.querySelectorAll('.vt-sec').forEach(s => s.classList.toggle('active', s.dataset.vsec === btn.dataset.vtab));
+  }));
+  /* dirty indicator */
+  function setDirty(d){ const el = document.getElementById('vt-dirty'); if (el) el.innerHTML = d ? '<span class="vt-dot"></span>Unsaved changes' : ''; }
+  modal.querySelectorAll('.vt-body input, .vt-body textarea, .vt-body select').forEach(el => el.addEventListener('input', () => setDirty(true)));
+  modal.addEventListener('click', e => {
+    if (e.target.closest('.vt-tab')) return;
+    const inner = e.target.closest('.modal-wrap');
+    if (inner) setDirty(true);
+  });
+  /* add variation */
+  const addBtn = document.getElementById('pe-add-var');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    const nid = 'vx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6);
+    const v = {id: nid, k: 's', n: '', d: '', u: '', p: 0, sale: null};
+    const wrap = document.createElement('div'); wrap.innerHTML = variationRowHTML(p, v);
+    const row = wrap.firstElementChild;
+    row.dataset.isnew = '1';
+    rows.appendChild(row);
+    syncVarCount();
+    const lbl = row.querySelector('[data-vlabel]'); if (lbl) lbl.focus();
+    setDirty(true);
+  });
+  /* row-level actions: delete */
+  rows.addEventListener('click', e => {
+    const del = e.target.closest('[data-vdel]');
+    if (del){
+      const row = del.closest('.vrow'); if (!row) return;
+      const vid = row.dataset.vvar;
+      const keys = S.keys[vid] || [];
+      if (keys.length){ toast('Variation has licence keys in the pool — reassign or delete keys first', 'err'); return; }
+      row.remove(); syncVarCount(); setDirty(true);
+      return;
+    }
+  });
+  function syncVarCount(){
+    const c = document.getElementById('vt-vcount');
+    if (c) c.textContent = String(rows.querySelectorAll('.vrow').length);
+    const body = document.querySelector('.vt-sec[data-vsec="variations"]');
+    if (body) body.dataset.empty = rows.querySelectorAll('.vrow').length ? '0' : '1';
+  }
+  /* drag & sort */
+  let dragSrc = null;
+  rows.addEventListener('dragstart', e => {
+    const handle = e.target.closest('.vdrag'); if (!handle){ e.preventDefault(); return; }
+    dragSrc = handle.closest('.vrow'); if (!dragSrc) return;
+    dragSrc.classList.add('drag-src');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dragSrc.dataset.vvar); } catch {}
+  });
+  rows.addEventListener('dragend', () => {
+    if (dragSrc) dragSrc.classList.remove('drag-src');
+    dragSrc = null;
+    rows.querySelectorAll('.vrow').forEach(r => r.classList.remove('drag-over'));
+    setDirty(true);
+  });
+  rows.addEventListener('dragover', e => {
+    const row = e.target.closest('.vrow');
+    if (!dragSrc || !row || row === dragSrc) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const rect = row.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    if (after){ if (row.nextElementSibling !== dragSrc) row.parentNode.insertBefore(dragSrc, row.nextElementSibling); }
+    else { if (row.previousElementSibling !== dragSrc) row.parentNode.insertBefore(dragSrc, row); }
+    rows.querySelectorAll('.vrow').forEach(r => r.classList.toggle('drag-over', r === row));
+  });
+  syncVarCount();
+}
+
 function wireSaleBlock(prefix, p){
   const on = document.getElementById(prefix + '-sale-on');
   const fields = document.getElementById(prefix + '-sale-fields');
@@ -1325,16 +1492,18 @@ function wireSaleBlock(prefix, p){
     const box = document.getElementById(prefix + '-sale-preview');
     if (!box) return;
     if (!has) { box.innerHTML = on.checked ? `<span class="muted">Enter a ${isPct ? 'percentage (1–99)' : 'fixed price'} to preview.</span>` : ''; return; }
-    const v0 = p.vars[0];
-    if (!v0) { box.innerHTML = `<span class="muted">No priced variants yet.</span>`; return; }
+    const firstRow = document.querySelector('#pe-rows .vrow');
+    const v0p = firstRow ? +(firstRow.querySelector('[data-vprice]')?.value || 0) : (p.vars[0] ? p.vars[0].p : 0);
+    const v0label = firstRow ? (firstRow.querySelector('[data-vlabel]')?.value?.trim() || VLABEL(p, p.vars[0] || {k:'s', n:'', d:'', u:'', p: v0p})) : (p.vars[0] ? VLABEL(p, p.vars[0]) : '');
+    if (!v0p) { box.innerHTML = `<span class="muted">Add a variation with a price to preview.</span>`; return; }
     const pc = isPct ? Math.min(99, Math.max(1, n)) : 0;
-    const sp = isPct ? Math.round(v0.p * (1 - pc / 100)) : Math.round(n);
-    if (sp >= v0.p) {
-      box.innerHTML = `<span style="color:var(--danger)">No sale applies — ${isPct ? 'this percentage' : 'fixed price'} must land below the regular price (${fmtPKR(v0.p)}).</span>`;
+    const sp = isPct ? Math.round(v0p * (1 - pc / 100)) : Math.round(n);
+    if (sp >= v0p) {
+      box.innerHTML = `<span style="color:var(--danger)">No sale applies — ${isPct ? 'this percentage' : 'fixed price'} must land below the regular price (${fmtPKR(v0p)}).</span>`;
       return;
     }
-    const ratio = Math.round((1 - sp / v0.p) * 100);
-    box.innerHTML = `<b>${fmtPKR(v0.p)}</b> → <b style="color:var(--brand)">${fmtPKR(sp)}</b> <span class="save-chip">SAVE ${fmtPKR(v0.p - sp)} · ${ratio}% off</span><div class="muted" style="font-size:12px;margin-top:2px">First variant example: ${esc(v0.n)} · all variants get the same rule</div>`;
+    const ratio = Math.round((1 - sp / v0p) * 100);
+    box.innerHTML = `<b>${fmtPKR(v0p)}</b> → <b style="color:var(--brand)">${fmtPKR(sp)}</b> <span class="save-chip">SAVE ${fmtPKR(v0p - sp)} · ${ratio}% off</span><div class="muted" style="font-size:12px;margin-top:2px">First variation example: ${esc(v0label)} · all variants get the same rule</div>`;
   };
   const toggle = () => { fields.style.display = on.checked ? 'flex' : 'none'; syncPreview(); };
   on.addEventListener('change', toggle);
@@ -1421,42 +1590,58 @@ function admSaveProduct(pid){
   const ov = S.padmin[pid] || {};
   const name = document.getElementById('pe-name').value.trim();
   ov.name = name && name !== origName(pid) ? name : undefined;
-  const cat=document.getElementById('pe-cat').value; ov.cat=cat && cat!==origCatSlug(pid)?cat:undefined;
+  const cat = document.getElementById('pe-cat').value; ov.cat = cat && cat !== origCatSlug(pid) ? cat : undefined;
   ov.hidden = document.getElementById('pe-hidden').checked;
   ov.coming = document.getElementById('pe-coming').checked;
-  const prices = {};
-  document.querySelectorAll('[data-pe-price]').forEach(inp => {
-    const v = p.vars.find(x => x.id === inp.dataset.pePrice);
-    const ovv = origVar(pid, inp.dataset.pePrice);
-    if (v && ovv && +inp.value !== ovv.p) prices[inp.dataset.pePrice] = +inp.value;
+
+  /* ----- variations: full list in storefront order ----- */
+  const rows = [...document.querySelectorAll('#pe-rows .vrow')];
+  const variants = [];
+  let varError = null;
+  rows.forEach(row => {
+    const vid = row.dataset.vvar;
+    const base = p.vars.find(x => x.id === vid);
+    const k = row.dataset.vk || (base ? base.k : 's');
+    const priceRaw = row.querySelector('[data-vprice]')?.value?.trim();
+    const price = priceRaw ? Math.max(0, +priceRaw || 0) : 0;
+    const labelInput = row.querySelector('[data-vlabel]');
+    const label = labelInput ? labelInput.value.trim() : (base ? base.n : '');
+    const d = base ? (base.d || '') : '';
+    const u = base ? (base.u || '') : '';
+    const saleRaw = row.querySelector('[data-vsale]')?.value?.trim();
+    const saleNum = saleRaw ? +saleRaw : null;
+    if (k !== 'n' && !label && !base){ varError = {label: 'Unnamed variation', price: 0}; return; }
+    if (labelInput && !label && base){ varError = {label: 'Unnamed variation', price: price}; return; }
+    if (saleNum !== null && (!isFinite(saleNum) || saleNum <= 0 || saleNum >= price)){
+      varError = varError || {label: label || VLABEL(p, base || {k:'s', n:vid, d:'', u:'', p: 0}), regular: price};
+      return;
+    }
+    variants.push({id: vid, k, n: label, d, u, p: price, sale: saleNum !== null && isFinite(saleNum) && saleNum > 0 && saleNum < price ? Math.round(saleNum) : null});
   });
-  ov.prices = Object.keys(prices).length ? prices : undefined;
-  /* ----- per-variant sale prices (flat PKR, override product-level) ----- */
-  const varSale = {};
-  let varSaleError = null;
-  document.querySelectorAll('[data-pe-sale]').forEach(inp => {
-    const v = p.vars.find(x => x.id === inp.dataset.peSale);
-    if (!v) return;
-    const raw = inp.value.trim();
-    if (!raw) return;
-    const n = +raw;
-    if (!isFinite(n) || n <= 0 || n >= v.p){ varSaleError = varSaleError || {label: VLABEL(p, v), regular: v.p}; return; }
-    varSale[v.id] = Math.round(n);
-  });
-  if (varSaleError){ toast(`Sale price for ${varSaleError.label} must be a positive amount below the regular price (${fmtPKR(varSaleError.regular)})`, 'err'); return; }
-  ov.varSale = Object.keys(varSale).length ? varSale : undefined;
-  const imageSel=document.getElementById('pe-image'); if(imageSel) ov.image=imageSel.value || '__original__';
-  const vimages={}; document.querySelectorAll('[data-pe-vimage]').forEach(el=>{if(el.value) vimages[el.dataset.peVimage]=el.value;});
-  ov.vimages=Object.keys(vimages).length?vimages:undefined;
+  if (varError){ toast(varError.regular ? `Sale price for ${varError.label} must be a positive amount below the regular price (${fmtPKR(varError.regular)})` : 'Give each variation a name — it shows in the storefront and admin table', 'err'); return; }
+  if (rows.length && !variants.length){ toast('No variations left — add at least one variation', 'err'); return; }
+  const sig = v => JSON.stringify([v.id, v.k, v.n, v.d || '', v.u || '', v.p, v.sale ?? null]);
+  const baseSig = (p.vars || []).map(sig).join('|');
+  const newSig = variants.map(sig).join('|');
+  if (baseSig !== newSig) ov.variants = variants; else delete ov.variants;
+  ov.prices = undefined; ov.varSale = undefined;
+
+  const imageSel = document.getElementById('pe-image');
+  const baseImg = (origData().find(x => x.id === pid) || {}).img || '';
+  const selImg = imageSel ? imageSel.value : '';
+  if (selImg && selImg !== baseImg) ov.image = selImg; else ov.image = undefined;
+  const vimages = {}; document.querySelectorAll('[data-vimg]').forEach(el => { if (el.value) vimages[el.dataset.vimg] = el.value; });
+  ov.vimages = Object.keys(vimages).length ? vimages : undefined;
+
   const seo = {};
   const seoT = document.getElementById('pe-seo-title'); const seoD = document.getElementById('pe-seo-desc'); const seoK = document.getElementById('pe-seo-keywords');
   if (seoT && seoT.value.trim()) seo.title = seoT.value.trim();
   if (seoD && seoD.value.trim()) seo.description = seoD.value.trim();
   if (seoK && seoK.value.trim()) seo.keywords = seoK.value.trim();
   ov.seo = Object.keys(seo).length ? seo : undefined;
-  /* ----- sale price ----- */
+
+  /* ----- whole-product sale ----- */
   const saleOnEl = document.getElementById('pe-sale-on');
-  const saleFieldsEl = document.getElementById('pe-sale-fields');
   const saleValEl = document.getElementById('pe-sale-value');
   if (saleOnEl && saleOnEl.checked){
     const mode = document.querySelector('input[name="pe-sale-type"]:checked');
@@ -1470,7 +1655,7 @@ function admSaveProduct(pid){
   }
   const np = (S.pnew || []).find(x => x.id === pid);
   if (np && ov.seo) np.seo = Object.assign({}, ov.seo);
-  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo && !ov.sale && !ov.varSale) delete S.padmin[pid]; else S.padmin[pid] = ov;
+  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.image && !ov.vimages && !ov.seo && !ov.sale && !ov.variants) delete S.padmin[pid]; else S.padmin[pid] = ov;
   saveState(); applyAdminEdits(); closeOverlays();
   toast('Product saved', 'ok'); render();
 }
@@ -1915,7 +2100,7 @@ document.addEventListener('click', e => {
       const sid = el.dataset.pid;
       const sov = S.padmin[sid] || {};
       delete sov.seo;
-      if (!sov.name && !sov.cat && !sov.hidden && !sov.coming && !sov.prices && !sov.image && !sov.vimages) delete S.padmin[sid]; else S.padmin[sid] = sov;
+      if (!sov.name && !sov.cat && !sov.hidden && !sov.coming && !sov.prices && !sov.varSale && !sov.variants && !sov.image && !sov.vimages && !sov.sale) delete S.padmin[sid]; else S.padmin[sid] = sov;
       const sn = (S.pnew || []).find(x => x.id === sid);
       if (sn) sn.seo = undefined;
       saveState(); applyAdminEdits(); closeOverlays(); toast('SEO reset to auto-generated', 'ok'); render(); break;
@@ -1999,7 +2184,7 @@ document.addEventListener('change', async e=>{
   const packed=canvas.toDataURL('image/webp',.75);
   if(input.dataset.imageUpload==='product'){const sel=document.getElementById('pe-image'); if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed; syncBannerPreview();}
-  if(input.dataset.imageUpload==='variant'){const sel=document.querySelector(`[data-pe-vimage="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
+  if(input.dataset.imageUpload==='variant'){const sel=document.querySelector(`[data-vimg="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='new-variant'){const sel=document.querySelector(`[data-np-vimage-i="${CSS.escape(input.dataset.idx)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='category'){const sel=document.getElementById('cat-image');if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='account-avatar'&&S.user){S.user.avatar=packed;const u=(S.users||[]).find(x=>x.id===S.user.id);if(u)u.avatar=packed;saveState();toast('Profile photo updated','ok');render();return;}
