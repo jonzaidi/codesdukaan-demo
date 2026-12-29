@@ -23,10 +23,11 @@ function headerHTML(){
     <div class="cd-topline">
       <div class="cd-top-inner">
         <div class="cd-utility-links"><a href="#/">CodesDukaan</a>${infoLinks.map(([n,h])=>`<a href="${h}">${n}</a>`).join('')}</div>
-        <select class="cur-select cd-currency" id="cur-sel" aria-label="Currency">
-          <option value="PKR" ${CUR==='PKR'?'selected':''}>PKR</option>
-          <option value="USD" ${CUR==='USD'?'selected':''}>USD $</option>
-        </select>
+        <div class="cur-switch" role="group" aria-label="Currency">
+          <span class="cur-switch-ic" aria-hidden="true">${IC('globe',13)}</span>
+          <button type="button" class="cur-opt ${CUR==='PKR'?'is-active':''}" data-cur="PKR" aria-pressed="${CUR==='PKR'}">PKR</button>
+          <button type="button" class="cur-opt ${CUR==='USD'?'is-active':''}" data-cur="USD" aria-pressed="${CUR==='USD'}">USD $</button>
+        </div>
       </div>
     </div>
     <header class="cd-navbar">

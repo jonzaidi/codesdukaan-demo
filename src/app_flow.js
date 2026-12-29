@@ -816,8 +816,7 @@ function bindGlobal(){
     const q = document.getElementById('hero-q').value.trim();
     if (q) go('/search?q=' + encodeURIComponent(q));
   });
-  const cur = document.getElementById('cur-sel');
-  if (cur) cur.addEventListener('change', () => setCur(cur.value));
+  document.querySelectorAll('.cur-switch [data-cur]').forEach(btn => btn.addEventListener('click', () => setCur(btn.dataset.cur)));
   const msearch = document.getElementById('m-search');
   if (msearch) msearch.addEventListener('submit', e => {
     e.preventDefault();
