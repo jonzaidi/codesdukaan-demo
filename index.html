@@ -1497,6 +1497,31 @@ button:active,.btn:active{transform:translateY(0) scale(.99)}
 
 @media(max-width:640px){.cd-auth-hero{align-items:flex-start;padding:25px 0 18px;gap:12px}.cd-auth-mark{width:45px;height:45px;flex-basis:45px;border-radius:13px}.cd-auth-hero h1{font-size:28px}.cd-auth-hero p:last-child{font-size:13.5px}.cd-auth-columns{grid-template-columns:minmax(0,1fr);gap:12px}.cd-auth-card{padding:19px}.cd-auth-card-head h2{font-size:19px}.acc-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-panel{padding:16px}.reserve-flow-card{padding:13px}}
 @media(prefers-reduced-motion:reduce){#app.page-leave,#app.page-enter{animation:none!important}button:hover,.btn:hover,.acc-nav button:hover{transform:none}button,a,.btn,.field,.co-card,.acc-panel,.stat-card,.info-cell,.order-row,.voucher,.page-card,.product-card,.deal-card{transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* -------- sale price engine -------- */
+.was{color:#8a8a8a;font-weight:600;font-size:.82em;text-decoration:line-through;letter-spacing:0}
+.save-chip{display:inline-flex;align-items:center;flex:0 0 auto;background:var(--brand);color:var(--on-brand);font-family:var(--ff-heading);font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap;line-height:1.5}
+.pcard .p-price .save-chip{font-size:10.5px;padding:2px 7px}
+.pcard .p-price .was{font-size:13px}
+.denom .d-foot .sale-price{color:var(--brand);font-size:19px;font-weight:800}
+.denom .d-foot .was{font-size:13px;color:#8a8a8a;margin-left:2px}
+.buy-status .save-chip{font-size:11px;padding:3px 8px;margin-left:6px}
+.buy-status .was{font-size:15px;vertical-align:middle}
+.sale-price{font-family:var(--ff-heading);font-weight:800;color:var(--brand);font-size:1.1em}
+.sale-box{background:var(--raised);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.sale-enable{display:flex;align-items:center;gap:9px;font-family:var(--ff-heading);font-weight:700;font-size:14.5px;letter-spacing:.04em;text-transform:uppercase;color:#e8e8e8;cursor:pointer}
+.sale-fields{display:flex;flex-direction:column;gap:10px}
+.sale-mode{display:flex;flex-wrap:wrap;gap:8px}
+.sale-mode-opt{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13.5px;color:#ddd;background:var(--card);transition:all .15s}
+.sale-mode-opt input{accent-color:var(--brand)}
+.sale-mode-opt:has(input:checked){border-color:var(--brand);background:rgba(214,116,63,.12);color:#fff}
+.sale-input-row{display:flex;align-items:center;gap:10px}
+.sale-input-row .field{max-width:190px}
+.sale-suffix{font-family:var(--ff-heading);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sale-preview{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#d6d6d6;min-height:22px}
+.sale-hint{font-size:11.5px;color:var(--muted);margin:0;line-height:1.45}
+.sale-preview .save-chip{align-self:flex-start}
 </style>
 </head>
 <body>
@@ -1666,6 +1691,40 @@ const VLABEL = (p, v) => {
   return `${v.u} ${fmtNum(v.n)}`;
 };
 
+/* ---------- sale price engine ---------- */
+/* A sale is an admin-set override on a product (S.padmin[pid].sale):
+   {on:true, type:'fixed'|'pct', value:number}.
+   - fixed: the variant sells at exactly `value` PKR (clamped to original).
+   - pct:  `value`% off the original (clamped 1..99).
+   Returns the sale price for a variant, or null when no sale applies. */
+function saleFor(p, v){
+  const s = p && p.sale;
+  if (!s || !s.on) return null;
+  const n = +s.value;
+  if (!isFinite(n) || n <= 0) return null;
+  let sp;
+  if (s.type === 'pct'){
+    const pctVal = Math.min(99, Math.max(1, n));
+    sp = Math.round(v.p * (1 - pctVal / 100));
+  } else if (s.type === 'fixed'){
+    sp = Math.round(Math.min(n, v.p));
+  } else return null;
+  if (sp >= v.p) return null;
+  return sp;
+}
+/* Whole-product sale summary for listings: {from, to, fromSale, toSale} */
+function productSale(p){
+  if (!p || p.quote_only || p.coming || !p.vars || !p.vars.length) return null;
+  const ps = p.vars.map(v => v.p).filter(n => n > 0);
+  if (!ps.length) return null;
+  const min = Math.min(...ps), max = Math.max(...ps);
+  const sv = p.vars.map(v => saleFor(p, v)).filter(x => x != null);
+  return {min, max, fromSale: sv.length ? Math.min(...sv) : null, toSale: sv.length ? Math.max(...sv) : null};
+}
+function saleChip(offPk){
+  return offPk > 0 ? `<span class="save-chip">SAVE ${fmtPKR(offPk)}</span>` : '';
+}
+
 /* ---------- money ---------- */
 function fmtNum(n){ return Number(n).toLocaleString('en-US'); }
 function fmtPKR(n){ return 'PKR ' + Math.round(n).toLocaleString('en-US'); }
@@ -1679,7 +1738,9 @@ function cartCount(){ return S.cart.reduce((a, c) => a + c.qty, 0); }
 function cartLines(){
   return S.cart.map(c => {
     const r = varOf(c.vid); if (!r) return null;
-    return {vid: c.vid, qty: c.qty, p: r.p, v: r.v, unit: r.v.p, line: r.v.p * c.qty};
+    const sp = saleFor(r.p, r.v);
+    const unit = sp != null ? sp : r.v.p;
+    return {vid: c.vid, qty: c.qty, p: r.p, v: r.v, unit, line: unit * c.qty, origUnit: r.v.p};
   }).filter(Boolean);
 }
 function cartSubtotal(){ return cartLines().reduce((a, l) => a + l.line, 0); }
@@ -1917,7 +1978,7 @@ function headerHTML(){
               <div class="cd-products-mega">
                 <div class="cd-popover-grid" role="list">${DATA.CATS.filter(c=>!c.hidden).map((c,categoryIndex)=>{
                   const products=CATALOG().filter(p=>p.cat===c.slug);
-                  return `<details class="cd-cat-menu" ${categoryIndex===0?'open':''}><summary><span>${esc(c.name)}</span>${IC('chevR',14)}</summary><div class="cd-subproducts"><div class="cd-subproducts-head"><b>${esc(c.name)}</b><span>${products.length} product${products.length===1?'':'s'}</span></div>${products.length?`<div class="cd-subproduct-list">${products.map(p=>`<a class="cd-subproduct" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${p.quote_only?'Price on request':p.min===p.max?money(p.min):`From ${money(p.min)}`}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>`:`<p class="muted" style="padding:10px">No products in this category yet.</p>`}<a class="cd-view-category" href="#/category/${c.slug}">View all ${esc(c.name)} ${IC('arrowR',13)}</a></div></details>`;
+                  return `<details class="cd-cat-menu" ${categoryIndex===0?'open':''}><summary><span>${esc(c.name)}</span>${IC('chevR',14)}</summary><div class="cd-subproducts"><div class="cd-subproducts-head"><b>${esc(c.name)}</b><span>${products.length} product${products.length===1?'':'s'}</span></div>${products.length?`<div class="cd-subproduct-list">${products.map(p=>`<a class="cd-subproduct" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>`:`<p class="muted" style="padding:10px">No products in this category yet.</p>`}<a class="cd-view-category" href="#/category/${c.slug}">View all ${esc(c.name)} ${IC('arrowR',13)}</a></div></details>`;
                 }).join('')}</div>
                 <div class="cd-mega-hint">Hover over or tap a category to browse its products.</div>
               </div>
@@ -1971,7 +2032,7 @@ function refreshSuggest(){
   if (!HDR.q.trim()){ ul.hidden = true; return; }
   ul.hidden = false;
   let html = cats.map(c => `<li><a class="s-item" data-act="go" href="#/category/${c.slug}"><span style="width:42px;height:42px;border-radius:8px;background:var(--raised);display:grid;place-items:center;color:var(--brand)">${IC('package',19)}</span><span><span class="t">${esc(c.name)}</span><br><span class="p">Category</span></span></a></li>`).join('');
-  html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · from ${money(p.min)}</span></span></a></li>`).join('');
+  html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · ${esc(listPriceText(p))}</span></span></a></li>`).join('');
   if (!html) html = `<li class="s-empty">No matches for “${esc(HDR.q)}” — try “PSN”, “Steam” or “Robux”.</li>`;
   ul.innerHTML = html;
 }
@@ -2154,7 +2215,7 @@ function viewHome(){
     </div></section>
     <section class="cd-home-section cd-trending-section"><div class="wrap">
       <div class="cd-section-heading"><div><h2>Popular Products</h2><p>Customer favourites from CodesDukaan.</p></div><a href="#/search?q=" class="cd-view-all">Browse all <span>→</span></a></div>
-      <div class="cd-popular-grid">${trending.map(id=>{const p=byId(id);if(!p)return'';return `<a class="cd-popular-card" href="#/product/${p.id}"><img src="${productImage(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>From ${money(p.min)}</small></span><i>→</i></a>`}).join('')}</div>
+      <div class="cd-popular-grid">${trending.map(id=>{const p=byId(id);if(!p)return'';return `<a class="cd-popular-card" href="#/product/${p.id}"><img src="${productImage(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span><i>→</i></a>`}).join('')}</div>
     </div></section>
     <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care.</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="#/category/playstation">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
   </main>`;
@@ -2183,11 +2244,21 @@ function countUp(){
 function pcard(p){
   const wish = S.wishlist.includes(p.id);
   const cat = catOf(p.cat);
-  const priceHTML = p.quote_only
-    ? `<div class="p-price"><b style="color:var(--fg)">Ask for price</b></div>`
-    : p.min === p.max
-      ? `<div class="p-price"><b>${money(p.min)}</b></div>`
+  const priceHTML = (() => {
+    if (p.quote_only) return `<div class="p-price"><b style="color:var(--fg)">Ask for price</b></div>`;
+    const info = productSale(p);
+    const fromSale = info && info.fromSale != null ? info.fromSale : null;
+    const toSale = info && info.toSale != null ? info.toSale : null;
+    const showSale = fromSale != null && fromSale < (info ? info.min : p.min);
+    if (p.min === p.max) {
+      return showSale
+        ? `<div class="p-price"><b>${money(fromSale)}</b><s class="was">${money(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
+        : `<div class="p-price"><b>${money(p.min)}</b></div>`;
+    }
+    return showSale
+      ? `<div class="p-price"><span class="from">From</span><b>${money(fromSale)}</b><s class="was">${money(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
       : `<div class="p-price"><span class="from">From</span><b>${money(p.min)}</b><span class="to">– ${money(p.max)}</span></div>`;
+  })();
   return `<article class="pcard reveal" data-name="${esc(p.name.toLowerCase())}">
     <a class="p-img" href="#/product/${p.id}">
       <img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy">
@@ -2371,6 +2442,11 @@ function viewProduct(m){
     });
   }};
 }
+function denomPriceHTML(p, v){
+  const sp = saleFor(p, v);
+  if (sp == null) return money(v.p);
+  return `<b class="sale-price">${money(sp)}</b> <s class="was">${money(v.p)}</s>`;
+}
 function denomHTML(p, v, i){
   const hidden = !PSEL.expanded && i >= 12;
   const oos = v.o ? 'oos' : '';
@@ -2381,15 +2457,23 @@ function denomHTML(p, v, i){
       <span class="d-radio"></span>
       ${v.o ? '<span class="d-oos">Out of stock</span>' : ''}
       <span class="d-top"><span class="num">${fmtNum(v.n)}</span><span class="unit">${unit}</span></span>
-      <span class="d-foot">${money(v.p)}</span>
+      <span class="d-foot">${denomPriceHTML(p, v)}</span>
     </button>`;
   }
   return `<button type="button" class="denom ${oos}" data-vid="${v.id}" role="radio" aria-checked="false"${style}>
     <span class="d-radio"></span>
     ${v.o ? '<span class="d-oos">Out of stock</span>' : ''}
     <span class="d-name"><span class="nm">${esc(v.n)}</span><span class="dur">${esc(v.d)}</span></span>
-    <span class="d-foot">${money(v.p)}</span>
+    <span class="d-foot">${denomPriceHTML(p, v)}</span>
   </button>`;
+}
+function listPriceText(p){
+  if (p.quote_only) return 'Price on request';
+  const info = productSale(p);
+  if (info && info.fromSale != null && info.fromSale < info.min){
+    return p.min === p.max ? money(info.fromSale) : `From ${money(info.fromSale)}`;
+  }
+  return p.min === p.max ? money(p.min) : `From ${money(p.min)}`;
 }
 function uLabel(u){
   return ({'$':'USD','£':'GBP','AED':'AED','SAR':'SAR','TL':'TRY','CA$':'CAD','UC':'UC'})[u] || u;
@@ -2441,17 +2525,26 @@ function selectVariant(p, vid){
   const v = p.vars.find(x => x.id === vid);
   const hero=document.querySelector('.pp-thumb img'); if(hero&&v) hero.src=imageSrc(vImage(p,v),p);
   const st = document.getElementById('buy-status');
-  if (st && v) st.innerHTML = `<b>${money(v.p)}</b>`;
+  if (st && v) st.innerHTML = buyStatusPriceHTML(p, v);
   const sel = document.getElementById('buy-selected');
   if (sel && v) sel.innerHTML = `Selected: <b style="color:#ddd">${esc(VLABEL(p, v))}</b>`;
   document.querySelectorAll('[data-act="buy-now"],[data-act="add-sel"]').forEach(b => b.disabled = false);
   // qty -> keep price label in sync
   updateBuyPrice(p);
 }
+function buyStatusPriceHTML(p, v, qty){
+  const n = qty || 1;
+  const sp = saleFor(p, v);
+  const unit = sp != null ? sp : v.p;
+  const chip = sp != null ? `<span class="save-chip">SAVE ${fmtPKR(v.p - sp)}</span>` : '';
+  const was = sp != null ? `<s class="was">${money(v.p * n)}</s>` : '';
+  const qtyHtml = n > 1 ? ` <span class="muted" style="font-size:13px">(${n} × ${money(unit)}${sp != null ? ` <s class="was">${money(v.p)}</s>` : ''})</span>` : '';
+  return `<b>${money(unit * n)}</b> ${was}${chip}${qtyHtml}`;
+}
 function updateBuyPrice(p){
   const st = document.getElementById('buy-status');
   const v = p.vars.find(x => x.id === PSEL.vid);
-  if (st && v) st.innerHTML = `<b>${money(v.p * PSEL.qty)}</b>${PSEL.qty > 1 ? ` <span class="muted" style="font-size:13px">(${PSEL.qty} × ${money(v.p)})</span>` : ''}`;
+  if (st && v) st.innerHTML = buyStatusPriceHTML(p, v, PSEL.qty);
 }
 
 /* ---------------- SEARCH ---------------- */
@@ -2625,7 +2718,7 @@ function drawerLine(l){
     <div class="dl-b">
       <b>${esc(l.p.name)}</b>
       <div class="dl-tags"><span class="chip chip-meta">${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
-      <div class="dl-p">${money(l.line)} ${l.qty>1?`<span class="muted" style="font-size:12.5px">(${l.qty} × ${money(l.unit)})</span>`:''}</div>
+      <div class="dl-p">${money(l.line)} ${l.origUnit != null && l.origUnit !== l.unit ? `<s class="was">${money(l.origUnit * l.qty)}</s>` : ''} ${l.qty>1?`<span class="muted" style="font-size:12.5px">(${l.qty} × ${money(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was">${money(l.origUnit)}</s>` : ''})</span>`:''}</div>
     </div>
     <div class="dl-side">
       <button class="dl-rm" data-act="rm-line" data-vid="${l.vid}" aria-label="Remove">${IC('trash',15)}</button>
@@ -2649,7 +2742,7 @@ function menuDrawerHTML(){
         <button class="s-btn" type="submit" aria-label="Search" style="width:38px;height:38px;font-size:17px">${IC('search',17)}</button>
       </form>
       <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:6px">Categories</p>
-      ${DATA.CATS.filter(c=>!c.hidden).map(c => {const products=CATALOG().filter(p=>p.cat===c.slug);return `<details class="mobile-cat-menu"><summary class="explore-row" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></span><span class="spacer"></span><span class="mobile-cat-arrow">${IC('chevD',15)}</span></summary><div class="mobile-cat-products">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${p.quote_only?'Price on request':p.min===p.max?money(p.min):`From ${money(p.min)}`}</small></span>${IC('arrowR',13)}</a>`).join('')}${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`;}).join('')}
+      ${DATA.CATS.filter(c=>!c.hidden).map(c => {const products=CATALOG().filter(p=>p.cat===c.slug);return `<details class="mobile-cat-menu"><summary class="explore-row" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></span><span class="spacer"></span><span class="mobile-cat-arrow">${IC('chevD',15)}</span></summary><div class="mobile-cat-products">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`;}).join('')}
       <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:8px">More</p>
       <a class="explore-row" href="#/account" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>My account</b><span>Orders &amp; codes</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
       <a class="explore-row" href="#/wishlist" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Wishlist</b><span>Saved products</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
@@ -2680,7 +2773,7 @@ function showAddedModal(vid, qty){
                 <span class="chip chip-meta">Region: ${esc(p.region)}</span>
                 <span class="chip chip-meta">${esc(VLABEL(p, v))}</span>
               </div>
-              <div class="ap-price"><b>${money(v.p)}</b><span class="chip chip-meta">QTY: ${qty}</span></div>
+              <div class="ap-price">${(function(){ const sp = saleFor(p, v); const unit = sp != null ? sp : v.p; return `<b>${money(unit)}</b>${sp != null ? ` <s class="was">${money(v.p)}</s>` : ''} <span class="chip chip-meta">QTY: ${qty}</span>`; })()}</div>
             </div>
           </div>
           <div class="atc-warn"><b>Scam Prevention Notice:</b> sharing your code may result in unauthorized use or fraud. Never share codes publicly, and never share them with anyone claiming to be support.</div>
@@ -2819,7 +2912,7 @@ function viewCheckout(){
                   <output>${l.qty}</output>
                   <button data-qty-inc="${l.vid}" ${l.qty>=99?'disabled':''}>${IC('plus',12)}</button>
                 </span></td>
-                <td class="r" style="white-space:nowrap">${money(l.unit)}</td>
+                <td class="r" style="white-space:nowrap">${money(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was" style="font-size:13px">${money(l.origUnit)}</s>` : ''}</td>
                 <td class="r ot-total" style="white-space:nowrap">${money(l.line)}</td>
                 <td class="r"><button class="ci-remove" data-act="rm-line" data-vid="${l.vid}" aria-label="Remove" style="padding:4px">${IC('trash',15)}</button></td>
               </tr>`).join('')}
@@ -3750,6 +3843,7 @@ function applyAdminEdits(){
     if (ov.hidden !== undefined) p.hidden = !!ov.hidden;
     if (ov.coming !== undefined) p.coming = !!ov.coming;
     if (ov.prices) for (const v of p.vars) if (ov.prices[v.id] !== undefined && ov.prices[v.id] !== '') v.p = Math.max(0, +ov.prices[v.id] || 0);
+    p.sale = normalizeSale(ov.sale);
     if (!p.coming && !p.quote_only && p.vars.length){
       const ps = p.vars.map(v => v.p).filter(n => n > 0);
       if (ps.length){ p.min = Math.min(...ps); p.max = Math.max(...ps); }
@@ -3765,6 +3859,7 @@ function applyAdminEdits(){
     if(ov.name)cp.name=ov.name; if(ov.cat)cp.cat=ov.cat; if(ov.image)cp.image=ov.image;
     if(ov.hidden!==undefined)cp.hidden=!!ov.hidden; if(ov.coming!==undefined)cp.coming=!!ov.coming;
     if(ov.prices)for(const v of cp.vars)if(ov.prices[v.id]!==undefined)v.p=Math.max(0,+ov.prices[v.id]||0);
+    cp.sale = normalizeSale(ov.sale);
     if(ov.vimages)cp.vimages=Object.assign({},ov.vimages); if(ov.seo)cp.seo=Object.assign({},ov.seo);
     if(cp.vars.length){const bi=(cp.image&&cp.image!=='__original__')?(cp.image.startsWith('data:')?'':cp.image):cp.img;cp.vimages=Object.assign(Object.fromEntries(cp.vars.map(v=>[v.id,bi])),cp.vimages||{});}
     if (!cp.hidden && cp.vars.length){
@@ -4750,11 +4845,21 @@ function admProducts(){
         const seo = productSeo(p);
         return `<tr>
           <td><div class="ot-prod"><img src="${productImage(p)}" alt="">
-            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
+            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices || ov.sale ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${ov.sale ? ` <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">Sale · ${esc(saveSaleLabel(p))}</span>` : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
             <div class="ot-tags"><span class="muted" style="font-size:12.5px">${esc(p.platform || '')} · ${esc(p.region || '')}</span></div></div></div></td>
           <td>${esc(cat ? cat.name : p.cat)}</td>
           <td class="r">${p.vars.length}</td>
-          <td class="r" style="white-space:nowrap">${p.quote_only ? 'Quote' : p.coming || !p.vars.length ? '—' : p.min === p.max ? money(p.min) : money(p.min) + ' – ' + money(p.max)}</td>
+          <td class="r" style="white-space:nowrap">${(function(){
+            if (p.quote_only) return 'Quote';
+            if (p.coming || !p.vars.length) return '—';
+            const lbl = p.min === p.max ? money(p.min) : money(p.min) + ' – ' + money(p.max);
+            const sale = productSale(p);
+            if (sale && sale.fromSale != null && sale.fromSale < p.min) {
+              const slbl = p.min === p.max ? money(sale.fromSale) : money(sale.fromSale) + ' – ' + money(sale.toSale);
+              return `${slbl} <s class="was" style="font-size:12px">${lbl}</s>`;
+            }
+            return lbl;
+          })()}</td>
           <td class="r">${stockCell(p)}</td>
           <td>${p.hidden ? '<span class="chip chip-meta">Hidden</span>' : p.coming ? '<span class="chip chip-warn">Coming soon</span>' : p.quote_only ? '<span class="chip chip-meta">Quote only</span>' : '<span class="chip chip-ok">Live</span>'}</td>
           <td class="r" style="white-space:nowrap">
@@ -4813,6 +4918,22 @@ function admOpenEdit(pid){
         <p class="muted" style="font-size:12px;margin:0 0 8px">Counts reflect the licence-key pool per variant — add keys under <b style="color:#ddd">Licence keys</b>.</p>
         <div class="pe-stock">${p.vars.map(v => { const s = variantStock(v.id); return `<div class="pe-stock-row"><span>${esc(VLABEL(p, v))}</span>${stockChip(s)}</div>`; }).join('')}</div>
         <label class="field-label" style="margin-top:16px">Variation images</label><p class="muted" style="font-size:12px;margin:0 0 8px">Every option is prefilled with this live product’s CodesDukaan artwork. Pick a different bundled image or upload one to override it.</p><div class="pe-vars">${p.vars.map(v=>`<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(VLABEL(p,v))}</span><select class="field" data-pe-vimage="${v.id}">${imageOptions(vImage(p,v))}</select><input class="field" type="file" accept="image/*" data-image-upload="variant" data-pid="${p.id}" data-vid="${v.id}"></div>`).join('')}</div>` : '<p class="muted" style="margin-top:10px">This product has no priced variants (quote / coming soon).</p>'}
+        <label class="field-label" style="margin-top:16px">Sale price</label>
+        <div class="sale-box">
+          <label class="sale-enable"><input type="checkbox" class="checkbox" id="pe-sale-on" ${p.sale && p.sale.on ? 'checked' : ''}> Enable sale price</label>
+          <div class="sale-fields" id="pe-sale-fields" style="display:${p.sale && p.sale.on ? 'flex' : 'none'}">
+            <div class="sale-mode" role="radiogroup" aria-label="Sale type">
+              <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="fixed" ${p.sale && p.sale.type === 'fixed' ? 'checked' : ''}> Fixed price</label>
+              <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="pct" ${!p.sale || p.sale.type !== 'fixed' ? 'checked' : ''}> Percent off</label>
+            </div>
+            <div class="sale-input-row">
+              <input class="field" id="pe-sale-value" type="number" min="0" step="1" value="${p.sale && p.sale.on ? p.sale.value : ''}" placeholder="e.g. 20">
+              <span class="sale-suffix" id="pe-sale-suffix">${p.sale && p.sale.on ? (p.sale.type === 'pct' ? '% off' : 'PKR') : '% off'}</span>
+            </div>
+            <div class="sale-preview" id="pe-sale-preview"></div>
+          </div>
+          <p class="sale-hint">Set either a fixed sale price in PKR or a percentage off. Every variant sells at the sale price on the storefront, cart and checkout.</p>
+        </div>
         <label class="field-label" style="margin-top:16px">SEO meta details</label>
         <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines and link previews. Leave blank to auto-generate from the product name and blurb.</p>
         <div class="seo-grid">
@@ -4831,6 +4952,39 @@ function admOpenEdit(pid){
   </div>`;
   document.body.style.overflow = 'hidden';
   wireSeoBlock('pe', p, seo.defTitle, seo.defDesc, seo.keywords);
+  wireSaleBlock('pe', p);
+}
+function wireSaleBlock(prefix, p){
+  const on = document.getElementById(prefix + '-sale-on');
+  const fields = document.getElementById(prefix + '-sale-fields');
+  const val = document.getElementById(prefix + '-sale-value');
+  const suffix = document.getElementById(prefix + '-sale-suffix');
+  const modes = document.querySelectorAll('input[name="' + prefix + '-sale-type"]');
+  if (!on || !fields || !val) return;
+  const syncPreview = () => {
+    const isPct = (document.querySelector('input[name="' + prefix + '-sale-type"]:checked') || {}).value === 'pct';
+    const n = +val.value;
+    const has = on.checked && isFinite(n) && n > 0;
+    suffix.textContent = isPct ? '% off' : 'PKR';
+    const box = document.getElementById(prefix + '-sale-preview');
+    if (!box) return;
+    if (!has) { box.innerHTML = on.checked ? `<span class="muted">Enter a ${isPct ? 'percentage (1–99)' : 'fixed price'} to preview.</span>` : ''; return; }
+    const v0 = p.vars[0];
+    if (!v0) { box.innerHTML = `<span class="muted">No priced variants yet.</span>`; return; }
+    const pc = isPct ? Math.min(99, Math.max(1, n)) : 0;
+    const sp = isPct ? Math.round(v0.p * (1 - pc / 100)) : Math.round(n);
+    if (sp >= v0.p) {
+      box.innerHTML = `<span style="color:var(--danger)">No sale applies — ${isPct ? 'this percentage' : 'fixed price'} must land below the regular price (${fmtPKR(v0.p)}).</span>`;
+      return;
+    }
+    const ratio = Math.round((1 - sp / v0.p) * 100);
+    box.innerHTML = `<b>${fmtPKR(v0.p)}</b> → <b style="color:var(--brand)">${fmtPKR(sp)}</b> <span class="save-chip">SAVE ${fmtPKR(v0.p - sp)} · ${ratio}% off</span><div class="muted" style="font-size:12px;margin-top:2px">First variant example: ${esc(v0.n)} · all variants get the same rule</div>`;
+  };
+  const toggle = () => { fields.style.display = on.checked ? 'flex' : 'none'; syncPreview(); };
+  on.addEventListener('change', toggle);
+  modes.forEach(r => r.addEventListener('change', syncPreview));
+  val.addEventListener('input', syncPreview);
+  toggle();
 }
 function admOpenNew(){
   const cats = DATA.CATS.filter(c=>!c.hidden).map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join('');
@@ -4930,11 +5084,38 @@ function admSaveProduct(pid){
   if (seoD && seoD.value.trim()) seo.description = seoD.value.trim();
   if (seoK && seoK.value.trim()) seo.keywords = seoK.value.trim();
   ov.seo = Object.keys(seo).length ? seo : undefined;
+  /* ----- sale price ----- */
+  const saleOnEl = document.getElementById('pe-sale-on');
+  const saleFieldsEl = document.getElementById('pe-sale-fields');
+  const saleValEl = document.getElementById('pe-sale-value');
+  if (saleOnEl && saleOnEl.checked){
+    const mode = document.querySelector('input[name="pe-sale-type"]:checked');
+    const type = mode ? mode.value : 'pct';
+    const n = saleValEl ? +saleValEl.value : 0;
+    if (!isFinite(n) || n <= 0){ toast(type === 'pct' ? 'Enter a percentage (1–99) to enable the sale' : 'Enter a fixed sale price in PKR', 'err'); if (saleValEl) saleValEl.focus(); return; }
+    if (type === 'pct' && n > 99){ toast('Percentage must be between 1 and 99', 'err'); if (saleValEl) saleValEl.focus(); return; }
+    ov.sale = {on: true, type, value: type === 'pct' ? Math.round(n) : Math.round(n)};
+  } else {
+    ov.sale = undefined;
+  }
   const np = (S.pnew || []).find(x => x.id === pid);
   if (np && ov.seo) np.seo = Object.assign({}, ov.seo);
-  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo) delete S.padmin[pid]; else S.padmin[pid] = ov;
+  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo && !ov.sale) delete S.padmin[pid]; else S.padmin[pid] = ov;
   saveState(); applyAdminEdits(); closeOverlays();
   toast('Product saved', 'ok'); render();
+}
+/* ---------- sale override helpers ---------- */
+function normalizeSale(s){
+  if (!s || !s.on) return null;
+  const type = s.type === 'pct' ? 'pct' : s.type === 'fixed' ? 'fixed' : null;
+  const n = +s.value;
+  if (!type || !isFinite(n) || n <= 0) return null;
+  const value = type === 'pct' ? Math.min(99, Math.max(1, Math.round(n))) : Math.round(n);
+  return {on: true, type, value};
+}
+function saveSaleLabel(p){
+  if (!p || !p.sale || !p.sale.on) return '';
+  return p.sale.type === 'pct' ? `${p.sale.value}% off` : `Fixed: ${fmtPKR(p.sale.value)}`;
 }
 function origName(pid){ const o = origData().find(x => x.id === pid); return o ? o.name : ''; }
 function origCatSlug(pid){ const o=origData().find(x=>x.id===pid); return o?o.cat:''; }

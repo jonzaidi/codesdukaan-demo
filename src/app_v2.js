@@ -196,6 +196,7 @@ function applyAdminEdits(){
     if (ov.hidden !== undefined) p.hidden = !!ov.hidden;
     if (ov.coming !== undefined) p.coming = !!ov.coming;
     if (ov.prices) for (const v of p.vars) if (ov.prices[v.id] !== undefined && ov.prices[v.id] !== '') v.p = Math.max(0, +ov.prices[v.id] || 0);
+    p.sale = normalizeSale(ov.sale);
     if (!p.coming && !p.quote_only && p.vars.length){
       const ps = p.vars.map(v => v.p).filter(n => n > 0);
       if (ps.length){ p.min = Math.min(...ps); p.max = Math.max(...ps); }
@@ -211,6 +212,7 @@ function applyAdminEdits(){
     if(ov.name)cp.name=ov.name; if(ov.cat)cp.cat=ov.cat; if(ov.image)cp.image=ov.image;
     if(ov.hidden!==undefined)cp.hidden=!!ov.hidden; if(ov.coming!==undefined)cp.coming=!!ov.coming;
     if(ov.prices)for(const v of cp.vars)if(ov.prices[v.id]!==undefined)v.p=Math.max(0,+ov.prices[v.id]||0);
+    cp.sale = normalizeSale(ov.sale);
     if(ov.vimages)cp.vimages=Object.assign({},ov.vimages); if(ov.seo)cp.seo=Object.assign({},ov.seo);
     if(cp.vars.length){const bi=(cp.image&&cp.image!=='__original__')?(cp.image.startsWith('data:')?'':cp.image):cp.img;cp.vimages=Object.assign(Object.fromEntries(cp.vars.map(v=>[v.id,bi])),cp.vimages||{});}
     if (!cp.hidden && cp.vars.length){
@@ -1196,11 +1198,21 @@ function admProducts(){
         const seo = productSeo(p);
         return `<tr>
           <td><div class="ot-prod"><img src="${productImage(p)}" alt="">
-            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
+            <div><b>${esc(p.name)}</b>${isNew ? ' <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">New</span>' : ''}${ov.name || ov.prices || ov.sale ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px">Edited</span>' : ''}${ov.sale ? ` <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">Sale · ${esc(saveSaleLabel(p))}</span>` : ''}${seo.custom ? ' <span class="chip chip-meta" style="font-size:10.5px;padding:1px 6px" title="SEO details customized for this product">SEO</span>' : ''}
             <div class="ot-tags"><span class="muted" style="font-size:12.5px">${esc(p.platform || '')} · ${esc(p.region || '')}</span></div></div></div></td>
           <td>${esc(cat ? cat.name : p.cat)}</td>
           <td class="r">${p.vars.length}</td>
-          <td class="r" style="white-space:nowrap">${p.quote_only ? 'Quote' : p.coming || !p.vars.length ? '—' : p.min === p.max ? money(p.min) : money(p.min) + ' – ' + money(p.max)}</td>
+          <td class="r" style="white-space:nowrap">${(function(){
+            if (p.quote_only) return 'Quote';
+            if (p.coming || !p.vars.length) return '—';
+            const lbl = p.min === p.max ? money(p.min) : money(p.min) + ' – ' + money(p.max);
+            const sale = productSale(p);
+            if (sale && sale.fromSale != null && sale.fromSale < p.min) {
+              const slbl = p.min === p.max ? money(sale.fromSale) : money(sale.fromSale) + ' – ' + money(sale.toSale);
+              return `${slbl} <s class="was" style="font-size:12px">${lbl}</s>`;
+            }
+            return lbl;
+          })()}</td>
           <td class="r">${stockCell(p)}</td>
           <td>${p.hidden ? '<span class="chip chip-meta">Hidden</span>' : p.coming ? '<span class="chip chip-warn">Coming soon</span>' : p.quote_only ? '<span class="chip chip-meta">Quote only</span>' : '<span class="chip chip-ok">Live</span>'}</td>
           <td class="r" style="white-space:nowrap">
@@ -1259,6 +1271,22 @@ function admOpenEdit(pid){
         <p class="muted" style="font-size:12px;margin:0 0 8px">Counts reflect the licence-key pool per variant — add keys under <b style="color:#ddd">Licence keys</b>.</p>
         <div class="pe-stock">${p.vars.map(v => { const s = variantStock(v.id); return `<div class="pe-stock-row"><span>${esc(VLABEL(p, v))}</span>${stockChip(s)}</div>`; }).join('')}</div>
         <label class="field-label" style="margin-top:16px">Variation images</label><p class="muted" style="font-size:12px;margin:0 0 8px">Every option is prefilled with this live product’s CodesDukaan artwork. Pick a different bundled image or upload one to override it.</p><div class="pe-vars">${p.vars.map(v=>`<div class="pe-row pe-image-row"><span class="pe-lbl">${esc(VLABEL(p,v))}</span><select class="field" data-pe-vimage="${v.id}">${imageOptions(vImage(p,v))}</select><input class="field" type="file" accept="image/*" data-image-upload="variant" data-pid="${p.id}" data-vid="${v.id}"></div>`).join('')}</div>` : '<p class="muted" style="margin-top:10px">This product has no priced variants (quote / coming soon).</p>'}
+        <label class="field-label" style="margin-top:16px">Sale price</label>
+        <div class="sale-box">
+          <label class="sale-enable"><input type="checkbox" class="checkbox" id="pe-sale-on" ${p.sale && p.sale.on ? 'checked' : ''}> Enable sale price</label>
+          <div class="sale-fields" id="pe-sale-fields" style="display:${p.sale && p.sale.on ? 'flex' : 'none'}">
+            <div class="sale-mode" role="radiogroup" aria-label="Sale type">
+              <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="fixed" ${p.sale && p.sale.type === 'fixed' ? 'checked' : ''}> Fixed price</label>
+              <label class="sale-mode-opt"><input type="radio" name="pe-sale-type" value="pct" ${!p.sale || p.sale.type !== 'fixed' ? 'checked' : ''}> Percent off</label>
+            </div>
+            <div class="sale-input-row">
+              <input class="field" id="pe-sale-value" type="number" min="0" step="1" value="${p.sale && p.sale.on ? p.sale.value : ''}" placeholder="e.g. 20">
+              <span class="sale-suffix" id="pe-sale-suffix">${p.sale && p.sale.on ? (p.sale.type === 'pct' ? '% off' : 'PKR') : '% off'}</span>
+            </div>
+            <div class="sale-preview" id="pe-sale-preview"></div>
+          </div>
+          <p class="sale-hint">Set either a fixed sale price in PKR or a percentage off. Every variant sells at the sale price on the storefront, cart and checkout.</p>
+        </div>
         <label class="field-label" style="margin-top:16px">SEO meta details</label>
         <p class="muted" style="font-size:12px;margin:0 0 8px">How this product appears in search engines and link previews. Leave blank to auto-generate from the product name and blurb.</p>
         <div class="seo-grid">
@@ -1277,6 +1305,39 @@ function admOpenEdit(pid){
   </div>`;
   document.body.style.overflow = 'hidden';
   wireSeoBlock('pe', p, seo.defTitle, seo.defDesc, seo.keywords);
+  wireSaleBlock('pe', p);
+}
+function wireSaleBlock(prefix, p){
+  const on = document.getElementById(prefix + '-sale-on');
+  const fields = document.getElementById(prefix + '-sale-fields');
+  const val = document.getElementById(prefix + '-sale-value');
+  const suffix = document.getElementById(prefix + '-sale-suffix');
+  const modes = document.querySelectorAll('input[name="' + prefix + '-sale-type"]');
+  if (!on || !fields || !val) return;
+  const syncPreview = () => {
+    const isPct = (document.querySelector('input[name="' + prefix + '-sale-type"]:checked') || {}).value === 'pct';
+    const n = +val.value;
+    const has = on.checked && isFinite(n) && n > 0;
+    suffix.textContent = isPct ? '% off' : 'PKR';
+    const box = document.getElementById(prefix + '-sale-preview');
+    if (!box) return;
+    if (!has) { box.innerHTML = on.checked ? `<span class="muted">Enter a ${isPct ? 'percentage (1–99)' : 'fixed price'} to preview.</span>` : ''; return; }
+    const v0 = p.vars[0];
+    if (!v0) { box.innerHTML = `<span class="muted">No priced variants yet.</span>`; return; }
+    const pc = isPct ? Math.min(99, Math.max(1, n)) : 0;
+    const sp = isPct ? Math.round(v0.p * (1 - pc / 100)) : Math.round(n);
+    if (sp >= v0.p) {
+      box.innerHTML = `<span style="color:var(--danger)">No sale applies — ${isPct ? 'this percentage' : 'fixed price'} must land below the regular price (${fmtPKR(v0.p)}).</span>`;
+      return;
+    }
+    const ratio = Math.round((1 - sp / v0.p) * 100);
+    box.innerHTML = `<b>${fmtPKR(v0.p)}</b> → <b style="color:var(--brand)">${fmtPKR(sp)}</b> <span class="save-chip">SAVE ${fmtPKR(v0.p - sp)} · ${ratio}% off</span><div class="muted" style="font-size:12px;margin-top:2px">First variant example: ${esc(v0.n)} · all variants get the same rule</div>`;
+  };
+  const toggle = () => { fields.style.display = on.checked ? 'flex' : 'none'; syncPreview(); };
+  on.addEventListener('change', toggle);
+  modes.forEach(r => r.addEventListener('change', syncPreview));
+  val.addEventListener('input', syncPreview);
+  toggle();
 }
 function admOpenNew(){
   const cats = DATA.CATS.filter(c=>!c.hidden).map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join('');
@@ -1376,11 +1437,38 @@ function admSaveProduct(pid){
   if (seoD && seoD.value.trim()) seo.description = seoD.value.trim();
   if (seoK && seoK.value.trim()) seo.keywords = seoK.value.trim();
   ov.seo = Object.keys(seo).length ? seo : undefined;
+  /* ----- sale price ----- */
+  const saleOnEl = document.getElementById('pe-sale-on');
+  const saleFieldsEl = document.getElementById('pe-sale-fields');
+  const saleValEl = document.getElementById('pe-sale-value');
+  if (saleOnEl && saleOnEl.checked){
+    const mode = document.querySelector('input[name="pe-sale-type"]:checked');
+    const type = mode ? mode.value : 'pct';
+    const n = saleValEl ? +saleValEl.value : 0;
+    if (!isFinite(n) || n <= 0){ toast(type === 'pct' ? 'Enter a percentage (1–99) to enable the sale' : 'Enter a fixed sale price in PKR', 'err'); if (saleValEl) saleValEl.focus(); return; }
+    if (type === 'pct' && n > 99){ toast('Percentage must be between 1 and 99', 'err'); if (saleValEl) saleValEl.focus(); return; }
+    ov.sale = {on: true, type, value: type === 'pct' ? Math.round(n) : Math.round(n)};
+  } else {
+    ov.sale = undefined;
+  }
   const np = (S.pnew || []).find(x => x.id === pid);
   if (np && ov.seo) np.seo = Object.assign({}, ov.seo);
-  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo) delete S.padmin[pid]; else S.padmin[pid] = ov;
+  if (!ov.name && !ov.cat && !ov.hidden && !ov.coming && !ov.prices && !ov.image && !ov.vimages && !ov.seo && !ov.sale) delete S.padmin[pid]; else S.padmin[pid] = ov;
   saveState(); applyAdminEdits(); closeOverlays();
   toast('Product saved', 'ok'); render();
+}
+/* ---------- sale override helpers ---------- */
+function normalizeSale(s){
+  if (!s || !s.on) return null;
+  const type = s.type === 'pct' ? 'pct' : s.type === 'fixed' ? 'fixed' : null;
+  const n = +s.value;
+  if (!type || !isFinite(n) || n <= 0) return null;
+  const value = type === 'pct' ? Math.min(99, Math.max(1, Math.round(n))) : Math.round(n);
+  return {on: true, type, value};
+}
+function saveSaleLabel(p){
+  if (!p || !p.sale || !p.sale.on) return '';
+  return p.sale.type === 'pct' ? `${p.sale.value}% off` : `Fixed: ${fmtPKR(p.sale.value)}`;
 }
 function origName(pid){ const o = origData().find(x => x.id === pid); return o ? o.name : ''; }
 function origCatSlug(pid){ const o=origData().find(x=>x.id===pid); return o?o.cat:''; }
