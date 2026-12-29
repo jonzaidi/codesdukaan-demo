@@ -2018,12 +2018,6 @@ function admCoupons(){
   </div>`;
 }
 
-/* ================= menu drawer additions (patch via override) ================= */
-function menuDrawerExtra(){
-  return `<a class="explore-row" href="#/account?tab=wallet" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Wallet</b><span>${S.user ? fmtPKR(walletBal()) + ' balance' : 'Top up & pay instantly'}</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-  <a class="explore-row" href="#/admin" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Admin dashboard</b><span>Products · licence keys · orders</span></span><span class="spacer"></span>${IC('chevR',15)}</a>`;
-}
-
 /* ================= welcome modal (override) ================= */
 function welcomeModal(){
   ovRoot().insertAdjacentHTML('beforeend', `<div class="modal-wrap show" id="welcome" style="z-index:95" role="dialog" aria-modal="true" aria-label="Demo intro">

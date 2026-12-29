@@ -72,6 +72,13 @@ function closeOverlays(){
   document.querySelectorAll('.overlay.show').forEach(e => e.classList.remove('show'));
   document.querySelectorAll('.drawer.show').forEach(e => e.classList.remove('show'));
   document.querySelectorAll('.modal-wrap.show').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.cd-reveal.show').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.cd-reveal-backdrop.show').forEach(e => e.classList.remove('show'));
+  if (document.getElementById('cd-reveal-panel')?.contains(document.activeElement)){
+    document.querySelector('.cd-reveal-btn')?.focus({preventScroll:true});
+  }
+  const rb = document.querySelector('.cd-reveal-btn');
+  if (rb && rb.getAttribute('aria-expanded') !== 'false'){ rb.setAttribute('aria-expanded','false'); rb.setAttribute('aria-label','Open menu'); }
   document.body.style.overflow = '';
 }
 function openCartDrawer(){
@@ -80,11 +87,58 @@ function openCartDrawer(){
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => document.querySelector('.drawer')?.classList.add('show'));
 }
-function openMenuDrawer(){
+function openReveal(){
   closeOverlays();
-  ovRoot().innerHTML = `<div class="overlay show" data-act="close-ov"></div>` + menuDrawerHTML();
+  ovRoot().innerHTML = revealHTML();
   document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => document.querySelector('.drawer.left')?.classList.add('show'));
+  const btn = document.querySelector('.cd-reveal-btn');
+  if (btn){ btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','Close menu'); }
+  requestAnimationFrame(() => {
+    document.querySelector('.cd-reveal-backdrop')?.classList.add('show');
+    document.querySelector('.cd-reveal')?.classList.add('show');
+    const first = document.querySelector('.cd-reveal-link, .cd-reveal-search input');
+    first?.focus({preventScroll:true});
+  });
+  const msearch = document.getElementById('r-search');
+  if (msearch) msearch.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = new FormData(msearch).get('q').toString().trim();
+    closeOverlays();
+    if (q) go('/search?q=' + encodeURIComponent(q));
+  });
+}
+function revealHTML(){
+  const links = [
+    {n:'01', label:'Home', href:'#/', meta:'All products & categories', icon:null},
+    {n:'02', label:'Payment Methods', href:'#/page/payments', meta:'JazzCash · EasyPaisa · Cards', icon:null},
+    {n:'03', label:'My Account', href:'#/account', meta:S.user ? `Signed in as ${esc(S.user.name.split(' ')[0])}` : 'Orders & codes', icon:'user'},
+    {n:'04', label:'FAQs', href:'#/page/faq', meta:'Delivery & payments', icon:null},
+    {n:'05', label:'WhatsApp Support', href:SITE.waLink, meta:'+92 324 7666222', icon:'whatsapp', external:true},
+  ];
+  const cats = DATA.CATS.filter(c=>!c.hidden);
+  return `<div class="cd-reveal-backdrop" data-act="close-ov"></div>
+  <section class="cd-reveal" id="cd-reveal-panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="cd-reveal-kicker" style="--i:0"><i></i><b>Menu</b><span class="cd-reveal-count">${links.length} LINKS · ${cats.length} CATEGORIES</span></div>
+    <nav class="cd-reveal-links" aria-label="Primary">
+      ${links.map((l,i)=>`<a class="cd-reveal-link" style="--i:${i+1}" href="${l.href}" ${l.external ? 'target="_blank" rel="noopener"' : 'data-act="close-ov"'}>
+        <span class="cd-reveal-idx">${l.n}</span>
+        <span class="cd-reveal-txt"><b>${esc(l.label)}</b><small>${l.meta}</small></span>
+        <span class="cd-reveal-arrow">${l.external ? IC('whatsapp',18) : IC('arrowR',18)}</span>
+      </a>`).join('')}
+    </nav>
+    <form class="cd-reveal-search" id="r-search" role="search" autocomplete="off" style="--i:6">
+      <input name="q" type="search" placeholder="Search codes…" aria-label="Search codes">
+      <button type="submit" aria-label="Search">${IC('search',18)}</button>
+    </form>
+    <p class="cd-reveal-sec" style="--i:7">Browse by category</p>
+    <div class="cd-reveal-cats" style="--i:8">
+      ${cats.map((c, idx) => { const products = CATALOG().filter(p=>p.cat===c.slug); return `<details class="mobile-cat-menu" style="--i:${idx+9}"><summary>${IC('chevD',15)}<span><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small></span></summary><div class="mobile-cat-products"><div class="mobile-cat-prods">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`; }).join('')}
+    </div>
+    <p class="cd-reveal-sec" style="--i:9">More</p>
+    <a class="cd-reveal-card" style="--i:10" href="#/account?tab=wallet" data-act="close-ov">${IC('wallet',18)}<span class="rv-txt"><b>Wallet</b><small>${S.user ? fmtPKR(walletBal()) + ' balance' : 'Top up & pay instantly'}</small></span>${IC('chevR',15)}</a>
+    <a class="cd-reveal-card" style="--i:11" href="#/admin" data-act="close-ov">${IC('settings',18)}<span class="rv-txt"><b>Admin dashboard</b><small>Products · licence keys · orders</small></span>${IC('chevR',15)}</a>
+    <a class="btn cd-reveal-wa" style="--i:12" href="${SITE.waLink}" target="_blank" rel="noopener">${IC('whatsapp',18)} WhatsApp support</a>
+  </section>`;
 }
 function cartDrawerHTML(){
   const lines = cartLines(); const t = cartTotals();
@@ -128,28 +182,7 @@ function drawerLine(l){
     </div>
   </div>`;
 }
-function menuDrawerHTML(){
-  return `<aside class="drawer left" role="dialog" aria-label="Menu">
-    <div class="drawer-head">
-      <h3>${IC('menu',22)} Menu</h3>
-      <button class="icon-btn" data-act="close-ov" aria-label="Close">${IC('x',17)}</button>
-    </div>
-    <div class="drawer-body">
-      <form class="h-search" id="m-search" style="display:block;max-width:none" role="search" autocomplete="off">
-        <input name="q" type="search" placeholder="Search codes..." style="height:46px">
-        <button class="s-btn" type="submit" aria-label="Search" style="width:38px;height:38px;font-size:17px">${IC('search',17)}</button>
-      </form>
-      <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:6px">Categories</p>
-      ${DATA.CATS.filter(c=>!c.hidden).map(c => {const products=CATALOG().filter(p=>p.cat===c.slug);return `<details class="mobile-cat-menu"><summary class="explore-row" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></span><span class="spacer"></span><span class="mobile-cat-arrow">${IC('chevD',15)}</span></summary><div class="mobile-cat-products">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`;}).join('')}
-      <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:8px">More</p>
-      <a class="explore-row" href="#/account" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>My account</b><span>Orders &amp; codes</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-      <a class="explore-row" href="#/wishlist" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Wishlist</b><span>Saved products</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-      <a class="explore-row" href="#/page/faq" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>FAQs</b><span>Delivery &amp; payments</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
-      ${typeof menuDrawerExtra === 'function' ? menuDrawerExtra() : ''}
-      <a class="btn" style="margin-top:6px" href="${SITE.waLink}" target="_blank" rel="noopener">${IC('whatsapp',17)} WhatsApp support</a>
-    </div>
-  </aside>`;
-}
+/* menu replaced by reveal panel — see openReveal() */
 
 /* ---------------- added-to-cart modal ---------------- */
 function showAddedModal(vid, qty){
@@ -817,13 +850,6 @@ function bindGlobal(){
     if (q) go('/search?q=' + encodeURIComponent(q));
   });
   document.querySelectorAll('.cur-switch [data-cur]').forEach(btn => btn.addEventListener('click', () => setCur(btn.dataset.cur)));
-  const msearch = document.getElementById('m-search');
-  if (msearch) msearch.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = new FormData(msearch).get('q').toString().trim();
-    closeOverlays();
-    if (q) go('/search?q=' + encodeURIComponent(q));
-  });
 }
 
 /* delegated click handling (overlays + app) */
@@ -849,7 +875,7 @@ document.addEventListener('click', e => {
 
   switch(act){
     case 'open-cart': openCartDrawer(); break;
-    case 'open-menu': openMenuDrawer(); break;
+    case 'open-menu': if (document.querySelector('.cd-reveal.show')) closeOverlays(); else openReveal(); break;
     case 'close-ov': closeOverlays(); if (el.closest('.drawer, .modal-wrap')) { /* noop */ } break;
     case 'welcome-close': document.getElementById('welcome')?.remove(); document.body.style.overflow = ''; S.seenDemo = true; saveState(); break;
     case 'open-account': {
