@@ -1489,3 +1489,27 @@ button:active,.btn:active{transform:translateY(0) scale(.99)}
 @media(max-width:640px){.cd-auth-hero{align-items:flex-start;padding:25px 0 18px;gap:12px}.cd-auth-mark{width:45px;height:45px;flex-basis:45px;border-radius:13px}.cd-auth-hero h1{font-size:28px}.cd-auth-hero p:last-child{font-size:13.5px}.cd-auth-columns{grid-template-columns:minmax(0,1fr);gap:12px}.cd-auth-card{padding:19px}.cd-auth-card-head h2{font-size:19px}.acc-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-panel{padding:16px}.reserve-flow-card{padding:13px}}
 @media(prefers-reduced-motion:reduce){#app.page-leave,#app.page-enter{animation:none!important}button:hover,.btn:hover,.acc-nav button:hover{transform:none}button,a,.btn,.field,.co-card,.acc-panel,.stat-card,.info-cell,.order-row,.voucher,.page-card,.product-card,.deal-card{transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* -------- sale price engine -------- */
+.was{color:#8a8a8a;font-weight:600;font-size:.82em;text-decoration:line-through;letter-spacing:0}
+.save-chip{display:inline-flex;align-items:center;flex:0 0 auto;background:var(--brand);color:var(--on-brand);font-family:var(--ff-heading);font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap;line-height:1.5}
+.pcard .p-price .save-chip{font-size:10.5px;padding:2px 7px}
+.pcard .p-price .was{font-size:13px}
+.denom .d-foot .sale-price{color:var(--brand);font-size:19px;font-weight:800}
+.denom .d-foot .was{font-size:13px;color:#8a8a8a;margin-left:2px}
+.buy-status .save-chip{font-size:11px;padding:3px 8px;margin-left:6px}
+.buy-status .was{font-size:15px;vertical-align:middle}
+.sale-price{font-family:var(--ff-heading);font-weight:800;color:var(--brand);font-size:1.1em}
+.sale-box{background:var(--raised);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.sale-enable{display:flex;align-items:center;gap:9px;font-family:var(--ff-heading);font-weight:700;font-size:14.5px;letter-spacing:.04em;text-transform:uppercase;color:#e8e8e8;cursor:pointer}
+.sale-fields{display:flex;flex-direction:column;gap:10px}
+.sale-mode{display:flex;flex-wrap:wrap;gap:8px}
+.sale-mode-opt{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13.5px;color:#ddd;background:var(--card);transition:all .15s}
+.sale-mode-opt input{accent-color:var(--brand)}
+.sale-mode-opt:has(input:checked){border-color:var(--brand);background:rgba(214,116,63,.12);color:#fff}
+.sale-input-row{display:flex;align-items:center;gap:10px}
+.sale-input-row .field{max-width:190px}
+.sale-suffix{font-family:var(--ff-heading);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sale-preview{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#d6d6d6;min-height:22px}
+.sale-hint{font-size:11.5px;color:var(--muted);margin:0;line-height:1.45}
+.sale-preview .save-chip{align-self:flex-start}

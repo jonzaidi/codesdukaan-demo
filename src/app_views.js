@@ -42,7 +42,7 @@ function headerHTML(){
               <div class="cd-products-mega">
                 <div class="cd-popover-grid" role="list">${DATA.CATS.filter(c=>!c.hidden).map((c,categoryIndex)=>{
                   const products=CATALOG().filter(p=>p.cat===c.slug);
-                  return `<details class="cd-cat-menu" ${categoryIndex===0?'open':''}><summary><span>${esc(c.name)}</span>${IC('chevR',14)}</summary><div class="cd-subproducts"><div class="cd-subproducts-head"><b>${esc(c.name)}</b><span>${products.length} product${products.length===1?'':'s'}</span></div>${products.length?`<div class="cd-subproduct-list">${products.map(p=>`<a class="cd-subproduct" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${p.quote_only?'Price on request':p.min===p.max?money(p.min):`From ${money(p.min)}`}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>`:`<p class="muted" style="padding:10px">No products in this category yet.</p>`}<a class="cd-view-category" href="#/category/${c.slug}">View all ${esc(c.name)} ${IC('arrowR',13)}</a></div></details>`;
+                  return `<details class="cd-cat-menu" ${categoryIndex===0?'open':''}><summary><span>${esc(c.name)}</span>${IC('chevR',14)}</summary><div class="cd-subproducts"><div class="cd-subproducts-head"><b>${esc(c.name)}</b><span>${products.length} product${products.length===1?'':'s'}</span></div>${products.length?`<div class="cd-subproduct-list">${products.map(p=>`<a class="cd-subproduct" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>`:`<p class="muted" style="padding:10px">No products in this category yet.</p>`}<a class="cd-view-category" href="#/category/${c.slug}">View all ${esc(c.name)} ${IC('arrowR',13)}</a></div></details>`;
                 }).join('')}</div>
                 <div class="cd-mega-hint">Hover over or tap a category to browse its products.</div>
               </div>
@@ -96,7 +96,7 @@ function refreshSuggest(){
   if (!HDR.q.trim()){ ul.hidden = true; return; }
   ul.hidden = false;
   let html = cats.map(c => `<li><a class="s-item" data-act="go" href="#/category/${c.slug}"><span style="width:42px;height:42px;border-radius:8px;background:var(--raised);display:grid;place-items:center;color:var(--brand)">${IC('package',19)}</span><span><span class="t">${esc(c.name)}</span><br><span class="p">Category</span></span></a></li>`).join('');
-  html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · from ${money(p.min)}</span></span></a></li>`).join('');
+  html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · ${esc(listPriceText(p))}</span></span></a></li>`).join('');
   if (!html) html = `<li class="s-empty">No matches for “${esc(HDR.q)}” — try “PSN”, “Steam” or “Robux”.</li>`;
   ul.innerHTML = html;
 }
@@ -279,7 +279,7 @@ function viewHome(){
     </div></section>
     <section class="cd-home-section cd-trending-section"><div class="wrap">
       <div class="cd-section-heading"><div><h2>Popular Products</h2><p>Customer favourites from CodesDukaan.</p></div><a href="#/search?q=" class="cd-view-all">Browse all <span>→</span></a></div>
-      <div class="cd-popular-grid">${trending.map(id=>{const p=byId(id);if(!p)return'';return `<a class="cd-popular-card" href="#/product/${p.id}"><img src="${productImage(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>From ${money(p.min)}</small></span><i>→</i></a>`}).join('')}</div>
+      <div class="cd-popular-grid">${trending.map(id=>{const p=byId(id);if(!p)return'';return `<a class="cd-popular-card" href="#/product/${p.id}"><img src="${productImage(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span><i>→</i></a>`}).join('')}</div>
     </div></section>
     <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care.</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="#/category/playstation">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
   </main>`;
@@ -308,11 +308,21 @@ function countUp(){
 function pcard(p){
   const wish = S.wishlist.includes(p.id);
   const cat = catOf(p.cat);
-  const priceHTML = p.quote_only
-    ? `<div class="p-price"><b style="color:var(--fg)">Ask for price</b></div>`
-    : p.min === p.max
-      ? `<div class="p-price"><b>${money(p.min)}</b></div>`
+  const priceHTML = (() => {
+    if (p.quote_only) return `<div class="p-price"><b style="color:var(--fg)">Ask for price</b></div>`;
+    const info = productSale(p);
+    const fromSale = info && info.fromSale != null ? info.fromSale : null;
+    const toSale = info && info.toSale != null ? info.toSale : null;
+    const showSale = fromSale != null && fromSale < (info ? info.min : p.min);
+    if (p.min === p.max) {
+      return showSale
+        ? `<div class="p-price"><b>${money(fromSale)}</b><s class="was">${money(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
+        : `<div class="p-price"><b>${money(p.min)}</b></div>`;
+    }
+    return showSale
+      ? `<div class="p-price"><span class="from">From</span><b>${money(fromSale)}</b><s class="was">${money(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
       : `<div class="p-price"><span class="from">From</span><b>${money(p.min)}</b><span class="to">– ${money(p.max)}</span></div>`;
+  })();
   return `<article class="pcard reveal" data-name="${esc(p.name.toLowerCase())}">
     <a class="p-img" href="#/product/${p.id}">
       <img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy">
@@ -496,6 +506,11 @@ function viewProduct(m){
     });
   }};
 }
+function denomPriceHTML(p, v){
+  const sp = saleFor(p, v);
+  if (sp == null) return money(v.p);
+  return `<b class="sale-price">${money(sp)}</b> <s class="was">${money(v.p)}</s>`;
+}
 function denomHTML(p, v, i){
   const hidden = !PSEL.expanded && i >= 12;
   const oos = v.o ? 'oos' : '';
@@ -506,15 +521,23 @@ function denomHTML(p, v, i){
       <span class="d-radio"></span>
       ${v.o ? '<span class="d-oos">Out of stock</span>' : ''}
       <span class="d-top"><span class="num">${fmtNum(v.n)}</span><span class="unit">${unit}</span></span>
-      <span class="d-foot">${money(v.p)}</span>
+      <span class="d-foot">${denomPriceHTML(p, v)}</span>
     </button>`;
   }
   return `<button type="button" class="denom ${oos}" data-vid="${v.id}" role="radio" aria-checked="false"${style}>
     <span class="d-radio"></span>
     ${v.o ? '<span class="d-oos">Out of stock</span>' : ''}
     <span class="d-name"><span class="nm">${esc(v.n)}</span><span class="dur">${esc(v.d)}</span></span>
-    <span class="d-foot">${money(v.p)}</span>
+    <span class="d-foot">${denomPriceHTML(p, v)}</span>
   </button>`;
+}
+function listPriceText(p){
+  if (p.quote_only) return 'Price on request';
+  const info = productSale(p);
+  if (info && info.fromSale != null && info.fromSale < info.min){
+    return p.min === p.max ? money(info.fromSale) : `From ${money(info.fromSale)}`;
+  }
+  return p.min === p.max ? money(p.min) : `From ${money(p.min)}`;
 }
 function uLabel(u){
   return ({'$':'USD','£':'GBP','AED':'AED','SAR':'SAR','TL':'TRY','CA$':'CAD','UC':'UC'})[u] || u;
@@ -566,17 +589,26 @@ function selectVariant(p, vid){
   const v = p.vars.find(x => x.id === vid);
   const hero=document.querySelector('.pp-thumb img'); if(hero&&v) hero.src=imageSrc(vImage(p,v),p);
   const st = document.getElementById('buy-status');
-  if (st && v) st.innerHTML = `<b>${money(v.p)}</b>`;
+  if (st && v) st.innerHTML = buyStatusPriceHTML(p, v);
   const sel = document.getElementById('buy-selected');
   if (sel && v) sel.innerHTML = `Selected: <b style="color:#ddd">${esc(VLABEL(p, v))}</b>`;
   document.querySelectorAll('[data-act="buy-now"],[data-act="add-sel"]').forEach(b => b.disabled = false);
   // qty -> keep price label in sync
   updateBuyPrice(p);
 }
+function buyStatusPriceHTML(p, v, qty){
+  const n = qty || 1;
+  const sp = saleFor(p, v);
+  const unit = sp != null ? sp : v.p;
+  const chip = sp != null ? `<span class="save-chip">SAVE ${fmtPKR(v.p - sp)}</span>` : '';
+  const was = sp != null ? `<s class="was">${money(v.p * n)}</s>` : '';
+  const qtyHtml = n > 1 ? ` <span class="muted" style="font-size:13px">(${n} × ${money(unit)}${sp != null ? ` <s class="was">${money(v.p)}</s>` : ''})</span>` : '';
+  return `<b>${money(unit * n)}</b> ${was}${chip}${qtyHtml}`;
+}
 function updateBuyPrice(p){
   const st = document.getElementById('buy-status');
   const v = p.vars.find(x => x.id === PSEL.vid);
-  if (st && v) st.innerHTML = `<b>${money(v.p * PSEL.qty)}</b>${PSEL.qty > 1 ? ` <span class="muted" style="font-size:13px">(${PSEL.qty} × ${money(v.p)})</span>` : ''}`;
+  if (st && v) st.innerHTML = buyStatusPriceHTML(p, v, PSEL.qty);
 }
 
 /* ---------------- SEARCH ---------------- */

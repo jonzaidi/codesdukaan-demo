@@ -157,6 +157,40 @@ const VLABEL = (p, v) => {
   return `${v.u} ${fmtNum(v.n)}`;
 };
 
+/* ---------- sale price engine ---------- */
+/* A sale is an admin-set override on a product (S.padmin[pid].sale):
+   {on:true, type:'fixed'|'pct', value:number}.
+   - fixed: the variant sells at exactly `value` PKR (clamped to original).
+   - pct:  `value`% off the original (clamped 1..99).
+   Returns the sale price for a variant, or null when no sale applies. */
+function saleFor(p, v){
+  const s = p && p.sale;
+  if (!s || !s.on) return null;
+  const n = +s.value;
+  if (!isFinite(n) || n <= 0) return null;
+  let sp;
+  if (s.type === 'pct'){
+    const pctVal = Math.min(99, Math.max(1, n));
+    sp = Math.round(v.p * (1 - pctVal / 100));
+  } else if (s.type === 'fixed'){
+    sp = Math.round(Math.min(n, v.p));
+  } else return null;
+  if (sp >= v.p) return null;
+  return sp;
+}
+/* Whole-product sale summary for listings: {from, to, fromSale, toSale} */
+function productSale(p){
+  if (!p || p.quote_only || p.coming || !p.vars || !p.vars.length) return null;
+  const ps = p.vars.map(v => v.p).filter(n => n > 0);
+  if (!ps.length) return null;
+  const min = Math.min(...ps), max = Math.max(...ps);
+  const sv = p.vars.map(v => saleFor(p, v)).filter(x => x != null);
+  return {min, max, fromSale: sv.length ? Math.min(...sv) : null, toSale: sv.length ? Math.max(...sv) : null};
+}
+function saleChip(offPk){
+  return offPk > 0 ? `<span class="save-chip">SAVE ${fmtPKR(offPk)}</span>` : '';
+}
+
 /* ---------- money ---------- */
 function fmtNum(n){ return Number(n).toLocaleString('en-US'); }
 function fmtPKR(n){ return 'PKR ' + Math.round(n).toLocaleString('en-US'); }
@@ -170,7 +204,9 @@ function cartCount(){ return S.cart.reduce((a, c) => a + c.qty, 0); }
 function cartLines(){
   return S.cart.map(c => {
     const r = varOf(c.vid); if (!r) return null;
-    return {vid: c.vid, qty: c.qty, p: r.p, v: r.v, unit: r.v.p, line: r.v.p * c.qty};
+    const sp = saleFor(r.p, r.v);
+    const unit = sp != null ? sp : r.v.p;
+    return {vid: c.vid, qty: c.qty, p: r.p, v: r.v, unit, line: unit * c.qty, origUnit: r.v.p};
   }).filter(Boolean);
 }
 function cartSubtotal(){ return cartLines().reduce((a, l) => a + l.line, 0); }

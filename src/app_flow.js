@@ -116,7 +116,7 @@ function drawerLine(l){
     <div class="dl-b">
       <b>${esc(l.p.name)}</b>
       <div class="dl-tags"><span class="chip chip-meta">${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
-      <div class="dl-p">${money(l.line)} ${l.qty>1?`<span class="muted" style="font-size:12.5px">(${l.qty} × ${money(l.unit)})</span>`:''}</div>
+      <div class="dl-p">${money(l.line)} ${l.origUnit != null && l.origUnit !== l.unit ? `<s class="was">${money(l.origUnit * l.qty)}</s>` : ''} ${l.qty>1?`<span class="muted" style="font-size:12.5px">(${l.qty} × ${money(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was">${money(l.origUnit)}</s>` : ''})</span>`:''}</div>
     </div>
     <div class="dl-side">
       <button class="dl-rm" data-act="rm-line" data-vid="${l.vid}" aria-label="Remove">${IC('trash',15)}</button>
@@ -140,7 +140,7 @@ function menuDrawerHTML(){
         <button class="s-btn" type="submit" aria-label="Search" style="width:38px;height:38px;font-size:17px">${IC('search',17)}</button>
       </form>
       <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:6px">Categories</p>
-      ${DATA.CATS.filter(c=>!c.hidden).map(c => {const products=CATALOG().filter(p=>p.cat===c.slug);return `<details class="mobile-cat-menu"><summary class="explore-row" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></span><span class="spacer"></span><span class="mobile-cat-arrow">${IC('chevD',15)}</span></summary><div class="mobile-cat-products">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${p.quote_only?'Price on request':p.min===p.max?money(p.min):`From ${money(p.min)}`}</small></span>${IC('arrowR',13)}</a>`).join('')}${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`;}).join('')}
+      ${DATA.CATS.filter(c=>!c.hidden).map(c => {const products=CATALOG().filter(p=>p.cat===c.slug);return `<details class="mobile-cat-menu"><summary class="explore-row" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></span><span class="spacer"></span><span class="mobile-cat-arrow">${IC('chevD',15)}</span></summary><div class="mobile-cat-products">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`;}).join('')}
       <p class="muted" style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ff-heading);font-weight:700;margin-top:8px">More</p>
       <a class="explore-row" href="#/account" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>My account</b><span>Orders &amp; codes</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
       <a class="explore-row" href="#/wishlist" data-act="close-ov" style="background:var(--card);border:1px solid var(--line-soft)"><span><b>Wishlist</b><span>Saved products</span></span><span class="spacer"></span>${IC('chevR',15)}</a>
@@ -171,7 +171,7 @@ function showAddedModal(vid, qty){
                 <span class="chip chip-meta">Region: ${esc(p.region)}</span>
                 <span class="chip chip-meta">${esc(VLABEL(p, v))}</span>
               </div>
-              <div class="ap-price"><b>${money(v.p)}</b><span class="chip chip-meta">QTY: ${qty}</span></div>
+              <div class="ap-price">${(function(){ const sp = saleFor(p, v); const unit = sp != null ? sp : v.p; return `<b>${money(unit)}</b>${sp != null ? ` <s class="was">${money(v.p)}</s>` : ''} <span class="chip chip-meta">QTY: ${qty}</span>`; })()}</div>
             </div>
           </div>
           <div class="atc-warn"><b>Scam Prevention Notice:</b> sharing your code may result in unauthorized use or fraud. Never share codes publicly, and never share them with anyone claiming to be support.</div>
@@ -310,7 +310,7 @@ function viewCheckout(){
                   <output>${l.qty}</output>
                   <button data-qty-inc="${l.vid}" ${l.qty>=99?'disabled':''}>${IC('plus',12)}</button>
                 </span></td>
-                <td class="r" style="white-space:nowrap">${money(l.unit)}</td>
+                <td class="r" style="white-space:nowrap">${money(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was" style="font-size:13px">${money(l.origUnit)}</s>` : ''}</td>
                 <td class="r ot-total" style="white-space:nowrap">${money(l.line)}</td>
                 <td class="r"><button class="ci-remove" data-act="rm-line" data-vid="${l.vid}" aria-label="Remove" style="padding:4px">${IC('trash',15)}</button></td>
               </tr>`).join('')}
