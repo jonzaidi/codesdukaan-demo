@@ -1191,27 +1191,16 @@ function wireSeoBlock(prefix, p, customTitle, customDesc, customKw){
   syncSeoPreview(prefix, p, customTitle, customDesc, customKw);
 }
 function syncBannerPreview(){
-  const box = document.getElementById('np-banner-preview');
-  if (!box) return;
   const sel = document.getElementById('np-img');
-  if (sel && sel.dataset.uploadedImage){ box.innerHTML = `<img src="${sel.dataset.uploadedImage}" alt="">`; return; }
-  const v = sel ? sel.value : '';
-  const url = v ? (IMG[v] || '') : '';
-  box.innerHTML = url ? `<img src="${url}" alt="">` : `<div class="ph">${IC('image',24)}</div>`;
+  const uploaded = sel && sel.dataset.uploadedImage ? sel.dataset.uploadedImage : '';
+  const url = uploaded || (sel && sel.value ? (IMG[sel.value] || '') : '');
+  for (const id of ['np-banner-preview','np-hero-img']){
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (id === 'np-hero-img'){ el.src = url; el.onerror = () => { el.style.display = 'none'; }; el.style.display = url ? 'block' : 'none'; continue; }
+    el.innerHTML = url ? `<img src="${url}" alt="">` : `<div class="ph">${IC('image',24)}</div>`;
+  }
 }
-function renderNewVariantImages(){
-  const ta = document.getElementById('np-vars');
-  const wrap = document.getElementById('np-var-images');
-  if (!ta || !wrap) return;
-  const lines = ta.value.split('\n').map(x => x.trim()).filter(Boolean);
-  const saved = {};
-  wrap.querySelectorAll('[data-np-vimage-i]').forEach(sel => { if (sel.value) saved[sel.dataset.npVimageI] = sel.value; });
-  wrap.innerHTML = lines.length ? lines.map((ln, i) => {
-    const label = (ln.split('|')[0] || '').trim() || 'Option ' + (i + 1);
-    return `<div class="np-var-row"><span class="np-var-i">${i + 1}</span><span class="np-var-lbl" title="${esc(label)}">${esc(label)}</span><select class="field" data-np-vimage-i="${i}" aria-label="Artwork for ${esc(label)}">${imageOptions(saved[i] || '')}</select><label class="np-file"><input type="file" accept="image/*" data-image-upload="new-variant" data-idx="${i}" aria-label="Upload artwork for ${esc(label)}"><span class="np-file-btn">${IC('image',13)} Upload</span></label></div>`;
-  }).join('') : '';
-}
-
 /* ---------- sale chip helper ---------- */
 function saleChipFor(p, ov){
   const legacyCount = ov.varSale ? Object.keys(ov.varSale).length : 0;
@@ -1516,74 +1505,164 @@ function admOpenNew(){
   const imgOptions = Object.keys(IMG).filter(k => k !== 'icon' && k !== 'logo').map(k => `<option value="${k}">${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('');
   ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Add product">
     <div class="m-back" data-act="close-ov"></div>
-    <div class="modal np-modal-shell" role="document">
-      <div class="np-hero">
-        <span class="np-ico">${IC('plus',22)}</span>
-        <div>
-          <div class="np-t">Add product</div>
-          <div class="np-sub">Create a new product in the catalogue — artwork, pricing, stock & SEO</div>
-        </div>
-        <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',17)}</button>
-      </div>
-      <div class="np-body">
-        <div class="np-section">
-          <div class="np-section-head"><span class="np-section-n">1</span><span class="np-section-t">Basics</span><span class="np-section-h">Name, category & identity</span></div>
-          <div class="form-grid" style="margin-top:0">
-            <div><label class="field-label" for="np-name">Name *</label><input class="field" id="np-name" placeholder="e.g. Valorant Points" autocomplete="off"></div>
-            <div><label class="field-label" for="np-cat">Category *</label><select class="field" id="np-cat">${cats}</select></div>
-            <div><label class="field-label" for="np-platform">Platform</label><input class="field" id="np-platform" placeholder="e.g. Riot Games" autocomplete="off"></div>
-            <div><label class="field-label" for="np-region">Region</label><input class="field" id="np-region" placeholder="e.g. Pakistan" value="Pakistan" autocomplete="off"></div>
-            <div class="fg-full"><label class="field-label" for="np-tag">Badge</label><input class="field" id="np-tag" value="TOP-UP" placeholder="TOP-UP" autocomplete="off"></div>
+    <div class="modal modal-tabs">
+      <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',16)}</button>
+      <div class="vt-shell">
+        <aside class="vt-side">
+          <div class="vt-hero">
+            <img id="np-hero-img" src="" alt="">
+            <div><b id="np-hero-name">Untitled product</b><small>New product · <span id="np-hero-count">0</span> variation${'s'}</small></div>
           </div>
-          <div class="np-blurb-row">
-            <label class="field-label" for="np-blurb" style="margin-bottom:6px">Short blurb</label>
-            <input class="field" id="np-blurb" placeholder="One-line description shown on the product page" autocomplete="off">
+          <div class="vt-nav">
+            <button class="vt-tab active" data-vtab="basics">${IC('settings',15)} Basics</button>
+            <button class="vt-tab" data-vtab="variations">${IC('layers',15)} Variations <span class="cnt" id="np-vcount">0</span></button>
+            <button class="vt-tab" data-vtab="seo">${IC('eye',15)} SEO</button>
           </div>
-        </div>
-        <div class="np-section">
-          <div class="np-section-head"><span class="np-section-n">2</span><span class="np-section-t">Banner image</span><span class="np-section-h">Shown on the storefront</span></div>
-          <div class="np-banner-grid">
-            <div class="np-banner-preview" id="np-banner-preview"><div class="ph">${IC('image',24)}</div></div>
-            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
-              <select class="field" id="np-img">${imgOptions}</select>
-              <label class="np-upload" for="np-img-file">
-                <input type="file" id="np-img-file" accept="image/*" data-image-upload="new-product" data-target="np-banner-preview" aria-label="Upload banner image">
-                <span class="np-upload-ico">${IC('image',20)}</span>
-                <span class="np-upload-body"><b>Upload a custom image</b><small>Click to upload · PNG/JPG/WebP · stored in this browser</small></span>
-              </label>
+          <div class="vt-status">
+            <div class="vt-chip">${IC('plus',13)} New product</div>
+          </div>
+        </aside>
+        <div class="vt-body">
+          <section class="vt-sec active" data-vsec="basics">
+            <h3 class="vt-title">Basics</h3>
+            <p class="vt-sub">Name, category and identity.</p>
+            <div class="vt-grid-2">
+              <div><label class="field-label" for="np-name">Name *</label><input class="field" id="np-name" placeholder="e.g. Valorant Points" autocomplete="off"></div>
+              <div><label class="field-label" for="np-cat">Category *</label><select class="field" id="np-cat">${cats}</select></div>
+              <div><label class="field-label" for="np-platform">Platform</label><input class="field" id="np-platform" placeholder="e.g. Riot Games" autocomplete="off"></div>
+              <div><label class="field-label" for="np-region">Region</label><input class="field" id="np-region" placeholder="e.g. Pakistan" value="Pakistan" autocomplete="off"></div>
+              <div><label class="field-label" for="np-tag">Badge</label><input class="field" id="np-tag" value="TOP-UP" placeholder="TOP-UP" autocomplete="off"></div>
             </div>
+            <div><label class="field-label" for="np-blurb">Short blurb</label><input class="field" id="np-blurb" placeholder="One-line description shown on the product page" autocomplete="off"></div>
+            <label class="field-label" style="margin-top:4px">Banner image</label>
+            <div class="np-banner-grid">
+              <div class="np-banner-preview" id="np-banner-preview"><div class="ph">${IC('image',24)}</div></div>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+                <select class="field" id="np-img">${imgOptions}</select>
+                <label class="np-upload" for="np-img-file">
+                  <input type="file" id="np-img-file" accept="image/*" data-image-upload="new-product" data-target="np-banner-preview" aria-label="Upload banner image">
+                  <span class="np-upload-ico">${IC('image',18)}</span>
+                  <span class="np-upload-body"><b>Upload a custom image</b><small>Click to upload · PNG/JPG/WebP</small></span>
+                </label>
+              </div>
+            </div>
+          </section>
+          <section class="vt-sec" data-vsec="variations">
+            <div class="vt-head-row">
+              <div><h3 class="vt-title">Variations</h3><p class="vt-sub">One row per variation — drag a row to set the storefront order.</p></div>
+              <button class="btn btn-sm" id="np-add-var">${IC('plus',15)} Add variation</button>
+            </div>
+            <div class="vrow-head" aria-hidden="true"><span></span><span>Artwork</span><span>Variation</span><span>Regular</span><span></span></div>
+            <div id="np-rows" class="vrows"></div>
+            <p class="np-hint"><b>Stock & licence keys:</b> new products start empty — stock = keys available in the pool per variant. Add keys under <a href="#/admin?tab=keys" data-act="close-ov">Licence keys</a> after creating the product.</p>
+          </section>
+          <section class="vt-sec" data-vsec="seo">
+            <h3 class="vt-title">SEO</h3>
+            <p class="vt-sub">Optional · auto-generated when blank.</p>
+            <div class="seo-grid">
+              <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120" autocomplete="off"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
+              <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200" autocomplete="off"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
+              <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
+            </div>
+            <div id="np-seo-preview"></div>
+          </section>
+          <div class="vt-foot">
+            <span class="vt-dirty"></span>
+            <button class="btn btn-ghost" data-act="close-ov">Cancel</button>
+            <button class="btn" data-act="adm-np-save">${IC('check',16)} Create product</button>
           </div>
         </div>
-        <div class="np-section">
-          <div class="np-section-head"><span class="np-section-n">3</span><span class="np-section-t">Variants & prices</span><span class="np-section-h">Stock comes from the pool</span></div>
-          <label class="field-label" for="np-vars">One per line — <b style="color:#ddd">Label | Price (PKR)</b></label>
-          <textarea class="field" id="np-vars" placeholder="100 Points | 950&#10;500 Points | 4500&#10;1000 Points | 8800" style="min-height:84px"></textarea>
-          <div class="np-var-list" id="np-var-images"></div>
-          <p class="np-hint"><b>Stock & licence keys:</b> new products start empty — stock = keys available in the pool per variant. Add keys under <a href="#/admin?tab=keys" data-act="close-ov">Licence keys</a> after creating the product.</p>
-        </div>
-        <div class="np-section">
-          <div class="np-section-head"><span class="np-section-n">4</span><span class="np-section-t">SEO meta details</span><span class="np-section-h">Optional · auto-generated when blank</span></div>
-          <div class="seo-grid" style="margin-top:0">
-            <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120" autocomplete="off"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
-            <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200" autocomplete="off"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
-            <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
-          </div>
-          <div id="np-seo-preview"></div>
-        </div>
-      </div>
-      <div class="np-foot">
-        <span class="hint">Nothing is taken live until you press <b>Create</b> — changes apply immediately to the store afterwards.</span>
-        <span class="np-actions"><button class="btn btn-ghost" data-act="close-ov">Cancel</button><button class="btn" data-act="adm-np-save">${IC('check',16)} Create product</button></span>
       </div>
     </div>
   </div>`;
   document.body.style.overflow = 'hidden';
   syncBannerPreview();
-  const ta = document.getElementById('np-vars');
-  ta.addEventListener('input', renderNewVariantImages);
-  renderNewVariantImages();
+  const rowsWrap = document.getElementById('np-rows');
+  /* seed two empty rows (no focus theft) */
+  addNewVarRow(rowsWrap, false);
+  addNewVarRow(rowsWrap, false);
+  syncNewVarCount();
+  syncBannerSide();
+  const ta = document.getElementById('np-name');
+  ta.addEventListener('input', () => { const h = document.getElementById('np-hero-name'); if (h) h.textContent = ta.value.trim() || 'Untitled product'; });
+  document.getElementById('np-img').addEventListener('change', () => { const sel = document.getElementById('np-img'); delete sel.dataset.uploadedImage; syncBannerPreview(); syncBannerSide(); });
+  wireNewEditor();
   wireSeoBlock('np', {name: 'Product name', desc: '', blurb: '', slug: null}, 'Product name — CodesDukaan.pk', 'Short SEO-friendly summary shown in search results');
-  document.getElementById('np-img').addEventListener('change', () => { const sel = document.getElementById('np-img'); delete sel.dataset.uploadedImage; syncBannerPreview(); });
+}
+function newVarRowHTML(vid){
+  return `<div class="vrow" data-nv="${vid}">
+    <button class="vdrag" draggable="true" title="Drag to reorder — controls storefront order" aria-label="Drag to reorder">${IC('grip',15)}</button>
+    <div class="vimg-wrap">
+      <select class="field vimg" data-nv-img="${vid}" aria-label="Artwork">${imageOptions('')}</select>
+      <label class="vup" title="Upload artwork"><input type="file" accept="image/*" data-image-upload="new-variant" data-vid="${vid}" aria-label="Upload artwork">${IC('image',13)}</label>
+    </div>
+    <input class="field vlabel" data-nv-label="${vid}" value="" placeholder="e.g. 1 Month, £10 Top-up" aria-label="Variation name" spellcheck="false">
+    <input class="field vprice" data-nv-price="${vid}" type="number" min="0" step="10" placeholder="Price" aria-label="Price (PKR)">
+    <span class="vstock"><span class="chip chip-meta">${IC('key',12)} New</span></span>
+    <button class="vdel" data-nv-del aria-label="Remove variation" title="Remove variation">${IC('trash',14)}</button>
+  </div>`;
+}
+function addNewVarRow(wrap, focusLabel){
+  const vid = 'nv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6);
+  const tmp = document.createElement('div'); tmp.innerHTML = newVarRowHTML(vid);
+  const row = tmp.firstElementChild;
+  wrap.appendChild(row);
+  syncNewVarCount();
+  if (focusLabel !== false){ const lbl = row.querySelector('[data-nv-label]'); if (lbl) lbl.focus(); }
+  return row;
+}
+function syncNewVarCount(){
+  const c = document.getElementById('np-vcount'); const wrap = document.getElementById('np-rows');
+  const n = wrap ? wrap.querySelectorAll('.vrow').length : 0;
+  if (c) c.textContent = String(n);
+  const h = document.getElementById('np-hero-count'); if (h) h.textContent = String(n);
+}
+function syncBannerSide(){
+  const sel = document.getElementById('np-img');
+  const url = sel ? (sel.dataset.uploadedImage || (sel.value && sel.value !== '__original__' ? (IMG[sel.value] || '') : '')) : '';
+  const hero = document.getElementById('np-hero-img');
+  if (hero){ hero.src = url; hero.style.display = url ? 'block' : 'none'; }
+}
+function wireNewEditor(){
+  const modal = document.querySelector('.modal-tabs'); if (!modal) return;
+  const rows = document.getElementById('np-rows'); if (!rows) return;
+  modal.querySelectorAll('.vt-tab').forEach(btn => btn.addEventListener('click', () => {
+    modal.querySelectorAll('.vt-tab').forEach(b => b.classList.toggle('active', b === btn));
+    modal.querySelectorAll('.vt-sec').forEach(s => s.classList.toggle('active', s.dataset.vsec === btn.dataset.vtab));
+  }));
+  const addBtn = document.getElementById('np-add-var');
+  if (addBtn) addBtn.addEventListener('click', () => { addNewVarRow(rows); });
+  rows.addEventListener('click', e => {
+    const del = e.target.closest('[data-nv-del]');
+    if (!del) return;
+    const row = del.closest('.vrow'); if (!row) return;
+    row.remove(); syncNewVarCount();
+  });
+  rows.addEventListener('input', syncNewVarCount);
+  let dragSrc = null;
+  rows.addEventListener('dragstart', e => {
+    const handle = e.target.closest('.vdrag'); if (!handle){ e.preventDefault(); return; }
+    dragSrc = handle.closest('.vrow'); if (!dragSrc) return;
+    dragSrc.classList.add('drag-src');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dragSrc.dataset.nv); } catch {}
+  });
+  rows.addEventListener('dragend', () => {
+    if (dragSrc) dragSrc.classList.remove('drag-src');
+    dragSrc = null;
+    rows.querySelectorAll('.vrow').forEach(r => r.classList.remove('drag-over'));
+  });
+  rows.addEventListener('dragover', e => {
+    const row = e.target.closest('.vrow');
+    if (!dragSrc || !row || row === dragSrc) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const rect = row.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    if (after){ if (row.nextElementSibling !== dragSrc) row.parentNode.insertBefore(dragSrc, row.nextElementSibling); }
+    else { if (row.previousElementSibling !== dragSrc) row.parentNode.insertBefore(dragSrc, row); }
+    rows.querySelectorAll('.vrow').forEach(r => r.classList.toggle('drag-over', r === row));
+  });
 }
 function admSaveProduct(pid){
   const p = DATA.PRODUCTS.find(x => x.id === pid); if (!p) return;
@@ -1686,30 +1765,36 @@ function admCreateProduct(){
   const cat = document.getElementById('np-cat').value;
   const platform = document.getElementById('np-platform').value.trim() || 'Digital';
   const region = document.getElementById('np-region').value.trim() || 'Pakistan';
-  const img = document.getElementById('np-img').value;
   const tag = document.getElementById('np-tag').value.trim() || 'TOP-UP';
   const blurb = document.getElementById('np-blurb').value.trim();
-  const lines = document.getElementById('np-vars').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const img = document.getElementById('np-img').value;
+  const uploaded = document.getElementById('np-img').dataset.uploadedImage || '';
   if (!name){ toast('Enter a product name', 'err'); return; }
-  if (!lines.length){ toast('Add at least one variant line — e.g. “100 Points | 950”', 'err'); return; }
   const id = 'cx-' + Date.now().toString(36);
-  const vars = lines.map((ln, i) => {
-    const [label, price] = ln.split('|').map(s => (s || '').trim());
-    return {id: `${id}-${i}`, k: 's', n: label || `Option ${i + 1}`, d: '', p: Math.max(0, +String(price).replace(/[^\d.]/g, '') || 0)};
-  });
+  const rows = [...document.querySelectorAll('#np-rows .vrow')];
+  const vars = [];
+  const vimages = {};
+  for (const row of rows){
+    const label = row.querySelector('[data-nv-label]')?.value.trim() || '';
+    const priceRaw = row.querySelector('[data-nv-price]')?.value?.trim();
+    const price = priceRaw ? Math.max(0, +priceRaw || 0) : 0;
+    const imgSel = row.querySelector('[data-nv-img]');
+    const vimg = imgSel ? imgSel.value : '';
+    if (!label && !priceRaw) continue;
+    if (!label){ toast('Give each variation a name — it shows in the storefront and the admin table', 'err'); return; }
+    const vid = `${id}-${vars.length}`;
+    vars.push({id: vid, k: 's', n: label, d: '', u: '', p: price});
+    if (vimg) vimages[vid] = vimg;
+  }
+  if (!vars.length){ toast('Add at least one variation — type a label and a price', 'err'); return; }
   const prices = vars.map(v => v.p).filter(n => n > 0);
   const seo = {};
   const npT = document.getElementById('np-seo-title'); const npD = document.getElementById('np-seo-desc'); const npK = document.getElementById('np-seo-keywords');
   if (npT && npT.value.trim()) seo.title = npT.value.trim();
   if (npD && npD.value.trim()) seo.description = npD.value.trim();
   if (npK && npK.value.trim()) seo.keywords = npK.value.trim();
-  const vimages = {};
-  document.querySelectorAll('[data-np-vimage-i]').forEach(sel => {
-    const i = +sel.dataset.npVimageI;
-    if (sel.value && vars[i]) vimages[vars[i].id] = sel.value;
-  });
   const prod = {
-    id, cat, name, img, image:document.getElementById('np-img').dataset.uploadedImage || '', tag, platform, region,
+    id, cat, name, img, image: uploaded, tag, platform, region,
     region_note: 'Region cannot be changed after purchase.',
     blurb: blurb || `${name} — added from the admin dashboard.`,
     rating: 5.0, rc: 0, vars,
@@ -2185,7 +2270,7 @@ document.addEventListener('change', async e=>{
   if(input.dataset.imageUpload==='product'){const sel=document.getElementById('pe-image'); if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed; syncBannerPreview();}
   if(input.dataset.imageUpload==='variant'){const sel=document.querySelector(`[data-vimg="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
-  if(input.dataset.imageUpload==='new-variant'){const sel=document.querySelector(`[data-np-vimage-i="${CSS.escape(input.dataset.idx)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
+  if(input.dataset.imageUpload==='new-variant'){const sel=document.querySelector(`[data-nv-img="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='category'){const sel=document.getElementById('cat-image');if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
   if(input.dataset.imageUpload==='account-avatar'&&S.user){S.user.avatar=packed;const u=(S.users||[]).find(x=>x.id===S.user.id);if(u)u.avatar=packed;saveState();toast('Profile photo updated','ok');render();return;}
   toast('Image ready — save to apply it','ok');
