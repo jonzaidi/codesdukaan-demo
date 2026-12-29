@@ -1522,3 +1522,72 @@ button:active,.btn:active{transform:translateY(0) scale(.99)}
 .pe-price-col .pe-sale-in{background:rgba(214,116,63,.07);border-color:rgba(214,116,63,.35);border-style:dashed}
 .pe-price-col .pe-sale-in::placeholder{color:var(--muted);font-size:12px}
 @media(max-width:650px){.pe-price-col{grid-template-columns:1fr}}
+
+/* ============ EDIT PRODUCT — TABBED EDITOR ============ */
+.modal-tabs{width:min(1150px,100%)!important;max-height:92vh;display:block}
+.vt-shell{display:flex;max-height:92vh;min-height:580px;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line-soft)}
+.vt-side{flex:0 0 224px;background:var(--raised);border-right:1px solid var(--line-soft);display:flex;flex-direction:column;gap:14px;padding:16px 14px;overflow-y:auto}
+.vt-hero{display:flex;align-items:center;gap:11px;padding:11px 12px;background:var(--card);border:1px solid var(--line-soft);border-radius:12px}
+.vt-hero img{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:0 0 auto}
+.vt-hero b{display:block;font-size:13.5px;line-height:1.3;font-family:var(--ff-heading);text-transform:uppercase;letter-spacing:.03em}
+.vt-hero small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.vt-nav{display:flex;flex-direction:column;gap:5px}
+.vt-tab{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:#cfcfcf;font-family:var(--ff-heading);font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left;transition:all .15s}
+.vt-tab .ic{color:var(--muted);transition:color .15s}
+.vt-tab:hover{background:var(--card);color:#fff}
+.vt-tab:hover .ic{color:var(--brand)}
+.vt-tab.active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.vt-tab.active .ic{color:var(--brand)}
+.vt-tab .cnt{margin-left:auto;background:var(--card);border:1px solid var(--line-soft);color:var(--muted);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:0}
+.vt-tab.active .cnt{background:var(--brand);color:var(--on-brand);border-color:transparent}
+.vt-status{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.vt-chip{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#cfcfcf;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line-soft)}
+.vt-chip .ic{color:var(--muted)}
+.vt-chip.chip-sale{border-color:rgba(214,116,63,.4);background:rgba(214,116,63,.12);color:var(--brand)}
+.vt-chip.chip-sale .ic{color:var(--brand)}
+.vt-body{flex:1;display:flex;flex-direction:column;overflow-y:auto;min-width:0}
+.vt-sec{display:none;flex:1;flex-direction:column;gap:10px;padding:20px 22px 10px}
+.vt-sec.active{display:flex}
+.vt-title{font-family:var(--ff-heading);font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.04em;color:var(--fg)}
+.vt-sub{font-size:13px;color:var(--muted);margin:-6px 0 2px}
+.vt-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vt-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vt-foot{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:13px 20px;border-top:1px solid var(--line-soft);background:var(--raised);margin-top:auto}
+.vt-dirty{font-size:12.5px;color:var(--brand);font-weight:600;margin-right:auto;display:flex;align-items:center;gap:6px}
+.vt-dirty .vt-dot{width:8px;height:8px;border-radius:999px;background:var(--brand);display:inline-block;animation:vtPulse 1.6s infinite}
+@keyframes vtPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.vrow-head{display:flex;gap:10px;padding:0 12px 4px;color:var(--muted);font-family:var(--ff-heading);font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.vrows{display:flex;flex-direction:column;gap:8px}
+.vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card);transition:border-color .15s, box-shadow .15s, background .15s}
+.vrow.drag-over{border-color:var(--brand);box-shadow:0 0 0 2px rgba(214,116,63,.25)}
+.vrow.drag-src{opacity:.45;border-style:dashed}
+.vdrag{flex:0 0 auto;width:22px;height:34px;display:grid;place-items:center;border:none;background:transparent;color:var(--muted);cursor:grab;border-radius:6px;font-size:15px}
+.vdrag:hover{color:var(--brand);background:var(--raised)}
+.vdrag:active{cursor:grabbing}
+.vimg-wrap{flex:1 1 150px;display:flex;align-items:center;gap:6px}
+.vimg-wrap .vimg{flex:1;min-width:0;font-size:12.5px;padding:0 10px;height:40px;min-height:40px}
+.vup{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line-soft);border-radius:8px;color:var(--muted);cursor:pointer;position:relative;background:var(--raised)}
+.vup:hover{color:var(--brand);border-color:var(--brand)}
+.vup input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.vlabel{flex:1.15 1 150px;min-width:0}
+.vstatic{display:inline-block;font-size:13px;color:#e6e6e6;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.vprice,.vsale{flex:0 0 88px;min-width:0;font-size:13.5px;padding:0 10px}
+.vsale{background:rgba(214,116,63,.07);border-color:rgba(214,116,63,.35);border-style:dashed}
+.vstock{flex:0 0 auto;min-width:0}
+.vdel{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:8px;cursor:pointer}
+.vdel:hover{color:var(--danger);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+@media(max-width:900px){
+  .vrow{flex-wrap:wrap}
+  .vlabel{flex-basis:100%}
+  .vimg-wrap{flex-basis:100%}
+  .vrow-head{display:none}
+  .vt-grid-2{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .vt-shell{flex-direction:column;min-height:0}
+  .vt-side{flex:0 0 auto;flex-direction:row;align-items:center;overflow-x:auto;gap:10px;border-right:none;border-bottom:1px solid var(--line-soft)}
+  .vt-hero{flex:0 0 auto}
+  .vt-side .vt-nav{flex-direction:row}
+  .vt-status{display:none}
+  .vt-foot{flex-wrap:wrap}
+}
