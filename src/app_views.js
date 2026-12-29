@@ -2,7 +2,7 @@
 
 let CUR = 'PKR';
 function money(n){
-  if (CUR === 'USD') return '$' + (n / RATE_USD).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  if (CUR === 'USD') return '$' + (n / rateUSD()).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   return fmtPKR(n);
 }
 function setCur(c){ CUR = c; render(); }
