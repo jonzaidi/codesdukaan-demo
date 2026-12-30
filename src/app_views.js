@@ -95,7 +95,7 @@ function refreshSuggest(){
   const {prods, cats} = searchResults(HDR.q);
   if (!HDR.q.trim()){ ul.hidden = true; return; }
   ul.hidden = false;
-  let html = cats.map(c => `<li><a class="s-item" data-act="go" href="#/category/${c.slug}"><span style="width:42px;height:42px;border-radius:8px;background:var(--raised);display:grid;place-items:center;color:var(--brand)">${IC('package',19)}</span><span><span class="t">${esc(c.name)}</span><br><span class="p">Category</span></span></a></li>`).join('');
+  let html = cats.map(c => `<li><a class="s-item" data-act="go" href="#/category/${c.slug}"><span style="width:42px;height:42px;border-radius:var(--radius-sm);background:var(--raised);display:grid;place-items:center;color:var(--brand)">${IC('package',19)}</span><span><span class="t">${esc(c.name)}</span><br><span class="p">Category</span></span></a></li>`).join('');
   html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · ${esc(listPriceText(p))}</span></span></a></li>`).join('');
   if (!html) html = `<li class="s-empty">No matches for “${esc(HDR.q)}” — try “PSN”, “Steam” or “Robux”.</li>`;
   ul.innerHTML = html;
