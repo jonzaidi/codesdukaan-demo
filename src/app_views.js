@@ -51,13 +51,13 @@ function headerHTML(){
           <a class="cd-nav-link" href="#/page/payments">Payment Methods</a>
         </nav>
         <div class="cd-nav-actions">
-          <details class="cd-search-menu">
-            <summary aria-label="Search products">${IC('search',19)}</summary>
+          <div class="cd-search-menu" id="cd-search">
+            <button class="cd-search-toggle" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-search" aria-label="Search products" title="Search products">${IC('search',19)}</button>
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
-              <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}">
+              <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
               <button type="submit" aria-label="Search">${IC('arrowR',18)}</button><ul class="suggest" id="h-suggest" hidden></ul>
             </form>
-          </details>
+          </div>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
           <button class="cd-bag" data-act="open-cart" aria-label="Shopping bag">${IC('cart',20)}<span class="cd-bag-count" data-n="${t.n}">${t.n}</span></button>
           <button type="button" class="cd-reveal-btn" data-act="open-menu" aria-expanded="false" aria-controls="cd-reveal-panel" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -171,10 +171,11 @@ function dealCard(d, idx){
     <a class="d-img" href="#/product/${p.id}" aria-label="${esc(p.name)}"><img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy"></a>
     <div class="d-body">
       <div class="d-top">
-        <h4><a href="#/product/${p.id}">${esc(p.name)}</a></h4>
-        <span class="save">SAVE ${fmtPKR(save).replace('PKR ','PKR ')}</span>
+        <span class="d-eyebrow">${esc(p.region)} · ${esc(p.platform)}</span>
+        <span class="save">SAVE ${fmtPKR(save)}</span>
       </div>
-      <div class="d-sub">${esc(p.region)} · ${esc(VLABEL(p, v))}</div>
+      <h4><a href="#/product/${p.id}">${esc(VLABEL(p, v))}</a></h4>
+      <div class="d-sub">${esc(p.name)}</div>
       <div class="d-rate">${stars(5,12)} ${p.rc ? `<span>${p.rc} reviews</span>` : '<span>No reviews yet</span>'}</div>
       <div class="d-price"><b>${money(d.sale)}</b> <s>${money(v.p)}</s></div>
       <div class="d-foot">
@@ -182,7 +183,7 @@ function dealCard(d, idx){
           <span class="cd-lbl">${IC('clock',13)} Ends in</span>
           <div class="cd-boxes" data-cd="${end}"></div>
         </div>
-        <button class="add-btn" data-act="add" data-vid="${v.id}" aria-label="Add ${esc(p.name)} to cart">${IC('cart',18)}</button>
+        <button class="add-btn" data-act="add" data-vid="${v.id}" aria-label="Add ${esc(VLABEL(p, v))} to cart">${IC('cart',18)}</button>
       </div>
     </div>
   </article>`;
@@ -306,7 +307,7 @@ function pcard(p){
       <img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy">
       <span class="p-tag">${esc(p.coming ? 'Coming soon' : p.tag)}</span>
     </a>
-    <button class="p-wish ${wish?'on':''}" data-act="wish" data-pid="${p.id}" aria-label="Wishlist">${IC('heart',16)}</button>
+    <button class="p-wish ${wish?'on':''}" data-act="wish" data-pid="${p.id}" aria-pressed="${wish}" aria-label="Wishlist — ${esc(p.name)}">${IC('heart',16)}</button>
     <a href="#/product/${p.id}"><div class="p-name">${esc(p.name)}</div></a>
     <div class="p-cat">${esc(cat ? cat.name : '')} ${p.rc ? `· ${stars(5,11)} ${p.rc}` : ''}</div>
     ${priceHTML}
