@@ -43,10 +43,9 @@ function headerHTML(){
       <div class="cd-top-inner">
         <div class="cd-utility-links"><a href="#/">CodesDukaan</a>${infoLinks.map(([n,h])=>`<a href="${h}">${n}</a>`).join('')}</div>
         <div class="cur-switch" role="group" aria-label="Currency">
-          <span class="cur-switch-ic" aria-hidden="true">${IC('globe',13)}</span>
           <span class="cur-pill" aria-hidden="true"></span>
           <button type="button" class="cur-opt ${CUR==='PKR'?'is-active':''}" data-cur="PKR" aria-pressed="${CUR==='PKR'}">PKR</button>
-          <button type="button" class="cur-opt ${CUR==='USD'?'is-active':''}" data-cur="USD" aria-pressed="${CUR==='USD'}">USD $</button>
+          <button type="button" class="cur-opt ${CUR==='USD'?'is-active':''}" data-cur="USD" aria-pressed="${CUR==='USD'}">USD</button>
         </div>
       </div>
     </div>
@@ -74,8 +73,7 @@ function headerHTML(){
           <div class="cd-search-menu" id="cd-search">
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
               <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
-              <button type="submit" class="cd-search-send" aria-label="Search">${IC('arrowR',16)}</button>
-              <button class="cd-search-ico-box" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products"><span class="cd-search-ico" aria-hidden="true">${IC('search',18)}</span></button>
+              <button class="cd-search-ico-box" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products"><span class="cd-search-ico cd-search-ico-search" aria-hidden="true">${IC('search',18)}</span><span class="cd-search-ico cd-search-ico-enter" aria-hidden="true">${IC('arrowR',16)}</span></button>
             </form>
             <ul class="suggest" id="h-suggest" hidden></ul>
           </div>

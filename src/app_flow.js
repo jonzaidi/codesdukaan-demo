@@ -73,7 +73,7 @@ function toggleSearch(force){
   const open = force === undefined ? !menu.classList.contains('open') : force;
   menu.classList.toggle('open', open);
   const btn = menu.querySelector('.cd-search-ico-box');
-  if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close search' : 'Search products'); }
+  if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Submit search' : 'Search products'); btn.setAttribute('title', open ? 'Search' : 'Search products'); }
   const input = document.getElementById('h-q');
   if (open){
     requestAnimationFrame(() => input?.focus({ preventScroll: true }));
@@ -912,7 +912,15 @@ document.addEventListener('click', e => {
 
   switch(act){
     case 'open-cart': openCartDrawer(); break;
-    case 'toggle-search': toggleSearch(); break;
+    case 'toggle-search': {
+      const menu = document.getElementById('cd-search');
+      if (!menu?.classList.contains('open')) { toggleSearch(true); break; }
+      // enter icon: submit the search, or close the bar when empty
+      const hqInput = document.getElementById('h-q');
+      if (hqInput && hqInput.value.trim()) document.getElementById('h-search')?.requestSubmit();
+      else toggleSearch(false);
+      break;
+    }
     case 'open-menu': if (document.querySelector('.cd-reveal.show')) closeOverlays(); else openReveal(); break;
     case 'close-ov': closeOverlays(); if (el.closest('.drawer, .modal-wrap')) { /* noop */ } break;
     case 'welcome-close': document.getElementById('welcome')?.remove(); document.body.style.overflow = ''; S.seenDemo = true; saveState(); break;
