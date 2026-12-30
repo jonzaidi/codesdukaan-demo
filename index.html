@@ -936,20 +936,21 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 .cd-bag{position:relative;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--brand);border-radius:var(--radius-xs);color:#e2aaff}
 .cd-bag:hover{background:var(--brand-soft)}
 .cd-bag-count{position:absolute;right:-6px;top:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:var(--radius-sm);background:#b636f2;color:#fff;font-size:10px;line-height:16px;text-align:center}
-.cd-search-menu{position:relative;display:inline-flex;align-items:center;z-index:120}
-.cd-search-toggle{position:relative;z-index:2;flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--radius-pill);border:1px solid rgba(208,176,225,.22);background:var(--raised);color:#e1bbf6;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
-.cd-search-toggle:hover{background:rgba(182,54,242,.17);color:#fff}
-.cd-search-toggle:active{transform:scale(.92)}
-.cd-search-menu.open .cd-search-toggle{background:rgba(182,54,242,.3);border-color:rgba(208,176,225,.4);color:#ffe3fb;box-shadow:0 0 0 4px rgba(182,54,242,.12)}
-.cd-search-form{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:1;width:0;max-width:100%;height:40px;padding:0;display:flex;align-items:center;gap:0;background:var(--raised);border:1px solid rgba(208,176,225,.22);border-radius:var(--radius-lg);box-shadow:0 18px 40px rgba(0,0,0,.55);overflow:hidden;cursor:pointer;pointer-events:none;transition:width .36s cubic-bezier(.2,.7,.2,1),padding .36s cubic-bezier(.2,.7,.2,1),border-radius .36s cubic-bezier(.2,.7,.2,1)}
-.cd-search-menu.open .cd-search-form{width:min(350px,calc(100vw - 40px));padding:0 8px 0 14px;pointer-events:auto}
-.cd-search-form input{order:1;flex:1 1 auto;min-width:0;height:28px;border:0;outline:0;background:transparent;color:#fff;font-size:15px;letter-spacing:.01em;opacity:0;transform:translateX(12px);transition:opacity .2s ease .05s,transform .32s cubic-bezier(.2,.7,.2,1) .05s}
+.cd-search-menu{position:relative;display:flex;align-items:center;width:44px;height:42px;flex:0 0 auto;z-index:120}
+.cd-search-form{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:42px;padding:0 5px 0 0;display:flex;align-items:center;gap:0;background:var(--raised);border:1px solid rgba(208,176,225,.22);border-radius:var(--radius-lg);box-shadow:0 10px 26px rgba(0,0,0,.4);overflow:hidden;cursor:pointer;pointer-events:none;white-space:nowrap;transition:width .36s cubic-bezier(.2,.7,.2,1),border-radius .36s cubic-bezier(.2,.7,.2,1),box-shadow .22s ease}
+.cd-search-menu.open .cd-search-form{width:min(360px,calc(100vw - 48px));pointer-events:auto;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.cd-search-form input{order:1;flex:1 1 auto;min-width:0;height:30px;border:0;outline:0;background:transparent;color:#fff;font-size:15px;letter-spacing:.01em;padding:0;margin:0;opacity:0;transform:translateX(12px);transition:opacity .2s ease .05s,transform .32s cubic-bezier(.2,.7,.2,1) .05s}
 .cd-search-form input::placeholder{color:#8b7aa0}
 .cd-search-menu.open .cd-search-form input{opacity:1;transform:none}
-.cd-search-form .cd-search-send{order:2;flex:0 0 auto;width:32px;height:32px;margin-left:6px;border:0;border-radius:var(--radius-sm);background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;transform:scale(.7);transition:opacity .22s ease .08s,transform .3s cubic-bezier(.2,.7,.2,1) .08s,background .15s ease}
+.cd-search-form .cd-search-send{order:2;flex:0 0 auto;display:grid;place-items:center;width:0;min-width:0;height:30px;margin:0;padding:0;border:0;border-radius:var(--radius-sm);background:var(--brand);color:#fff;cursor:pointer;overflow:hidden;opacity:0;transform:scale(.6);transition:width .3s cubic-bezier(.2,.7,.2,1) .04s,min-width .3s cubic-bezier(.2,.7,.2,1) .04s,opacity .22s ease .08s,transform .3s cubic-bezier(.2,.7,.2,1) .08s,background .15s ease}
 .cd-search-form .cd-search-send:hover{background:var(--brand-hover)}
-.cd-search-menu.open .cd-search-form .cd-search-send{opacity:1;transform:none}
-.cd-search-menu .suggest{position:absolute;left:auto;right:14px;top:calc(100% + 12px);width:min(350px,calc(100vw - 40px));background:#160a2e;border:1px solid #674083;border-radius:var(--radius-md);max-height:380px;overflow:auto;z-index:80;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.cd-search-menu.open .cd-search-form .cd-search-send{width:30px;min-width:30px;margin-left:4px;opacity:1;transform:none}
+.cd-search-form .cd-search-toggle{order:3;flex:0 0 auto;pointer-events:auto;width:32px;height:32px;margin-left:4px;border:0;border-radius:var(--radius-xs);background:rgba(182,54,242,.16);color:#e1bbf6;display:grid;place-items:center;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.cd-search-form .cd-search-toggle:hover{background:rgba(182,54,242,.26);color:#fff}
+.cd-search-form .cd-search-toggle:active{transform:scale(.92)}
+.cd-search-menu.open .cd-search-form .cd-search-toggle{background:rgba(182,54,242,.3);color:#ffe3fb;box-shadow:0 0 0 3px rgba(182,54,242,.12)}
+.cd-search-form .cd-search-ico{display:grid;place-items:center;line-height:0}
+.cd-search-menu .suggest{position:absolute;left:auto;right:0;top:calc(100% + 12px);width:min(360px,calc(100vw - 48px));background:#160a2e;border:1px solid #674083;border-radius:var(--radius-md);max-height:380px;overflow:auto;z-index:80;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 /* Reveal navigation (mobile + tablet hamburger header) ------------------
    Animated hamburger that unfolds a numbered, scrollable panel. Replaces the
    old left drawer. Keyboard-focusable, Escape-to-close, outside-click close,
@@ -1762,7 +1763,7 @@ function addToCart(vid, qty=1, opts={}){
   if (opts.silent) return;
   renderHeader();
   if (opts.modal !== false) showAddedModal(vid, qty);
-  else toast('Added to cart', 'ok');
+  else if (!opts.noToast) toast('Added to cart', 'ok');
 }
 function setQty(vid, qty){
   const it = S.cart.find(c => c.vid === vid); if (!it) return;
@@ -2013,8 +2014,8 @@ function headerHTML(){
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
               <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
               <button type="submit" class="cd-search-send" aria-label="Search">${IC('arrowR',16)}</button>
+              <button class="cd-search-toggle" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products"><span class="cd-search-ico" aria-hidden="true">${IC('search',18)}</span></button>
             </form>
-            <button class="cd-search-toggle" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products">${IC('search',18)}</button>
             <ul class="suggest" id="h-suggest" hidden></ul>
           </div>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
@@ -3511,10 +3512,18 @@ function bindGlobal(){
 /* ---------------- add-to-cart success feedback ---------------- */
 function flashAdded(btn){
   if (!btn) return;
+  clearTimeout(btn.__flashT);
   const orig = btn.innerHTML;
   btn.classList.add('is-added');
   btn.innerHTML = IC('check', 18);
-  setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = orig; }, 1050);
+  btn.__flashT = setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = orig; }, 1500);
+}
+
+/* Success feedback first, THEN the Added-to-cart popup (so the check state is visible) */
+function addWithFeedback(el, vid, qty){
+  flashAdded(el);
+  addToCart(vid, qty, {modal: false, noToast: true});
+  setTimeout(() => showAddedModal(vid, qty), 520);
 }
 
 /* delegated click handling (overlays + app) */
@@ -3551,8 +3560,8 @@ document.addEventListener('click', e => {
       break;
     }
     case 'logout': S.user = null; try { AUTH_MODE = 'login'; } catch(e){} saveState(); toast('Signed out', 'ok'); go('/'); render(); break;
-    case 'add': flashAdded(el); addToCart(el.dataset.vid, 1); break;
-    case 'add-sel': if (PSEL.vid){ flashAdded(el); addToCart(PSEL.vid, PSEL.qty); } break;
+    case 'add': addWithFeedback(el, el.dataset.vid, 1); break;
+    case 'add-sel': if (PSEL.vid) addWithFeedback(el, PSEL.vid, PSEL.qty); break;
     case 'buy-now': {
       if (!PSEL.vid) break;
       const ex = S.cart.find(c => c.vid === PSEL.vid);

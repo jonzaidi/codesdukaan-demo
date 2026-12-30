@@ -869,10 +869,18 @@ function bindGlobal(){
 /* ---------------- add-to-cart success feedback ---------------- */
 function flashAdded(btn){
   if (!btn) return;
+  clearTimeout(btn.__flashT);
   const orig = btn.innerHTML;
   btn.classList.add('is-added');
   btn.innerHTML = IC('check', 18);
-  setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = orig; }, 1050);
+  btn.__flashT = setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = orig; }, 1500);
+}
+
+/* Success feedback first, THEN the Added-to-cart popup (so the check state is visible) */
+function addWithFeedback(el, vid, qty){
+  flashAdded(el);
+  addToCart(vid, qty, {modal: false, noToast: true});
+  setTimeout(() => showAddedModal(vid, qty), 520);
 }
 
 /* delegated click handling (overlays + app) */
@@ -909,8 +917,8 @@ document.addEventListener('click', e => {
       break;
     }
     case 'logout': S.user = null; try { AUTH_MODE = 'login'; } catch(e){} saveState(); toast('Signed out', 'ok'); go('/'); render(); break;
-    case 'add': flashAdded(el); addToCart(el.dataset.vid, 1); break;
-    case 'add-sel': if (PSEL.vid){ flashAdded(el); addToCart(PSEL.vid, PSEL.qty); } break;
+    case 'add': addWithFeedback(el, el.dataset.vid, 1); break;
+    case 'add-sel': if (PSEL.vid) addWithFeedback(el, PSEL.vid, PSEL.qty); break;
     case 'buy-now': {
       if (!PSEL.vid) break;
       const ex = S.cart.find(c => c.vid === PSEL.vid);
