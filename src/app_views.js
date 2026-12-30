@@ -5,7 +5,26 @@ function money(n){
   if (CUR === 'USD') return '$' + (n / rateUSD()).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   return fmtPKR(n);
 }
-function setCur(c){ CUR = c; render(); }
+function setCur(c){
+  if (c === CUR) return;
+  const old = document.querySelector('.cur-switch .cur-opt[aria-pressed="true"]');
+  const fromL = old ? old.offsetLeft : null;
+  const fromW = old ? old.offsetWidth : null;
+  CUR = c; render();
+  if (fromL !== null){
+    const pill = document.querySelector('.cur-pill');
+    const active = document.querySelector('.cur-opt[aria-pressed="true"]');
+    if (pill && active){
+      pill.style.transition = 'none';
+      pill.style.left = fromL + 'px';
+      pill.style.width = fromW + 'px';
+      void pill.offsetWidth;
+      pill.style.transition = '';
+      pill.style.left = active.offsetLeft + 'px';
+      pill.style.width = active.offsetWidth + 'px';
+    }
+  }
+}
 
 /* ---------------- HEADER ---------------- */
 const HDR = { q: '', hl: -1 };
@@ -25,6 +44,7 @@ function headerHTML(){
         <div class="cd-utility-links"><a href="#/">CodesDukaan</a>${infoLinks.map(([n,h])=>`<a href="${h}">${n}</a>`).join('')}</div>
         <div class="cur-switch" role="group" aria-label="Currency">
           <span class="cur-switch-ic" aria-hidden="true">${IC('globe',13)}</span>
+          <span class="cur-pill" aria-hidden="true"></span>
           <button type="button" class="cur-opt ${CUR==='PKR'?'is-active':''}" data-cur="PKR" aria-pressed="${CUR==='PKR'}">PKR</button>
           <button type="button" class="cur-opt ${CUR==='USD'?'is-active':''}" data-cur="USD" aria-pressed="${CUR==='USD'}">USD $</button>
         </div>
@@ -52,11 +72,11 @@ function headerHTML(){
         </nav>
         <div class="cd-nav-actions">
           <div class="cd-search-menu" id="cd-search">
-            <button class="cd-search-toggle" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-search" aria-label="Search products" title="Search products">${IC('search',19)}</button>
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
               <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
-              <button type="submit" aria-label="Search">${IC('arrowR',18)}</button>
+              <button type="submit" class="cd-search-send" aria-label="Search">${IC('arrowR',16)}</button>
             </form>
+            <button class="cd-search-toggle" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products">${IC('search',18)}</button>
             <ul class="suggest" id="h-suggest" hidden></ul>
           </div>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
@@ -69,7 +89,19 @@ function headerHTML(){
 }
 function renderHeader(){
   const el = document.getElementById('hdr');
-  if (el){ el.innerHTML = headerHTML(); refreshSuggest(); }
+  if (el){
+    el.innerHTML = headerHTML();
+    refreshSuggest();
+    const pill = el.querySelector('.cur-pill');
+    const active = el.querySelector('.cur-opt[aria-pressed="true"]');
+    if (pill && active){
+      pill.style.transition = 'none';
+      pill.style.left = active.offsetLeft + 'px';
+      pill.style.width = active.offsetWidth + 'px';
+      void pill.offsetWidth;
+      pill.style.transition = '';
+    }
+  }
 }
 
 function searchHay(p){
