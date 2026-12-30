@@ -732,7 +732,7 @@ function viewPage(m){
         <div class="faq-list">
           ${DATA.FAQS.map((f,i) => `<div class="faq-item ${i===0?'open':''}">
             <button class="faq-q" data-act="faq">${esc(f.q)} ${IC('chevD',18)}</button>
-            <div class="faq-a">${esc(f.a)}</div>
+            <div class="faq-a"><div class="faq-a-in"><p>${esc(f.a)}</p></div></div>
           </div>`).join('')}
         </div>
       </div>`},
