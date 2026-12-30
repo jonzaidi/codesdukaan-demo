@@ -1,0 +1,20 @@
+{
+  "name": "codesdukaan-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodesDukaan — static single-file storefront demo",
+  "type": "module",
+  "scripts": {
+    "build": "python3 build.py",
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
+    "@lucasmarkes/hairline": "^0.5.1",
+    "@stylexjs/stylex": "^0.19.2"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.36"
+  }
+}
