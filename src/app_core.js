@@ -236,7 +236,7 @@ function addToCart(vid, qty=1, opts={}){
   if (opts.silent) return;
   renderHeader();
   if (opts.modal !== false) showAddedModal(vid, qty);
-  else toast('Added to cart', 'ok');
+  else if (!opts.noToast) toast('Added to cart', 'ok');
 }
 function setQty(vid, qty){
   const it = S.cart.find(c => c.vid === vid); if (!it) return;
