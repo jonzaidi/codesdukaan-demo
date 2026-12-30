@@ -976,6 +976,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'write-review': toast('Reviews open after a purchase in the live store', ''); break;
+    case 'scroll-to-deals': { const sec = document.getElementById('cd-deals'); if (sec) sec.scrollIntoView({behavior:'smooth', block:'start'}); break; }
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlays(); });
