@@ -334,7 +334,7 @@ function viewHome(){
     </div></section>
     <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="#/category/playstation">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
   </main>`;
-  return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,after(){cdSliderBind();}};
+  return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,after(){cdSliderBind();wireMagnetCategoryTiles();}};
 }
 /* ---------------- CATEGORY ---------------- */
 let heartUid = 0;
@@ -415,7 +415,7 @@ function viewCategory(m){
 let PSEL = {vid: null, qty: 1, expanded: false};
 
 /* Magnetic field: pulls the button toward the cursor within a small radius. */
-function magnetButton(el){
+function magnetButton(el, {clamp=12, mx=0.3, my=0.38}={}){
   if (!el) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
@@ -427,8 +427,8 @@ function magnetButton(el){
     const cy = r.top + r.height / 2;
     const dx = e.clientX - cx;
     const dy = e.clientY - cy;
-    const tx = Math.max(-12, Math.min(12, dx * 0.3));
-    const ty = Math.max(-12, Math.min(12, dy * 0.38));
+    const tx = Math.max(-clamp, Math.min(clamp, dx * mx));
+    const ty = Math.max(-clamp, Math.min(clamp, dy * my));
     el.style.transform = 'translate(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px)';
   });
   el.addEventListener('mouseleave', () => {
@@ -436,7 +436,10 @@ function magnetButton(el){
   });
 }
 function wireMagnetBuyButtons(){
-  document.querySelectorAll('[data-act="buy-now"],[data-act="add-sel"]').forEach(magnetButton);
+  document.querySelectorAll('[data-act="buy-now"],[data-act="add-sel"]').forEach(el => magnetButton(el));
+}
+function wireMagnetCategoryTiles(){
+  document.querySelectorAll('.cd-category-tile').forEach(el => magnetButton(el, {clamp:16, mx:0.22, my:0.28}));
 }
 
 function viewProduct(m){
