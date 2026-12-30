@@ -943,8 +943,7 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 .cd-search-form .cd-search-ico-box:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(182,54,242,.7)}
 .cd-search-form .cd-search-ico-box:active{transform:scale(.9)}
 .cd-search-menu.open .cd-search-form .cd-search-ico-box{margin-left:5px;box-shadow:0 3px 10px rgba(182,54,242,.55),0 0 0 4px rgba(226,187,255,.16)}
-.cd-search-form .cd-search-ico{display:grid;place-items:center;line-height:0}
-.cd-search-form .cd-search-ico svg,.cd-search-ico-box svg{display:block;flex:0 0 auto}
+.cd-search-form .cd-search-ico-box svg{display:block;flex:0 0 auto}
 .cd-search-form input{order:1;flex:1 1 auto;min-width:0;height:32px;padding:0 8px 0 14px;margin:0;border:0;outline:0;border-radius:var(--radius-sm);background:#0d0519;color:#fdefff;font-size:14.5px;font-weight:600;letter-spacing:.01em;opacity:0;transform:translateX(12px);transition:opacity .22s ease .06s,transform .32s cubic-bezier(.2,.7,.2,1) .06s,box-shadow .18s ease}
 .cd-search-form input::placeholder{color:#a891c0;padding-left:0}
 .cd-search-form input:focus{box-shadow:inset 0 0 0 1.5px rgba(226,187,255,.5)}
@@ -2012,7 +2011,7 @@ function headerHTML(){
           <div class="cd-search-menu" id="cd-search">
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
               <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
-              <button class="cd-search-ico-box" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products"><span class="cd-search-ico" aria-hidden="true">${IC('search',20)}</span></button>
+              <button class="cd-search-ico-box" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products">${IC('search',20)}</button>
             </form>
             <ul class="suggest" id="h-suggest" hidden></ul>
           </div>
@@ -2715,8 +2714,9 @@ function toggleSearch(force){
   menu.classList.toggle('open', open);
   const btn = menu.querySelector('.cd-search-ico-box');
   if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Submit search' : 'Search products'); btn.setAttribute('title', open ? 'Search' : 'Search products');
-    const ico = btn.querySelector('.cd-search-ico');
-    if (ico) ico.innerHTML = open ? IC('arrowR', 20) : IC('search', 20);
+    const oldIco = btn.querySelector('svg');
+    if (oldIco) oldIco.remove();
+    btn.insertAdjacentHTML('afterbegin', open ? IC('arrowR', 20) : IC('search', 20));
   }
   const input = document.getElementById('h-q');
   if (open){

@@ -73,7 +73,7 @@ function headerHTML(){
           <div class="cd-search-menu" id="cd-search">
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
               <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
-              <button class="cd-search-ico-box" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products"><span class="cd-search-ico" aria-hidden="true">${IC('search',20)}</span></button>
+              <button class="cd-search-ico-box" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-q" aria-label="Search products" title="Search products">${IC('search',20)}</button>
             </form>
             <ul class="suggest" id="h-suggest" hidden></ul>
           </div>
