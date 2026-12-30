@@ -73,7 +73,10 @@ function toggleSearch(force){
   const open = force === undefined ? !menu.classList.contains('open') : force;
   menu.classList.toggle('open', open);
   const btn = menu.querySelector('.cd-search-ico-box');
-  if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Submit search' : 'Search products'); btn.setAttribute('title', open ? 'Search' : 'Search products'); }
+  if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Submit search' : 'Search products'); btn.setAttribute('title', open ? 'Search' : 'Search products');
+    const ico = btn.querySelector('.cd-search-ico');
+    if (ico) ico.innerHTML = open ? IC('arrowR', 18) : IC('search', 19);
+  }
   const input = document.getElementById('h-q');
   if (open){
     requestAnimationFrame(() => input?.focus({ preventScroll: true }));
