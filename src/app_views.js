@@ -257,6 +257,17 @@ function viewHome(){
   const trending=['psn-usa','xbox-game-pass','itunes-usa','nintendo-eshop-usa','steam-usa','roblox-robux','pubg-uid','google-play-usa'];
   const main=`
   <main class="cd-home">
+    <section class="cd-hero"><div class="wrap">
+      <div class="cd-hero-copy">
+        <span class="cd-hero-kicker">Since 2018 · Karachi</span>
+        <h1>Gift cards & top-ups,<br>delivered instantly</h1>
+        <p>PlayStation, Xbox, Steam, iTunes, Google Play and more — sourced from authorised distributors and delivered the moment you pay.</p>
+        <div class="cd-hero-ctas">
+          <a class="cd-hero-cta" href="#/search?q=">Shop all products <span>→</span></a>
+          <button type="button" class="cd-hero-cta is-ghost" data-act="scroll-to-deals">Deals of the day</button>
+        </div>
+      </div>
+    </div></section>
     <section class="cd-banner-section"><div class="wrap">
       <div class="cd-banner-slider">
         <a class="cd-banner-link" href="#/category/playstation" aria-label="Shop gift cards"><img class="cd-banner-img" data-slide="0" src="${IMG['codesdukaan-banner']}" alt="All the gift cards at very low prices — shop now"></a>
@@ -264,7 +275,7 @@ function viewHome(){
       </div>
     </div></section>
     <section class="cd-products-section"><div class="wrap">
-      <div class="cd-section-heading"><h1>Products</h1><a href="#/search?q=" class="cd-view-all">Shop all <span>→</span></a></div>
+      <div class="cd-section-heading"><h2>Products</h2><a href="#/search?q=" class="cd-view-all">Shop all <span>→</span></a></div>
       <div class="cd-category-grid">${DATA.CATS.filter(c=>!c.hidden).map(cdCategoryTile).join('')}</div>
     </div></section>
     <section class="cd-benefits"><div class="wrap"><div class="cd-benefit-row">
@@ -273,7 +284,7 @@ function viewHome(){
       <div><span>${IC('shieldCheck',19)}</span><b>Secure Checkout</b><small>Trusted local payments</small></div>
       <div><span>${IC('headset',19)}</span><b>Real Support</b><small>Call or WhatsApp us</small></div>
     </div></div></section>
-    <section class="cd-home-section"><div class="wrap">
+    <section class="cd-home-section" id="cd-deals"><div class="wrap">
       <div class="cd-section-heading"><div><h2>Deals of the Day</h2><p>Limited-time prices on popular digital codes.</p></div><a href="#/category/playstation" class="cd-view-all">View products <span>→</span></a></div>
       <div class="deals-grid cd-deals-grid">${DATA.DEALS.slice(0,4).map((d,i)=>dealCard(d,i)).join('')}</div>
     </div></section>
