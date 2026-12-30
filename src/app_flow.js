@@ -75,7 +75,7 @@ function toggleSearch(force){
   const btn = menu.querySelector('.cd-search-ico-box');
   if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Submit search' : 'Search products'); btn.setAttribute('title', open ? 'Search' : 'Search products');
     const ico = btn.querySelector('.cd-search-ico');
-    if (ico) ico.innerHTML = open ? IC('arrowR', 18) : IC('search', 19);
+    if (ico) ico.innerHTML = open ? IC('arrowR', 20) : IC('search', 20);
   }
   const input = document.getElementById('h-q');
   if (open){
