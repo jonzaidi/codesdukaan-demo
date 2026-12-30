@@ -281,7 +281,7 @@ function viewHome(){
       <div class="cd-section-heading"><div><h2>Popular Products</h2><p>Customer favourites from CodesDukaan.</p></div><a href="#/search?q=" class="cd-view-all">Browse all <span>→</span></a></div>
       <div class="cd-popular-grid">${trending.map(id=>{const p=byId(id);if(!p)return'';return `<a class="cd-popular-card" href="#/product/${p.id}"><img src="${productImage(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span><i>→</i></a>`}).join('')}</div>
     </div></section>
-    <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care.</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="#/category/playstation">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
+    <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="#/category/playstation">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
   </main>`;
   return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,after(){countUp();cdSliderBind();}};
 }

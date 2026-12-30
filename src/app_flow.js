@@ -584,7 +584,7 @@ function viewAccount(m, q){
     ${crumbs([{label:'Home', href:'#/'}, {label:'My account'}])}
     <div class="page-head" style="padding-top:14px">
       <div><h1 class="h-sec">My <span class="accent">account</span></h1>
-      <p class="sec-lede">Welcome back, <b style="color:#ddd">${esc(S.user.name)}</b> · ${esc(S.user.email)}</p></div>
+      <p class="sec-lede"><b style="color:#ddd">${esc(S.user.name)}</b> · ${esc(S.user.email)}</p></div>
       <button class="btn btn-ghost btn-sm" data-act="logout">${IC('logout',15)} Sign out</button>
     </div>
     <div class="acc-layout">
@@ -649,7 +649,7 @@ function viewAuth(tab){
   <div class="wrap">
     <div class="auth-wrap">
       <div class="auth-card">
-        <h1>Welcome to <span class="accent">CodesDukaan</span></h1>
+        <h1>Sign in or create an account</h1>
         <p class="sub">Login to your account or create a new one to continue</p>
         <div class="auth-tabs">
           <button class="${AUTH_MODE==='login'?'on':''}" data-act="auth-mode" data-mode="login">Login</button>
@@ -690,7 +690,7 @@ function viewPage(m){
   const pages = {
     about: {title:'About us', lede:'Pakistan\u2019s hub for gift cards since 2018.', body: `
       <div class="page-card">
-        <h2>Welcome to CodesDukaan PK!</h2>
+        <h2>Our story</h2>
         <p>At CodesDukaan PK, we are your one-stop destination for all your digital product needs. Since our inception in 2018 on Facebook, we've been dedicated to providing top-notch service and a wide range of gift cards/codes and account top-ups for popular video game platforms — including PlayStation, Xbox, Nintendo, Apple iTunes, Google Play, Steam, PUBG, Valorant and Softwares.</p>
         <p>Our journey began with a passion for gaming and a vision to offer a seamless online experience for gamers in Pakistan. The overwhelming response from the community led us to take the leap into the e-commerce world, and in 2019 we proudly launched our dedicated website, CodesDukaan PK.</p>
         <p>As a subsidiary of <strong>DICE GAMES</strong>, CodesDukaan PK reflects our commitment to innovation, customer satisfaction and reliability. Located in Karachi, we serve the gaming community locally and globally — with a team that works tirelessly to curate products for every kind of gamer.</p>

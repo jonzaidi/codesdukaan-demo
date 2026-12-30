@@ -380,10 +380,10 @@ function viewAuth(tab){
     {email:'admin@codesdukaan.pk',pass:'admin123',label:'Admin · Demo dashboard',note:'Approvals, analytics & catalogue'},
   ];
   const main=`<div class="wrap cd-auth-page">
-    <div class="cd-auth-hero"><span class="cd-auth-mark">${IC('lock',24)}</span><div><p class="cd-auth-kicker">CodesDukaan account</p><h1>Welcome to <span class="accent">CodesDukaan</span></h1><p>Sign in to track orders, manage your profile and access approved codes — or create an account to get started.</p></div></div>
+    <div class="cd-auth-hero"><span class="cd-auth-mark">${IC('lock',24)}</span><div><p class="cd-auth-kicker">CodesDukaan account</p><h1>Sign in or create an account</h1><p>Sign in to track orders, manage your profile and access approved codes — or create an account to get started.</p></div></div>
     <div class="cd-auth-columns">
       <section class="cd-auth-card" aria-labelledby="cd-login-title">
-        <div class="cd-auth-card-head"><span class="cd-auth-card-icon">${IC('user',20)}</span><div><h2 id="cd-login-title">Login</h2><p>Welcome back. Sign in to your account.</p></div></div>
+        <div class="cd-auth-card-head"><span class="cd-auth-card-icon">${IC('user',20)}</span><div><h2 id="cd-login-title">Login</h2><p>Sign in to view your orders and codes.</p></div></div>
         <form class="auth-form cd-auth-form" id="auth-form" data-mode="login" autocomplete="on">
           <div><label class="field-label" for="login-email">Username or email *</label><input class="field" id="login-email" name="email" type="email" placeholder="you@example.com" autocomplete="username" required></div>
           <div><label class="field-label" for="login-pass">Password *</label><input class="field" id="login-pass" name="password" type="password" placeholder="Your password" autocomplete="current-password" required></div>
@@ -734,7 +734,7 @@ function viewAccount(m, q){
     ${crumbs([{label:'Home', href:'#/'}, {label:'My account'}])}
     <div class="page-head" style="padding-top:14px">
       <div><h1 class="h-sec">My <span class="accent">account</span></h1>
-      <p class="sec-lede">Welcome back, <b style="color:#ddd">${esc(S.user.name)}</b> · ${esc(S.user.email)} ${S.user.role === 'admin' ? '<span class="chip chip-tag" style="margin-left:6px">Admin</span>' : ''}</p></div>
+      <p class="sec-lede"><b style="color:#ddd">${esc(S.user.name)}</b> · ${esc(S.user.email)} ${S.user.role === 'admin' ? '<span class="chip chip-tag" style="margin-left:6px">Admin</span>' : ''}</p></div>
       <div class="tag-row">
         ${S.user.role === 'admin' ? `<a class="btn btn-outline btn-sm" href="#/admin">${IC('settings',15)} Admin dashboard</a>` : ''}
         <button class="btn btn-ghost btn-sm" data-act="logout">${IC('logout',15)} Sign out</button>
