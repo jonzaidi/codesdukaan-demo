@@ -63,7 +63,25 @@ document.addEventListener('click',e=>{
     return;
   }
   if(opened && !opened.contains(e.target)) closeCdProductsMenu(opened);
+  const searchMenu = document.querySelector('.cd-search-menu.open');
+  if (searchMenu && !searchMenu.contains(e.target)) toggleSearch(false);
 });
+
+/* ---------------- search expand ---------------- */
+function toggleSearch(force){
+  const menu = document.getElementById('cd-search'); if (!menu) return;
+  const open = force === undefined ? !menu.classList.contains('open') : force;
+  menu.classList.toggle('open', open);
+  const btn = menu.querySelector('.cd-search-toggle');
+  if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close search' : 'Search products'); }
+  const input = document.getElementById('h-q');
+  if (open){
+    requestAnimationFrame(() => input?.focus({ preventScroll: true }));
+  } else {
+    input?.blur();
+    const ul = document.getElementById('h-suggest'); if (ul) ul.hidden = true;
+  }
+}
 
 /* ---------------- overlays ---------------- */
 function overlaysEl(){ return document.getElementById('overlays'); }
@@ -189,7 +207,7 @@ function showAddedModal(vid, qty){
   const r = varOf(vid); if (!r) return;
   const {p, v} = r; const t = cartTotals();
   closeOverlays();
-  ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Added to cart">
+  ovRoot().innerHTML = `<div class="modal-wrap" role="dialog" aria-modal="true" aria-label="Added to cart">
     <div class="m-back" data-act="close-ov"></div>
     <div class="modal" style="width:min(760px,100%)">
       <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',16)}</button>
@@ -221,6 +239,7 @@ function showAddedModal(vid, qty){
     </div>
   </div>`;
   document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => ovRoot().querySelector('.modal-wrap')?.classList.add('show')));
 }
 
 /* ---------------- CART PAGE ---------------- */
@@ -837,7 +856,7 @@ function bindGlobal(){
   const hq = document.getElementById('h-q');
   if (hq){
     hq.addEventListener('input', () => { HDR.q = hq.value; refreshSuggest(); });
-    hq.addEventListener('keydown', e => { if (e.key === 'Escape'){ hq.blur(); document.getElementById('h-suggest').hidden = true; } });
+    hq.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleSearch(false); } });
   }
   document.getElementById('h-search')?.addEventListener('submit', e => {
     e.preventDefault();
@@ -845,6 +864,15 @@ function bindGlobal(){
     if (q) go('/search?q=' + encodeURIComponent(q));
   });
   document.querySelectorAll('.cur-switch [data-cur]').forEach(btn => btn.addEventListener('click', () => setCur(btn.dataset.cur)));
+}
+
+/* ---------------- add-to-cart success feedback ---------------- */
+function flashAdded(btn){
+  if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.classList.add('is-added');
+  btn.innerHTML = IC('check', 18);
+  setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = orig; }, 1050);
 }
 
 /* delegated click handling (overlays + app) */
@@ -870,6 +898,7 @@ document.addEventListener('click', e => {
 
   switch(act){
     case 'open-cart': openCartDrawer(); break;
+    case 'toggle-search': toggleSearch(); break;
     case 'open-menu': if (document.querySelector('.cd-reveal.show')) closeOverlays(); else openReveal(); break;
     case 'close-ov': closeOverlays(); if (el.closest('.drawer, .modal-wrap')) { /* noop */ } break;
     case 'welcome-close': document.getElementById('welcome')?.remove(); document.body.style.overflow = ''; S.seenDemo = true; saveState(); break;
@@ -880,8 +909,8 @@ document.addEventListener('click', e => {
       break;
     }
     case 'logout': S.user = null; try { AUTH_MODE = 'login'; } catch(e){} saveState(); toast('Signed out', 'ok'); go('/'); render(); break;
-    case 'add': addToCart(el.dataset.vid, 1); break;
-    case 'add-sel': if (PSEL.vid) addToCart(PSEL.vid, PSEL.qty); break;
+    case 'add': flashAdded(el); addToCart(el.dataset.vid, 1); break;
+    case 'add-sel': if (PSEL.vid){ flashAdded(el); addToCart(PSEL.vid, PSEL.qty); } break;
     case 'buy-now': {
       if (!PSEL.vid) break;
       const ex = S.cart.find(c => c.vid === PSEL.vid);
@@ -895,7 +924,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'rm-line': removeLine(el.dataset.vid); if (!cartCount()) S.coupon = null; saveState(); syncCartUI(); break;
-    case 'wish': toggleWish(el.dataset.pid); el.classList.toggle('on'); break;
+    case 'wish': { toggleWish(el.dataset.pid); const on = el.classList.toggle('on'); el.setAttribute('aria-pressed', String(on)); break; }
     case 'faq': { const item = el.closest('.faq-item'); item.classList.toggle('open'); el.setAttribute('aria-expanded', item.classList.contains('open')); break; }
     case 'copy-link': {
       const url = 'https://codesdukaan.pk/demo';

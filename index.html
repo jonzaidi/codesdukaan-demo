@@ -247,10 +247,13 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 @media(min-width:1200px){.deal-card .d-img{width:150px;height:150px}}
 .deal-card .d-img img{width:100%;height:100%;object-fit:cover}
 .deal-card .d-body{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}
-.deal-card .d-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.deal-card h4{font-size:19px;font-weight:700;letter-spacing:.01em;line-height:1.12}
+.deal-card .d-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.deal-card h4{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.14;margin-top:6px}
+.deal-card h4 a{color:#f8f4ff}
+.deal-card h4 a:hover{color:#e8d3ff}
+.deal-card .d-eyebrow{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .deal-card .save{flex:0 0 auto;background:var(--brand);color:var(--on-brand);font-family:var(--ff-heading);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;white-space:nowrap;line-height:1.4}
-.deal-card .d-sub{color:var(--brand);font-family:var(--ff-heading);font-weight:600;font-size:13.5px;letter-spacing:.02em;margin-top:5px}
+.deal-card .d-sub{color:#9b8fa9;font-family:var(--ff-body);font-weight:500;font-size:13px;letter-spacing:0;margin-top:4px}
 .deal-card .d-rate{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:13px;color:var(--muted)}
 .deal-card .d-rate .stars{display:inline-flex;gap:1px;color:var(--brand);font-size:13px}
 .deal-card .d-price{margin-top:auto;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:8px}
@@ -264,7 +267,10 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .cd-box{min-width:30px;padding:4px 4px 3px;border-radius:6px;background:var(--raised);text-align:center;line-height:1;font-family:var(--ff-heading)}
 .cd-box b{display:block;font-size:15px;font-weight:800}
 .cd-box span{font-size:8.5px;letter-spacing:.06em;color:var(--muted);font-weight:600}
-.deal-card .add-btn{width:42px;height:42px;border-radius:8px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:19px;flex:0 0 auto;transition:background .15s,transform .15s}
+.deal-card .add-btn{width:42px;height:42px;border-radius:8px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:19px;flex:0 0 auto;transition:background .18s ease,transform .18s ease,color .18s ease}
+.deal-card .add-btn.is-added{background:var(--ok,#4ade80);color:#052e12;transform:scale(1.06)}
+.deal-card .add-btn.is-added .ic{animation:addedPop .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes addedPop{0%{transform:scale(.5);opacity:.4}55%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
 .deal-card .add-btn:hover{background:var(--brand-hover);transform:scale(1.05)}
 
 /* explore columns */
@@ -304,9 +310,12 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .pcard .p-img img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 .pcard:hover .p-img img{transform:scale(1.04)}
 .pcard .p-tag{position:absolute;top:8px;left:8px;background:var(--brand);color:var(--on-brand);font-family:var(--ff-heading);font-weight:700;font-size:11.5px;letter-spacing:.03em;padding:3px 8px;border-radius:6px;line-height:1.4}
-.pcard .p-wish{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:999px;background:rgba(16,16,16,.68);color:#fff;display:grid;place-items:center;font-size:16px;transition:color .15s,background .15s;z-index:2}
+.pcard .p-wish{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:999px;background:rgba(16,16,16,.68);color:#fff;display:grid;place-items:center;font-size:16px;transition:color .15s,background .15s,transform .18s;z-index:2}
+.pcard .p-wish svg{display:block;transition:fill .22s ease,transform .25s ease}
 .pcard .p-wish:hover{background:rgba(16,16,16,.9);color:var(--brand)}
 .pcard .p-wish.on{color:var(--brand)}
+.pcard .p-wish.on svg{fill:currentColor;transform:scale(1.06);animation:heartPop .36s cubic-bezier(.2,.7,.2,1)}
+@keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1.06)}}
 .pcard .p-name{margin-top:12px;font-family:var(--ff-heading);font-weight:700;font-size:17.5px;letter-spacing:-.005em;line-height:1.15}
 .pcard .p-cat{color:var(--muted);font-size:13.5px;margin-top:3px}
 .pcard .p-price{margin-top:auto;padding-top:10px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
@@ -388,7 +397,9 @@ select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .qty button[disabled]{opacity:.35;cursor:not-allowed}
 .qty output{min-width:34px;text-align:center;font-family:var(--ff-heading);font-weight:800;font-size:18px}
 .buy-row .btn{flex:1 1 auto}
-.buy-card .btn-add{margin-top:9px;width:100%;background:transparent;border:1.5px solid var(--line);color:var(--fg)}
+.buy-card .btn-add{margin-top:9px;width:100%;background:transparent;border:1.5px solid var(--line);color:var(--fg);transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+.buy-card .btn-add.is-added{background:var(--ok,#4ade80);border-color:var(--ok,#4ade80);color:#052e12;transform:scale(.99)}
+.buy-card .btn-add.is-added .ic{animation:addedPop .42s cubic-bezier(.2,.7,.2,1)}
 .buy-card .btn-add:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
 .buy-info{margin-top:16px;display:flex;flex-direction:column;gap:9px}
 .buy-info .bi{display:flex;gap:10px;background:var(--raised);border-radius:8px;padding:11px 12px}
@@ -911,9 +922,12 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 .cd-bag:hover{background:var(--brand-soft)}
 .cd-bag-count{position:absolute;right:-6px;top:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#b636f2;color:#fff;font-size:10px;line-height:16px;text-align:center}
 .cd-search-menu{position:relative}
-.cd-search-menu summary{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#e1bbf6}
-.cd-search-menu summary:hover{background:rgba(182,54,242,.17)}
-.cd-search-form{position:absolute;right:-30px;top:calc(100% + 14px);width:min(360px,85vw);padding:10px;display:flex;gap:6px;background:var(--raised);border:1px solid rgba(208,176,225,.22);border-radius:var(--radius-sm);box-shadow:0 15px 30px rgba(0,0,0,.5);z-index:70}
+.cd-search-toggle{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#e1bbf6;transition:background .18s ease,color .18s ease,transform .18s ease}
+.cd-search-toggle:hover{background:rgba(182,54,242,.17);color:#fff}
+.cd-search-toggle:active{transform:scale(.92)}
+.cd-search-menu.open .cd-search-toggle{background:rgba(182,54,242,.24);color:#ffe3fb}
+.cd-search-form{position:absolute;right:-30px;top:calc(100% + 14px);width:min(360px,85vw);padding:10px;display:flex;gap:6px;background:var(--raised);border:1px solid rgba(208,176,225,.22);border-radius:var(--radius-sm);box-shadow:0 15px 30px rgba(0,0,0,.5);z-index:70;opacity:0;transform:translateY(-7px) scale(.97);visibility:hidden;pointer-events:none;transition:opacity .17s ease,transform .2s cubic-bezier(.2,.7,.2,1),visibility 0s linear .2s}
+.cd-search-menu.open .cd-search-form{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.7,.2,1),visibility 0s}
 .cd-search-form input{height:42px;border:0;outline:0;background:#0b0319;min-width:0;flex:1;padding:0 12px;border-radius:6px}
 .cd-search-form button{width:42px;border-radius:6px;background:var(--brand);color:#fff}
 .cd-search-form .suggest{position:absolute;left:0;right:0;top:50px;background:#160a2e;border:1px solid #674083;border-radius:8px;max-height:380px;overflow:auto;z-index:80}
@@ -1955,13 +1969,13 @@ function headerHTML(){
           <a class="cd-nav-link" href="#/page/payments">Payment Methods</a>
         </nav>
         <div class="cd-nav-actions">
-          <details class="cd-search-menu">
-            <summary aria-label="Search products">${IC('search',19)}</summary>
+          <div class="cd-search-menu" id="cd-search">
+            <button class="cd-search-toggle" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-search" aria-label="Search products" title="Search products">${IC('search',19)}</button>
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
-              <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}">
+              <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
               <button type="submit" aria-label="Search">${IC('arrowR',18)}</button><ul class="suggest" id="h-suggest" hidden></ul>
             </form>
-          </details>
+          </div>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
           <button class="cd-bag" data-act="open-cart" aria-label="Shopping bag">${IC('cart',20)}<span class="cd-bag-count" data-n="${t.n}">${t.n}</span></button>
           <button type="button" class="cd-reveal-btn" data-act="open-menu" aria-expanded="false" aria-controls="cd-reveal-panel" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -2075,10 +2089,11 @@ function dealCard(d, idx){
     <a class="d-img" href="#/product/${p.id}" aria-label="${esc(p.name)}"><img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy"></a>
     <div class="d-body">
       <div class="d-top">
-        <h4><a href="#/product/${p.id}">${esc(p.name)}</a></h4>
-        <span class="save">SAVE ${fmtPKR(save).replace('PKR ','PKR ')}</span>
+        <span class="d-eyebrow">${esc(p.region)} · ${esc(p.platform)}</span>
+        <span class="save">SAVE ${fmtPKR(save)}</span>
       </div>
-      <div class="d-sub">${esc(p.region)} · ${esc(VLABEL(p, v))}</div>
+      <h4><a href="#/product/${p.id}">${esc(VLABEL(p, v))}</a></h4>
+      <div class="d-sub">${esc(p.name)}</div>
       <div class="d-rate">${stars(5,12)} ${p.rc ? `<span>${p.rc} reviews</span>` : '<span>No reviews yet</span>'}</div>
       <div class="d-price"><b>${money(d.sale)}</b> <s>${money(v.p)}</s></div>
       <div class="d-foot">
@@ -2086,7 +2101,7 @@ function dealCard(d, idx){
           <span class="cd-lbl">${IC('clock',13)} Ends in</span>
           <div class="cd-boxes" data-cd="${end}"></div>
         </div>
-        <button class="add-btn" data-act="add" data-vid="${v.id}" aria-label="Add ${esc(p.name)} to cart">${IC('cart',18)}</button>
+        <button class="add-btn" data-act="add" data-vid="${v.id}" aria-label="Add ${esc(VLABEL(p, v))} to cart">${IC('cart',18)}</button>
       </div>
     </div>
   </article>`;
@@ -2210,7 +2225,7 @@ function pcard(p){
       <img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy">
       <span class="p-tag">${esc(p.coming ? 'Coming soon' : p.tag)}</span>
     </a>
-    <button class="p-wish ${wish?'on':''}" data-act="wish" data-pid="${p.id}" aria-label="Wishlist">${IC('heart',16)}</button>
+    <button class="p-wish ${wish?'on':''}" data-act="wish" data-pid="${p.id}" aria-pressed="${wish}" aria-label="Wishlist — ${esc(p.name)}">${IC('heart',16)}</button>
     <a href="#/product/${p.id}"><div class="p-name">${esc(p.name)}</div></a>
     <div class="p-cat">${esc(cat ? cat.name : '')} ${p.rc ? `· ${stars(5,11)} ${p.rc}` : ''}</div>
     ${priceHTML}
@@ -2637,7 +2652,25 @@ document.addEventListener('click',e=>{
     return;
   }
   if(opened && !opened.contains(e.target)) closeCdProductsMenu(opened);
+  const searchMenu = document.querySelector('.cd-search-menu.open');
+  if (searchMenu && !searchMenu.contains(e.target)) toggleSearch(false);
 });
+
+/* ---------------- search expand ---------------- */
+function toggleSearch(force){
+  const menu = document.getElementById('cd-search'); if (!menu) return;
+  const open = force === undefined ? !menu.classList.contains('open') : force;
+  menu.classList.toggle('open', open);
+  const btn = menu.querySelector('.cd-search-toggle');
+  if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close search' : 'Search products'); }
+  const input = document.getElementById('h-q');
+  if (open){
+    requestAnimationFrame(() => input?.focus({ preventScroll: true }));
+  } else {
+    input?.blur();
+    const ul = document.getElementById('h-suggest'); if (ul) ul.hidden = true;
+  }
+}
 
 /* ---------------- overlays ---------------- */
 function overlaysEl(){ return document.getElementById('overlays'); }
@@ -2763,7 +2796,7 @@ function showAddedModal(vid, qty){
   const r = varOf(vid); if (!r) return;
   const {p, v} = r; const t = cartTotals();
   closeOverlays();
-  ovRoot().innerHTML = `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Added to cart">
+  ovRoot().innerHTML = `<div class="modal-wrap" role="dialog" aria-modal="true" aria-label="Added to cart">
     <div class="m-back" data-act="close-ov"></div>
     <div class="modal" style="width:min(760px,100%)">
       <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',16)}</button>
@@ -2795,6 +2828,7 @@ function showAddedModal(vid, qty){
     </div>
   </div>`;
   document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => ovRoot().querySelector('.modal-wrap')?.classList.add('show')));
 }
 
 /* ---------------- CART PAGE ---------------- */
@@ -3411,7 +3445,7 @@ function bindGlobal(){
   const hq = document.getElementById('h-q');
   if (hq){
     hq.addEventListener('input', () => { HDR.q = hq.value; refreshSuggest(); });
-    hq.addEventListener('keydown', e => { if (e.key === 'Escape'){ hq.blur(); document.getElementById('h-suggest').hidden = true; } });
+    hq.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleSearch(false); } });
   }
   document.getElementById('h-search')?.addEventListener('submit', e => {
     e.preventDefault();
@@ -3419,6 +3453,15 @@ function bindGlobal(){
     if (q) go('/search?q=' + encodeURIComponent(q));
   });
   document.querySelectorAll('.cur-switch [data-cur]').forEach(btn => btn.addEventListener('click', () => setCur(btn.dataset.cur)));
+}
+
+/* ---------------- add-to-cart success feedback ---------------- */
+function flashAdded(btn){
+  if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.classList.add('is-added');
+  btn.innerHTML = IC('check', 18);
+  setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = orig; }, 1050);
 }
 
 /* delegated click handling (overlays + app) */
@@ -3444,6 +3487,7 @@ document.addEventListener('click', e => {
 
   switch(act){
     case 'open-cart': openCartDrawer(); break;
+    case 'toggle-search': toggleSearch(); break;
     case 'open-menu': if (document.querySelector('.cd-reveal.show')) closeOverlays(); else openReveal(); break;
     case 'close-ov': closeOverlays(); if (el.closest('.drawer, .modal-wrap')) { /* noop */ } break;
     case 'welcome-close': document.getElementById('welcome')?.remove(); document.body.style.overflow = ''; S.seenDemo = true; saveState(); break;
@@ -3454,8 +3498,8 @@ document.addEventListener('click', e => {
       break;
     }
     case 'logout': S.user = null; try { AUTH_MODE = 'login'; } catch(e){} saveState(); toast('Signed out', 'ok'); go('/'); render(); break;
-    case 'add': addToCart(el.dataset.vid, 1); break;
-    case 'add-sel': if (PSEL.vid) addToCart(PSEL.vid, PSEL.qty); break;
+    case 'add': flashAdded(el); addToCart(el.dataset.vid, 1); break;
+    case 'add-sel': if (PSEL.vid){ flashAdded(el); addToCart(PSEL.vid, PSEL.qty); } break;
     case 'buy-now': {
       if (!PSEL.vid) break;
       const ex = S.cart.find(c => c.vid === PSEL.vid);
@@ -3469,7 +3513,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'rm-line': removeLine(el.dataset.vid); if (!cartCount()) S.coupon = null; saveState(); syncCartUI(); break;
-    case 'wish': toggleWish(el.dataset.pid); el.classList.toggle('on'); break;
+    case 'wish': { toggleWish(el.dataset.pid); const on = el.classList.toggle('on'); el.setAttribute('aria-pressed', String(on)); break; }
     case 'faq': { const item = el.closest('.faq-item'); item.classList.toggle('open'); el.setAttribute('aria-expanded', item.classList.contains('open')); break; }
     case 'copy-link': {
       const url = 'https://codesdukaan.pk/demo';
