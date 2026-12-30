@@ -157,7 +157,7 @@ function revealHTML(){
       ${cats.map((c, idx) => { const products = CATALOG().filter(p=>p.cat===c.slug); return `<details class="mobile-cat-menu" style="--i:${idx+9}"><summary>${IC('chevD',15)}<span><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small></span></summary><div class="mobile-cat-products"><div class="mobile-cat-prods">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`; }).join('')}
     </div>
     <p class="cd-reveal-sec" style="--i:9">More</p>
-    <a class="cd-reveal-card" style="--i:10" href="#/account?tab=wallet" data-act="close-ov">${IC('wallet',18)}<span class="rv-txt"><b>Wallet</b><small>${S.user ? fmtPKR(walletBal()) + ' balance' : 'Top up & pay instantly'}</small></span>${IC('chevR',15)}</a>
+    <a class="cd-reveal-card" style="--i:10" href="#/account?tab=wallet" data-act="close-ov">${IC('wallet',18)}<span class="rv-txt"><b>Wallet</b><small>${S.user ? amt(walletBal()) + ' balance' : 'Top up & pay instantly'}</small></span>${IC('chevR',15)}</a>
     <a class="cd-reveal-card" style="--i:11" href="#/admin" data-act="close-ov">${IC('settings',18)}<span class="rv-txt"><b>Admin dashboard</b><small>Products · licence keys · orders</small></span>${IC('chevR',15)}</a>
     <a class="btn cd-reveal-wa" style="--i:12" href="${SITE.waLink}" target="_blank" rel="noopener">${IC('whatsapp',18)} WhatsApp support</a>
   </section>`;
@@ -178,9 +178,9 @@ function cartDrawerHTML(){
       </div>`}
     </div>
     ${lines.length ? `<div class="drawer-foot">
-      <div class="t-row"><span>Subtotal</span><b>${money(t.sub)}</b></div>
-      ${t.off ? `<div class="t-row"><span class="discount">Coupon ${S.coupon}</span><b class="discount">− ${money(t.off)}</b></div>` : ''}
-      <div class="t-row total"><span>Total</span><b>${money(t.total)}</b></div>
+      <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
+      ${t.off ? `<div class="t-row"><span class="discount">Coupon ${S.coupon}</span><b class="discount">− ${amt(t.off)}</b></div>` : ''}
+      <div class="t-row total"><span>Total</span><b>${amt(t.total)}</b></div>
       <a class="btn btn-block" style="margin-top:10px" href="#/checkout" data-act="close-ov">Checkout ${IC('arrowUpRight',17)}</a>
       <a class="btn btn-ghost btn-block" style="margin-top:8px" href="#/cart" data-act="close-ov">View cart</a>
     </div>` : ''}
@@ -192,7 +192,7 @@ function drawerLine(l){
     <div class="dl-b">
       <b>${esc(l.p.name)}</b>
       <div class="dl-tags"><span class="chip chip-meta">${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
-      <div class="dl-p">${money(l.line)} ${l.origUnit != null && l.origUnit !== l.unit ? `<s class="was">${money(l.origUnit * l.qty)}</s>` : ''} ${l.qty>1?`<span class="muted" style="font-size:12.5px">(${l.qty} × ${money(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was">${money(l.origUnit)}</s>` : ''})</span>`:''}</div>
+      <div class="dl-p">${amt(l.line)} ${l.origUnit != null && l.origUnit !== l.unit ? `<s class="was">${amt(l.origUnit * l.qty)}</s>` : ''} ${l.qty>1?`<span class="muted" style="font-size:12.5px">(${l.qty} × ${amt(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was">${amt(l.origUnit)}</s>` : ''})</span>`:''}</div>
     </div>
     <div class="dl-side">
       <button class="dl-rm" data-act="rm-line" data-vid="${l.vid}" aria-label="Remove">${IC('trash',15)}</button>
@@ -226,7 +226,7 @@ function showAddedModal(vid, qty){
                 <span class="chip chip-meta">Region: ${esc(p.region)}</span>
                 <span class="chip chip-meta">${esc(VLABEL(p, v))}</span>
               </div>
-              <div class="ap-price">${(function(){ const sp = saleFor(p, v); const unit = sp != null ? sp : v.p; return `<b>${money(unit)}</b>${sp != null ? ` <s class="was">${money(v.p)}</s>` : ''} <span class="chip chip-meta">QTY: ${qty}</span>`; })()}</div>
+              <div class="ap-price">${(function(){ const sp = saleFor(p, v); const unit = sp != null ? sp : v.p; return `<b>${amt(unit)}</b>${sp != null ? ` <s class="was">${amt(v.p)}</s>` : ''} <span class="chip chip-meta">QTY: ${qty}</span>`; })()}</div>
             </div>
           </div>
           <div class="atc-warn"><b>Scam Prevention Notice:</b> sharing your code may result in unauthorized use or fraud. Never share codes publicly, and never share them with anyone claiming to be support.</div>
@@ -234,7 +234,7 @@ function showAddedModal(vid, qty){
         <div class="atc-right">
           <a class="btn btn-block" href="#/checkout" data-act="close-ov">Checkout ${IC('arrowUpRight',17)}</a>
           <div class="muted" style="font-size:14px;margin-top:6px">Order subtotal</div>
-          <div class="sub-big">${money(t.sub)}</div>
+          <div class="sub-big">${amt(t.sub)}</div>
           <div class="sub-items">Your cart contains ${t.n} item${t.n===1?'':'s'}</div>
           <button class="btn btn-ghost btn-block" data-act="close-ov">Continue shopping</button>
           <a class="btn btn-ghost btn-block" href="#/cart" data-act="close-ov">View cart</a>
@@ -265,7 +265,7 @@ function viewCart(){
             <div class="ci-tags"><span class="chip chip-meta">${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
           </div>
           ${qtyControl(l.vid, l.qty, 'data-cart-qty')}
-          <div class="ci-price">${money(l.line)}</div>
+          <div class="ci-price">${amt(l.line)}</div>
           <button class="ci-remove" data-act="rm-line" data-vid="${l.vid}">${IC('trash',15)} Remove</button>
         </div>`).join('')}
 
@@ -283,10 +283,10 @@ function viewCart(){
       <aside class="totals-card">
         <h3>Cart totals</h3>
         <div style="margin-top:10px">
-          <div class="t-row"><span>Subtotal</span><b>${money(t.sub)}</b></div>
-          ${ci ? `<div class="t-row"><span class="discount">Coupon <b>${ci.code}</b> (${ci.label})</span><b class="discount">− ${money(ci.off)}</b></div>` : ''}
+          <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
+          ${ci ? `<div class="t-row"><span class="discount">Coupon <b>${ci.code}</b> (${ci.label})</span><b class="discount">− ${amt(ci.off)}</b></div>` : ''}
           <div class="t-row"><span>Delivery</span><b style="color:var(--ok)">Instant · Free</b></div>
-          <div class="t-row total"><span>Total</span><b>${money(t.total)}</b></div>
+          <div class="t-row total"><span>Total</span><b>${amt(t.total)}</b></div>
         </div>
         ${couponBoxHTML()}
         <a class="btn btn-block btn-lg" href="#/checkout">Proceed to checkout ${IC('arrowR',18)}</a>
@@ -306,7 +306,7 @@ function viewCart(){
 }
 function couponBoxHTML(){
   const ci = couponInfo();
-  if (ci) return `<div class="coupon-applied">${IC('checkCircle',17)}<span>Coupon <b>${ci.code}</b> applied — you saved ${money(ci.off)}</span><button data-act="coupon-rm">Remove</button></div>`;
+  if (ci) return `<div class="coupon-applied">${IC('checkCircle',17)}<span>Coupon <b>${ci.code}</b> applied — you saved ${amt(ci.off)}</span><button data-act="coupon-rm">Remove</button></div>`;
   return `<div class="coupon-row" style="margin-bottom:4px">
     <input class="field" id="coupon-inp" placeholder="Coupon code (try DUKAAN10)" aria-label="Coupon code" style="height:44px;font-size:14.5px">
     <button class="btn btn-ghost btn-sm" data-act="coupon-apply" style="height:44px">Apply</button>
@@ -366,14 +366,14 @@ function viewCheckout(){
                   <output>${l.qty}</output>
                   <button data-qty-inc="${l.vid}" ${l.qty>=99?'disabled':''}>${IC('plus',12)}</button>
                 </span></td>
-                <td class="r" style="white-space:nowrap">${money(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was" style="font-size:13px">${money(l.origUnit)}</s>` : ''}</td>
-                <td class="r ot-total" style="white-space:nowrap">${money(l.line)}</td>
+                <td class="r" style="white-space:nowrap">${amt(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was" style="font-size:13px">${amt(l.origUnit)}</s>` : ''}</td>
+                <td class="r ot-total" style="white-space:nowrap">${amt(l.line)}</td>
                 <td class="r"><button class="ci-remove" data-act="rm-line" data-vid="${l.vid}" aria-label="Remove" style="padding:4px">${IC('trash',15)}</button></td>
               </tr>`).join('')}
             </tbody>
           </table>
           </div>
-          <div class="subrow"><span>Sub-Total:</span> <b>${money(t.sub)}</b></div>
+          <div class="subrow"><span>Sub-Total:</span> <b>${amt(t.sub)}</b></div>
         </div>
 
         <div class="co-card">
@@ -420,14 +420,14 @@ function viewCheckout(){
         <div class="co-items">
           ${lines.map(l => `<div class="co-item"><img src="${IMG[l.p.img]}" alt="">
             <div class="ci-b"><b>${esc(l.p.name)}</b><span>${esc(VLABEL(l.p, l.v))} × ${l.qty}</span></div>
-            <span class="ci-p">${money(l.line)}</span></div>`).join('')}
+            <span class="ci-p">${amt(l.line)}</span></div>`).join('')}
         </div>
         ${couponBoxHTML()}
         <div style="margin-top:10px">
-          <div class="t-row"><span>Subtotal</span><b>${money(t.sub)}</b></div>
-          ${ci ? `<div class="t-row"><span class="discount">Coupon ${ci.code}</span><b class="discount">− ${money(ci.off)}</b></div>` : ''}
+          <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
+          ${ci ? `<div class="t-row"><span class="discount">Coupon ${ci.code}</span><b class="discount">− ${amt(ci.off)}</b></div>` : ''}
           <div class="t-row"><span>Handling fee</span><b style="color:var(--ok)">Free</b></div>
-          <div class="t-row total"><span>Payable</span><b>${money(t.total)}</b></div>
+          <div class="t-row total"><span>Payable</span><b>${amt(t.total)}</b></div>
         </div>
         <button class="btn btn-block btn-lg" data-act="place-order">Place order ${IC('shieldCheck',17)}</button>
         <div class="ssl-line">${IC('lock',14)} Your payment is protected with 256-bit SSL encryption.</div>
@@ -449,16 +449,16 @@ function payPanelHTML(id){
   const t = cartTotals();
   const m = PAYMENT_METHODS.find(x => x.id === id);
   const panel = {
-    jazzcash: `<div class="pp-title">${IC('phone',16)} JazzCash payment</div>After you press <b>Place order</b>, send <b>${money(t.total)}</b> to the JazzCash merchant account shown on your order page (Merchant: <b>CodesDukaan</b>). Send the transaction ID on WhatsApp — your code is delivered within minutes of confirmation.`,
-    easypaisa: `<div class="pp-title">${IC('phone',16)} EasyPaisa payment</div>After you press <b>Place order</b>, send <b>${money(t.total)}</b> to the EasyPaisa account shown on your order page and share the transaction ID on WhatsApp. Codes are released within minutes of confirmation.`,
-    nayapay: `<div class="pp-title">${IC('wallet',16)} NayaPay merchant payment</div>Open the NayaPay app → Merchants → search <b>CodesDukaan</b> and pay <b>${money(t.total)}</b>. Add your order number in the note. Share the receipt on WhatsApp for instant release.`,
-    bank: `<div class="pp-title">${IC('wallet',16)} Bank transfer / Raast</div>Transfer <b>${money(t.total)}</b> to:<dl>
+    jazzcash: `<div class="pp-title">${IC('phone',16)} JazzCash payment</div>After you press <b>Place order</b>, send <b>${amt(t.total)}</b> to the JazzCash merchant account shown on your order page (Merchant: <b>CodesDukaan</b>). Send the transaction ID on WhatsApp — your code is delivered within minutes of confirmation.`,
+    easypaisa: `<div class="pp-title">${IC('phone',16)} EasyPaisa payment</div>After you press <b>Place order</b>, send <b>${amt(t.total)}</b> to the EasyPaisa account shown on your order page and share the transaction ID on WhatsApp. Codes are released within minutes of confirmation.`,
+    nayapay: `<div class="pp-title">${IC('wallet',16)} NayaPay merchant payment</div>Open the NayaPay app → Merchants → search <b>CodesDukaan</b> and pay <b>${amt(t.total)}</b>. Add your order number in the note. Share the receipt on WhatsApp for instant release.`,
+    bank: `<div class="pp-title">${IC('wallet',16)} Bank transfer / Raast</div>Transfer <b>${amt(t.total)}</b> to:<dl>
       <dt>Title</dt><dd>DICE GAMES</dd>
       <dt>UBL</dt><dd>PK77UNIL0109000324303092</dd>
       <dt>Raast</dt><dd>03247666222 · PK03ALFH0303001007274922</dd>
       </dl><div class="pp-note">Share the transfer screenshot on WhatsApp (${SITE.phone}) with your order number.</div>`,
-    card: `<div class="pp-title">${IC('lock',16)} Card payment (Visa / Mastercard)</div>You'll be redirected to our secure payment page to pay <b>${money(t.total)}</b> by card. 3-D Secure is enforced by your bank; we never see or store your card details.`,
-    raast: `<div class="pp-title">${IC('wallet',16)} Raast QR</div>A Raast QR for <b>${money(t.total)}</b> will be shown on your order page. Scan with any Pakistani bank app (Raast ID: <b>03247666222</b>). Share the confirmation screenshot on WhatsApp.`,
+    card: `<div class="pp-title">${IC('lock',16)} Card payment (Visa / Mastercard)</div>You'll be redirected to our secure payment page to pay <b>${amt(t.total)}</b> by card. 3-D Secure is enforced by your bank; we never see or store your card details.`,
+    raast: `<div class="pp-title">${IC('wallet',16)} Raast QR</div>A Raast QR for <b>${amt(t.total)}</b> will be shown on your order page. Scan with any Pakistani bank app (Raast ID: <b>03247666222</b>). Share the confirmation screenshot on WhatsApp.`,
   }[id] || '';
   return `<div class="pay-panel">${panel}</div>`;
 }
@@ -553,11 +553,11 @@ function viewOrderSuccess(m){
         <div class="co-items">
           ${order.items.map(it => `<div class="co-item"><img src="${IMG[it.img]}" alt="">
             <div class="ci-b"><b>${esc(it.name)}</b><span>${esc(it.label)} × ${it.qty}</span></div>
-            <span class="ci-p">${money(it.line)}</span></div>`).join('')}
+            <span class="ci-p">${amt(it.line)}</span></div>`).join('')}
         </div>
-        <div class="t-row"><span>Subtotal</span><b>${money(t.sub)}</b></div>
-        ${t.off ? `<div class="t-row"><span class="discount">Coupon ${order.coupon}</span><b class="discount">− ${money(t.off)}</b></div>` : ''}
-        <div class="t-row total"><span>Total paid</span><b>${money(t.total)}</b></div>
+        <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
+        ${t.off ? `<div class="t-row"><span class="discount">Coupon ${order.coupon}</span><b class="discount">− ${amt(t.off)}</b></div>` : ''}
+        <div class="t-row total"><span>Total paid</span><b>${amt(t.total)}</b></div>
         <a class="btn btn-ghost btn-block" href="#/" style="margin-top:12px">Continue shopping</a>
         <a class="btn btn-outline btn-block" href="#/account?tab=orders" style="margin-top:9px">View my orders</a>
       </aside>
@@ -585,12 +585,12 @@ function bindVouchers(){ /* handled by delegated actions */ }
 function orderPayInstructions(order){
   const t = order.totals;
   switch(order.payment){
-    case 'jazzcash': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('phone',15)} JazzCash</div>Send <b>${money(t.total)}</b> to the JazzCash merchant shown below, then share the transaction ID.<dl><dt>Merchant</dt><dd>CodesDukaan</dd><dt>Account</dt><dd>03${SITE.phoneRaw.slice(3)}</dd><dt>Amount</dt><dd>${money(t.total)}</dd></dl></div>`;
-    case 'easypaisa': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('phone',15)} EasyPaisa</div>Send <b>${money(t.total)}</b> and share the transaction ID.<dl><dt>Account title</dt><dd>DICE GAMES</dd><dt>Number</dt><dd>03${SITE.phoneRaw.slice(3)}</dd><dt>Amount</dt><dd>${money(t.total)}</dd></dl></div>`;
-    case 'nayapay': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('wallet',15)} NayaPay</div>Open NayaPay → Merchants → search <b>CodesDukaan</b> → pay <b>${money(t.total)}</b> and add order <b>${order.id}</b> in the note.</div>`;
-    case 'bank': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('wallet',15)} Bank transfer / Raast</div>Transfer <b>${money(t.total)}</b> to:<dl><dt>Title</dt><dd>DICE GAMES</dd><dt>UBL</dt><dd>PK77UNIL0109000324303092</dd><dt>Raast</dt><dd>03247666222</dd><dt>IBAN (Raast)</dt><dd>PK03ALFH0303001007274922</dd></dl></div>`;
-    case 'raast': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('wallet',15)} Raast QR</div>Scan the Raast QR in your banking app and send <b>${money(t.total)}</b> to Raast ID <b>03247666222</b> (DICE GAMES).</div>`;
-    case 'card': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('lock',15)} Card payment</div>In the live store you'd be redirected to the secure card page now for <b>${money(t.total)}</b>. This demo ends the flow here.</div>`;
+    case 'jazzcash': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('phone',15)} JazzCash</div>Send <b>${amt(t.total)}</b> to the JazzCash merchant shown below, then share the transaction ID.<dl><dt>Merchant</dt><dd>CodesDukaan</dd><dt>Account</dt><dd>03${SITE.phoneRaw.slice(3)}</dd><dt>Amount</dt><dd>${amt(t.total)}</dd></dl></div>`;
+    case 'easypaisa': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('phone',15)} EasyPaisa</div>Send <b>${amt(t.total)}</b> and share the transaction ID.<dl><dt>Account title</dt><dd>DICE GAMES</dd><dt>Number</dt><dd>03${SITE.phoneRaw.slice(3)}</dd><dt>Amount</dt><dd>${amt(t.total)}</dd></dl></div>`;
+    case 'nayapay': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('wallet',15)} NayaPay</div>Open NayaPay → Merchants → search <b>CodesDukaan</b> → pay <b>${amt(t.total)}</b> and add order <b>${order.id}</b> in the note.</div>`;
+    case 'bank': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('wallet',15)} Bank transfer / Raast</div>Transfer <b>${amt(t.total)}</b> to:<dl><dt>Title</dt><dd>DICE GAMES</dd><dt>UBL</dt><dd>PK77UNIL0109000324303092</dd><dt>Raast</dt><dd>03247666222</dd><dt>IBAN (Raast)</dt><dd>PK03ALFH0303001007274922</dd></dl></div>`;
+    case 'raast': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('wallet',15)} Raast QR</div>Scan the Raast QR in your banking app and send <b>${amt(t.total)}</b> to Raast ID <b>03247666222</b> (DICE GAMES).</div>`;
+    case 'card': return `<div class="pay-panel" style="margin-top:12px"><div class="pp-title">${IC('lock',15)} Card payment</div>In the live store you'd be redirected to the secure card page now for <b>${amt(t.total)}</b>. This demo ends the flow here.</div>`;
   }
   return '';
 }
@@ -640,7 +640,7 @@ function accOrders(){
   return `<h3>Orders</h3>${S.orders.map(o => `<div class="order-row">
     <div><div class="or-id">${o.id}</div><div class="or-info">${new Date(o.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · ${o.items.length} item${o.items.length===1?'':'s'} · ${esc(o.paymentName)}</div></div>
     <span class="chip chip-warn">${esc(o.status)}</span>
-    <div class="or-total">${money(o.totals.total)}</div>
+    <div class="or-total">${amt(o.totals.total)}</div>
     <a href="#/order/${o.id}">View order →</a>
   </div>`).join('')}`;
 }

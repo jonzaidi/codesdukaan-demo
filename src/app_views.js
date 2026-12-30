@@ -5,12 +5,34 @@ function money(n){
   if (CUR === 'USD') return '$' + (n / rateUSD()).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   return fmtPKR(n);
 }
+/* In-place price update: wraps a single price in <span class="amt" data-amt="n">.
+   refreshPrices() re-formats every such span without a full page re-render. */
+function amt(n){
+  return `<span class="amt" data-amt="${n}">${money(n)}</span>`;
+}
+function refreshPrices(){
+  const nodes = document.querySelectorAll('.amt');
+  nodes.forEach(el => {
+    const n = parseFloat(el.dataset.amt);
+    if (!isFinite(n)) return;
+    el.textContent = CUR === 'USD' ? '$' + (n / rateUSD()).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : fmtPKR(n);
+  });
+}
 function setCur(c){
   if (c === CUR) return;
   const old = document.querySelector('.cur-switch .cur-opt[aria-pressed="true"]');
   const fromL = old ? old.offsetLeft : null;
   const fromW = old ? old.offsetWidth : null;
-  CUR = c; render();
+  CUR = c;
+  // swap the active option + aria in place (no full page re-render)
+  document.querySelectorAll('.cur-switch .cur-opt').forEach(b => {
+    const on = b.dataset.cur === c;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  // ajax-style price swap: only the price spans reload
+  refreshPrices();
+  refreshSuggest();
   if (fromL !== null){
     const pill = document.querySelector('.cur-pill');
     const active = document.querySelector('.cur-opt[aria-pressed="true"]');
@@ -127,7 +149,7 @@ function refreshSuggest(){
   if (!HDR.q.trim()){ ul.hidden = true; return; }
   ul.hidden = false;
   let html = cats.map(c => `<li><a class="s-item" data-act="go" href="#/category/${c.slug}"><span style="width:42px;height:42px;border-radius:var(--radius-sm);background:var(--raised);display:grid;place-items:center;color:var(--brand)">${IC('package',19)}</span><span><span class="t">${esc(c.name)}</span><br><span class="p">Category</span></span></a></li>`).join('');
-  html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · ${esc(listPriceText(p))}</span></span></a></li>`).join('');
+  html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · ${esc(listPriceText(p, true))}</span></span></a></li>`).join('');
   if (!html) html = `<li class="s-empty">No matches for “${esc(HDR.q)}” — try “PSN”, “Steam” or “Robux”.</li>`;
   ul.innerHTML = html;
 }
@@ -203,12 +225,12 @@ function dealCard(d, idx){
     <div class="d-body">
       <div class="d-top">
         <span class="d-eyebrow">${esc(p.region)} · ${esc(p.platform)}</span>
-        <span class="save">SAVE ${fmtPKR(save)}</span>
+        <span class="save">SAVE ${amt(save)}</span>
       </div>
       <h4><a href="#/product/${p.id}">${esc(VLABEL(p, v))}</a></h4>
       <div class="d-sub">${esc(p.name)}</div>
       <div class="d-rate">${stars(5,12)} ${p.rc ? `<span>${p.rc} reviews</span>` : '<span>No reviews yet</span>'}</div>
-      <div class="d-price"><b>${money(d.sale)}</b> <s>${money(v.p)}</s></div>
+      <div class="d-price"><b>${amt(d.sale)}</b> <s>${amt(v.p)}</s></div>
       <div class="d-foot">
         <div class="countdown">
           <span class="cd-lbl">${IC('clock',13)} Ends in</span>
@@ -326,12 +348,12 @@ function pcard(p){
     const showSale = fromSale != null && fromSale < (info ? info.min : p.min);
     if (p.min === p.max) {
       return showSale
-        ? `<div class="p-price"><b>${money(fromSale)}</b><s class="was">${money(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
-        : `<div class="p-price"><b>${money(p.min)}</b></div>`;
+        ? `<div class="p-price"><b>${amt(fromSale)}</b><s class="was">${amt(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
+        : `<div class="p-price"><b>${amt(p.min)}</b></div>`;
     }
     return showSale
-      ? `<div class="p-price"><span class="from">From</span><b>${money(fromSale)}</b><s class="was">${money(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
-      : `<div class="p-price"><span class="from">From</span><b>${money(p.min)}</b><span class="to">– ${money(p.max)}</span></div>`;
+      ? `<div class="p-price"><span class="from">From</span><b>${amt(fromSale)}</b><s class="was">${amt(p.min)}</s>${saleChip(p.min - fromSale)}</div>`
+      : `<div class="p-price"><span class="from">From</span><b>${amt(p.min)}</b><span class="to">– ${amt(p.max)}</span></div>`;
   })();
   return `<article class="pcard reveal" data-name="${esc(p.name.toLowerCase())}">
     <a class="p-img" href="#/product/${p.id}">
@@ -518,8 +540,8 @@ function viewProduct(m){
 }
 function denomPriceHTML(p, v){
   const sp = saleFor(p, v);
-  if (sp == null) return money(v.p);
-  return `<b class="sale-price">${money(sp)}</b> <s class="was">${money(v.p)}</s>`;
+  if (sp == null) return amt(v.p);
+  return `<b class="sale-price">${amt(sp)}</b> <s class="was">${amt(v.p)}</s>`;
 }
 
 const KNOWN_UNITS = new Set(['USD','EUR','GBP','AED','SAR','TRY','CAD','UC','MRH','PKR','RS','$','£','€','₹']);
@@ -567,13 +589,16 @@ function denomHTML(p, v, i){
     <span class="d-foot">${denomPriceHTML(p, v)}</span>
   </button>`;
 }
-function listPriceText(p){
+function listPriceText(p, plain=false){
   if (p.quote_only) return 'Price on request';
+  if (p.coming) return 'Coming soon';
   const info = productSale(p);
   if (info && info.fromSale != null && info.fromSale < info.min){
-    return p.min === p.max ? money(info.fromSale) : `From ${money(info.fromSale)}`;
+    if (p.min === p.max) return plain ? money(info.fromSale) : amt(info.fromSale);
+    return plain ? `From ${money(info.fromSale)}` : `From ${amt(info.fromSale)}`;
   }
-  return p.min === p.max ? money(p.min) : `From ${money(p.min)}`;
+  if (p.min === p.max) return plain ? money(p.min) : amt(p.min);
+  return plain ? `From ${money(p.min)}` : `From ${amt(p.min)}`;
 }
 function uLabel(u){
   return ({'$':'USD','£':'GBP','AED':'AED','SAR':'SAR','TL':'TRY','CA$':'CAD','UC':'UC'})[u] || u;
@@ -636,10 +661,10 @@ function buyStatusPriceHTML(p, v, qty){
   const n = qty || 1;
   const sp = saleFor(p, v);
   const unit = sp != null ? sp : v.p;
-  const chip = sp != null ? `<span class="save-chip">SAVE ${fmtPKR(v.p - sp)}</span>` : '';
-  const was = sp != null ? `<s class="was">${money(v.p * n)}</s>` : '';
-  const qtyHtml = n > 1 ? ` <span class="muted" style="font-size:13px">(${n} × ${money(unit)}${sp != null ? ` <s class="was">${money(v.p)}</s>` : ''})</span>` : '';
-  return `<b>${money(unit * n)}</b> ${was}${chip}${qtyHtml}`;
+  const chip = sp != null ? `<span class="save-chip">SAVE ${amt(v.p - sp)}</span>` : '';
+  const was = sp != null ? `<s class="was">${amt(v.p * n)}</s>` : '';
+  const qtyHtml = n > 1 ? ` <span class="muted" style="font-size:13px">(${n} × ${amt(unit)}${sp != null ? ` <s class="was">${amt(v.p)}</s>` : ''})</span>` : '';
+  return `<b>${amt(unit * n)}</b> ${was}${chip}${qtyHtml}`;
 }
 function updateBuyPrice(p){
   const st = document.getElementById('buy-status');

@@ -518,7 +518,7 @@ function viewOrderSuccess(m){
             <dl style="margin-top:8px">
               <dt>Method</dt><dd>${esc(order.paymentName)}</dd>
               <dt>Reference</dt><dd>${esc(order.txnRef || '—')}</dd>
-              <dt>Amount</dt><dd>${money(t.total)}</dd>
+              <dt>Amount</dt><dd>${amt(t.total)}</dd>
               <dt>Approved</dt><dd>${new Date(order.approvedAt || order.paidAt || order.at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</dd>
               <dt>Status</dt><dd style="color:var(--ok)">Paid · approved · codes released</dd>
             </dl>
@@ -532,13 +532,13 @@ function viewOrderSuccess(m){
             <dl style="margin-top:8px">
               <dt>Method</dt><dd>${esc(order.paymentName)}</dd>
               <dt>Reference</dt><dd>${esc(order.txnRef || '—')}</dd>
-              <dt>Amount</dt><dd>${money(t.total)}</dd>
+              <dt>Amount</dt><dd>${amt(t.total)}</dd>
               <dt>Submitted</dt><dd>${new Date(order.proofAt || order.at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</dd>
               <dt>Status</dt><dd style="color:var(--warn)">Awaiting admin approval — keys not released yet</dd>
             </dl>
           </div>
           <p class="muted" style="font-size:13.5px;margin-top:12px">${order.payment === 'wallet'
-            ? `${money(t.total)} was deducted from your wallet and held for this order. If the order is rejected, the amount is refunded to your wallet automatically.`
+            ? `${amt(t.total)} was deducted from your wallet and held for this order. If the order is rejected, the amount is refunded to your wallet automatically.`
             : 'Our team is verifying your payment. You can speed this up by sending the payment screenshot on WhatsApp — quote your order number.'}</p>
           <div class="tag-row" style="margin-top:12px">
             <a class="btn btn-ghost" href="${SITE.waLink}?text=${encodeURIComponent('Hi CodesDukaan! Payment sent for order ' + order.id + ' — please verify.')}" target="_blank" rel="noopener">${IC('whatsapp',17)} Send proof on WhatsApp</a>
@@ -551,8 +551,8 @@ function viewOrderSuccess(m){
           <div class="pay-panel" style="margin-top:12px">
             <dl style="margin-top:8px">
               <dt>Reason</dt><dd>${esc(order.rejectReason || 'Cancelled by the store')}</dd>
-              <dt>Amount</dt><dd>${money(t.total)}</dd>
-              ${order.refunded ? `<dt>Refund</dt><dd style="color:var(--ok)">${money(t.total)} refunded to your wallet</dd>` : ''}
+              <dt>Amount</dt><dd>${amt(t.total)}</dd>
+              ${order.refunded ? `<dt>Refund</dt><dd style="color:var(--ok)">${amt(t.total)} refunded to your wallet</dd>` : ''}
               <dt>Keys</dt><dd style="color:var(--danger)">Not released</dd>
             </dl>
           </div>
@@ -569,7 +569,7 @@ function viewOrderSuccess(m){
           <select class="field" id="reserved-payment">
             <option value="">Select a method…</option>
             ${PAYMENT_METHODS.filter(x=>x.id!=='wallet').map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
-            ${S.user?`<option value="wallet">Wallet balance (${fmtPKR(walletBal())})</option>`:''}
+            ${S.user?`<option value="wallet">Wallet balance (${money(walletBal())})</option>`:''}
           </select>
           <div id="reserved-payment-error" class="err-msg" style="display:none"></div>
           <button class="btn" style="margin-top:12px" data-act="save-order-payment" data-id="${order.id}">${IC('arrowR',16)} Continue to payment</button>
@@ -592,11 +592,11 @@ function viewOrderSuccess(m){
         <div class="co-items">
           ${order.items.map(it => `<div class="co-item"><img src="${IMG[it.img]}" alt="">
             <div class="ci-b"><b>${esc(it.name)}</b><span>${esc(it.label)} × ${it.qty}</span></div>
-            <span class="ci-p">${money(it.line)}</span></div>`).join('')}
+            <span class="ci-p">${amt(it.line)}</span></div>`).join('')}
         </div>
-        <div class="t-row"><span>Subtotal</span><b>${money(t.sub)}</b></div>
-        ${t.off ? `<div class="t-row"><span class="discount">Coupon ${order.coupon}</span><b class="discount">− ${money(t.off)}</b></div>` : ''}
-        <div class="t-row total"><span>${paid ? 'Total paid' : 'Payable'}</span><b>${money(t.total)}</b></div>
+        <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
+        ${t.off ? `<div class="t-row"><span class="discount">Coupon ${order.coupon}</span><b class="discount">− ${amt(t.off)}</b></div>` : ''}
+        <div class="t-row total"><span>${paid ? 'Total paid' : 'Payable'}</span><b>${amt(t.total)}</b></div>
         <a class="btn btn-ghost btn-block" href="#/" style="margin-top:12px">Continue shopping</a>
         <a class="btn btn-outline btn-block" href="#/account?tab=orders" style="margin-top:9px">View my orders</a>
       </aside>
@@ -638,7 +638,7 @@ function voucherHTML(order, it, idx){
 /* ================= VIEW: CHECKOUT helpers (override) ================= */
 function payMethods(){
   const base = PAYMENT_METHODS.filter(m => m.id !== 'wallet');
-  if (S.user) return [{id:'wallet', name:'Wallet balance', sub:`Instant — ${fmtPKR(walletBal())} available`, badge:'₨', cls:'np'}, ...base];
+  if (S.user) return [{id:'wallet', name:'Wallet balance', sub:`Instant — ${amt(walletBal())} available`, badge:'₨', cls:'np'}, ...base];
   return base;
 }
 function payPanelHTML(id){
@@ -647,22 +647,22 @@ function payPanelHTML(id){
     const bal = walletBal();
     const short = bal < t.total;
     return `<div class="pay-panel"><div class="pp-title">${IC('wallet',16)} Wallet payment</div>
-      Pay <b>${money(t.total)}</b> from your CodesDukaan wallet (balance: <b>${fmtPKR(bal)}</b>). The amount is held immediately; licence keys are released as soon as an admin approves the order.
-      ${short ? `<div class="pp-note" style="color:var(--warn)">Insufficient balance — top up ${fmtPKR(t.total - bal)} or choose another method. <a href="#/account?tab=wallet" style="color:var(--brand);font-weight:700">Top up wallet →</a></div>` : ''}
+      Pay <b>${amt(t.total)}</b> from your CodesDukaan wallet (balance: <b>${amt(bal)}</b>). The amount is held immediately; licence keys are released as soon as an admin approves the order.
+      ${short ? `<div class="pp-note" style="color:var(--warn)">Insufficient balance — top up ${amt(t.total - bal)} or choose another method. <a href="#/account?tab=wallet" style="color:var(--brand);font-weight:700">Top up wallet →</a></div>` : ''}
       </div>`;
   }
   const m = PAYMENT_METHODS.find(x => x.id === id);
   const panel = {
-    jazzcash: `<div class="pp-title">${IC('phone',16)} JazzCash payment</div>After you press <b>Place order</b>, send <b>${money(t.total)}</b> to the JazzCash merchant account shown on your order page (Merchant: <b>CodesDukaan</b>). Send the transaction ID on WhatsApp — your code is delivered within minutes of confirmation.`,
-    easypaisa: `<div class="pp-title">${IC('phone',16)} EasyPaisa payment</div>After you press <b>Place order</b>, send <b>${money(t.total)}</b> to the EasyPaisa account shown on your order page and share the transaction ID on WhatsApp. Codes are released within minutes of confirmation.`,
-    nayapay: `<div class="pp-title">${IC('wallet',16)} NayaPay merchant payment</div>Open the NayaPay app → Merchants → search <b>CodesDukaan</b> and pay <b>${money(t.total)}</b>. Add your order number in the note. Share the receipt on WhatsApp for instant release.`,
-    bank: `<div class="pp-title">${IC('wallet',16)} Bank transfer / Raast</div>Transfer <b>${money(t.total)}</b> to:<dl>
+    jazzcash: `<div class="pp-title">${IC('phone',16)} JazzCash payment</div>After you press <b>Place order</b>, send <b>${amt(t.total)}</b> to the JazzCash merchant account shown on your order page (Merchant: <b>CodesDukaan</b>). Send the transaction ID on WhatsApp — your code is delivered within minutes of confirmation.`,
+    easypaisa: `<div class="pp-title">${IC('phone',16)} EasyPaisa payment</div>After you press <b>Place order</b>, send <b>${amt(t.total)}</b> to the EasyPaisa account shown on your order page and share the transaction ID on WhatsApp. Codes are released within minutes of confirmation.`,
+    nayapay: `<div class="pp-title">${IC('wallet',16)} NayaPay merchant payment</div>Open the NayaPay app → Merchants → search <b>CodesDukaan</b> and pay <b>${amt(t.total)}</b>. Add your order number in the note. Share the receipt on WhatsApp for instant release.`,
+    bank: `<div class="pp-title">${IC('wallet',16)} Bank transfer / Raast</div>Transfer <b>${amt(t.total)}</b> to:<dl>
       <dt>Title</dt><dd>DICE GAMES</dd>
       <dt>UBL</dt><dd>PK77UNIL0109000324303092</dd>
       <dt>Raast</dt><dd>03247666222 · PK03ALFH0303001007274922</dd>
       </dl><div class="pp-note">Share the transfer screenshot on WhatsApp (${SITE.phone}) with your order number.</div>`,
-    card: `<div class="pp-title">${IC('lock',16)} Card payment (Visa / Mastercard)</div>You'll be redirected to our secure payment page to pay <b>${money(t.total)}</b> by card. 3-D Secure is enforced by your bank; we never see or store your card details.`,
-    raast: `<div class="pp-title">${IC('wallet',16)} Raast QR</div>A Raast QR for <b>${money(t.total)}</b> will be shown on your order page. Scan with any Pakistani bank app (Raast ID: <b>03247666222</b>). Share the confirmation screenshot on WhatsApp.`,
+    card: `<div class="pp-title">${IC('lock',16)} Card payment (Visa / Mastercard)</div>You'll be redirected to our secure payment page to pay <b>${amt(t.total)}</b> by card. 3-D Secure is enforced by your bank; we never see or store your card details.`,
+    raast: `<div class="pp-title">${IC('wallet',16)} Raast QR</div>A Raast QR for <b>${amt(t.total)}</b> will be shown on your order page. Scan with any Pakistani bank app (Raast ID: <b>03247666222</b>). Share the confirmation screenshot on WhatsApp.`,
   }[id] || '';
   return `<div class="pay-panel">${panel}</div>`;
 }
@@ -697,7 +697,7 @@ function placeOrder(){
 
   const t = cartTotals();
   if (CO.pay === 'wallet' && walletBal() < t.total){
-    payErr.style.display = 'block'; payErr.textContent = `Wallet balance is ${fmtPKR(walletBal())} — top up ${fmtPKR(t.total - walletBal())} or choose another payment method.`; payErr.scrollIntoView({behavior:'smooth', block:'center'}); return;
+    payErr.style.display = 'block'; payErr.textContent = `Wallet balance is ${money(walletBal())} — top up ${money(t.total - walletBal())} or choose another payment method.`; payErr.scrollIntoView({behavior:'smooth', block:'center'}); return;
   }
   const order = {
     id: makeOrderCode(), at: Date.now(), status: 'Awaiting payment confirmation', paid: false, paidAt: null, txnRef: null,
@@ -775,7 +775,7 @@ function accDashboard(ords, codes){
   const spent = paidOrders.reduce((a, o) => a + o.totals.total, 0);
   return `<h3>Dashboard</h3>
   <div class="stat-grid">
-    <div class="stat-card"><span class="sc-ico">${IC('wallet',19)}</span><b>${fmtPKR(walletBal())}</b><span>Wallet balance</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('wallet',19)}</span><b>${amt(walletBal())}</b><span>Wallet balance</span></div>
     <div class="stat-card"><span class="sc-ico">${IC('package',19)}</span><b>${ords.length}</b><span>Orders (${pending.length} to pay · ${review.length} in review)</span></div>
     <div class="stat-card"><span class="sc-ico">${IC('ticket',19)}</span><b>${codes.length}</b><span>Codes owned</span></div>
     <div class="stat-card"><span class="sc-ico">${IC('heart',19)}</span><b>${S.wishlist.length}</b><span>Wishlist items</span></div>
@@ -795,7 +795,7 @@ function accDashboard(ords, codes){
       </div>
       ${pending.length ? `<div class="pending-note">${IC('alert',15)} You have ${pending.length} order${pending.length === 1 ? '' : 's'} awaiting payment — <a href="#/order/${pending[0].id}" style="color:var(--brand);font-weight:700">complete payment →</a></div>` : ''}
       ${review.length ? `<div class="pending-note" style="margin-top:8px">${IC('clock',15)} ${review.length} payment${review.length === 1 ? ' is' : 's are'} awaiting admin approval — keys release automatically once approved. <a href="#/order/${review[0].id}" style="color:var(--brand);font-weight:700">view →</a></div>` : ''}
-      ${spent ? `<p class="muted" style="font-size:14px;margin-top:12px">Lifetime spend: <b style="color:#ddd">${fmtPKR(spent)}</b></p>` : ''}
+      ${spent ? `<p class="muted" style="font-size:14px;margin-top:12px">Lifetime spend: <b style="color:#ddd">${amt(spent)}</b></p>` : ''}
     </div>
   </div>`;
 }
@@ -809,7 +809,7 @@ function orderRowHTML(o){
   return `<div class="order-row">
     <div><div class="or-id">${o.id}</div><div class="or-info">${todayStr(o.at)} · ${o.items.length} item${o.items.length===1?'':'s'} · ${esc(o.paymentName)}</div></div>
     ${chip}
-    <div class="or-total">${money(o.totals.total)}</div>
+    <div class="or-total">${amt(o.totals.total)}</div>
     <a href="#/order/${o.id}">View order →</a>
   </div>`;
 }
@@ -841,7 +841,7 @@ function accWallet(){
   <div class="wallet-card">
     <div class="wc-l">
       <span class="wc-lbl">${IC('wallet',16)} Available balance</span>
-      <span class="w-bal-big" id="w-bal-big">${fmtPKR(w.balance)}</span>
+      <span class="w-bal-big" id="w-bal-big">${amt(w.balance)}</span>
       <span class="wc-sub">Use your wallet at checkout for one-click payment — keys are released once an admin approves the order (held amounts are refunded if rejected).</span>
     </div>
     <div class="wc-r">
@@ -864,8 +864,8 @@ function accWallet(){
       <td style="white-space:nowrap">${timeStr(t.at)}</td>
       <td>${esc(t.desc)}</td>
       <td><span class="code-pill">${esc(t.ref || '—')}</span></td>
-      <td class="r" style="font-family:var(--ff-heading);font-weight:700;color:${t.amt >= 0 ? 'var(--ok)' : 'var(--danger)'};white-space:nowrap">${t.amt >= 0 ? '+' : '−'} ${fmtPKR(Math.abs(t.amt))}</td>
-      <td class="r" style="white-space:nowrap">${fmtPKR(t.bal)}</td>
+      <td class="r" style="font-family:var(--ff-heading);font-weight:700;color:${t.amt >= 0 ? 'var(--ok)' : 'var(--danger)'};white-space:nowrap">${t.amt >= 0 ? '+' : '−'} ${amt(Math.abs(t.amt))}</td>
+      <td class="r" style="white-space:nowrap">${amt(t.bal)}</td>
     </tr>`).join('')}</tbody>
   </table></div>` : `<p class="muted" style="margin-top:8px">No transactions yet — top up to get started.</p>`}`;
 }
@@ -936,7 +936,7 @@ function admOverview(){
   lowStockPlain.sort((a, b) => a.st.avail - b.st.avail);
   return `<h3>Overview</h3>
   <div class="stat-grid">
-    <div class="stat-card"><span class="sc-ico">${IC('coins',19)}</span><b>${fmtPKR(revenue)}</b><span>Confirmed revenue</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('coins',19)}</span><b>${amt(revenue)}</b><span>Confirmed revenue</span></div>
     <div class="stat-card"><span class="sc-ico">${IC('cart',19)}</span><b>${S.orders.length}</b><span>Orders (${review.length} awaiting approval · ${pending.length} unpaid)</span></div>
     <div class="stat-card"><span class="sc-ico">${IC('user',19)}</span><b>${(S.users || []).filter(u => u.role === 'customer').length}</b><span>Customers</span></div>
     <div class="stat-card"><span class="sc-ico">${IC('key',19)}</span><b>${ps.avail} <span style="font-size:14px;color:var(--muted)">/ ${ps.used} used</span></b><span>Licence keys in stock</span></div>
@@ -948,14 +948,14 @@ function admOverview(){
       ${S.orders.slice(0, 5).map(o => { const st = orderState(o); return `<div class="order-row">
         <div><div class="or-id">${o.id}</div><div class="or-info">${todayStr(o.at)} · ${esc(o.customer.name)} · ${esc(o.paymentName)}</div></div>
         <span class="chip ${st === 'paid' ? 'chip-ok' : st === 'rejected' ? 'chip-danger' : st === 'cancelled' ? 'chip-meta' : 'chip-warn'}">${st === 'paid' ? 'Paid' : st === 'review' ? 'Awaiting approval' : st === 'rejected' ? 'Rejected' : st === 'cancelled' ? 'Cancelled' : 'Awaiting payment'}</span>
-        <div class="or-total">${money(o.totals.total)}</div>
+        <div class="or-total">${amt(o.totals.total)}</div>
         <a href="#/order/${o.id}">Open →</a>
       </div>`; }).join('')}
     </div>
     <div>
       <h4>Health</h4>
       <div class="quick-col">
-        <div class="health-line">${IC('wallet',15)} Wallet liability: <b>${fmtPKR(walletLiab)}</b></div>
+        <div class="health-line">${IC('wallet',15)} Wallet liability: <b>${amt(walletLiab)}</b></div>
         <div class="health-line">${IC('key',15)} Keys available: <b>${ps.avail}</b> · used: <b>${ps.used}</b></div>
         <div class="health-line">${IC('tag',15)} Active coupons: <b>${Object.keys(couponsAll()).length}</b></div>
         <div class="health-line">${IC('package',15)} Products live: <b>${CATALOG().filter(p => !p.coming).length}</b> · hidden: <b>${DATA.PRODUCTS.filter(p => p.hidden).length}</b></div>
@@ -997,7 +997,7 @@ function admAnalytics(){
   const maxRev = Math.max(1, ...days.map(d => d.rev));
   const bars = days.map(d => {
     const h = Math.round(d.rev / maxRev * 100);
-    return `<div class="an-col" title="${d.label}: ${fmtPKR(d.rev)} (${d.n} order${d.n === 1 ? '' : 's'})">
+    return `<div class="an-col" title="${d.label}: ${money(d.rev)} (${d.n} order${d.n === 1 ? '' : 's'})">
       <span class="an-val">${d.rev ? '<i>' + fmtNum(Math.round(d.rev / 1000)) + 'k</i>' : ''}</span>
       <span class="an-bar" style="height:${Math.max(3, h)}%"></span>
       <span class="an-day">${d.lbl}</span>
@@ -1043,9 +1043,9 @@ function admAnalytics(){
   return `<h3>Analytics</h3>
   <p class="muted" style="font-size:14px;margin-top:-4px">Live figures from this browser's demo data — confirmed revenue only counts orders you have approved.</p>
   <div class="stat-grid">
-    <div class="stat-card"><span class="sc-ico">${IC('coins',19)}</span><b>${fmtPKR(rev)}</b><span>Confirmed revenue (all time)</span></div>
-    <div class="stat-card"><span class="sc-ico">${IC('trend',19)}</span><b>${fmtPKR(rev7)}</b><span>Last 7 days${growth === null ? '' : ` · <span style="color:${growth >= 0 ? 'var(--ok)' : 'var(--danger)'}">${growth >= 0 ? '▲' : '▼'} ${Math.abs(growth)}%</span> vs prior week`}</span></div>
-    <div class="stat-card"><span class="sc-ico">${IC('cart',19)}</span><b>${aov ? fmtPKR(aov) : '—'}</b><span>Average order value (${paid.length} paid)</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('coins',19)}</span><b>${amt(rev)}</b><span>Confirmed revenue (all time)</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('trend',19)}</span><b>${amt(rev7)}</b><span>Last 7 days${growth === null ? '' : ` · <span style="color:${growth >= 0 ? 'var(--ok)' : 'var(--danger)'}">${growth >= 0 ? '▲' : '▼'} ${Math.abs(growth)}%</span> vs prior week`}</span></div>
+    <div class="stat-card"><span class="sc-ico">${IC('cart',19)}</span><b>${aov ? amt(aov) : '—'}</b><span>Average order value (${paid.length} paid)</span></div>
     <div class="stat-card"><span class="sc-ico">${IC('shieldCheck',19)}</span><b>${conv}%</b><span>Orders approved (${paid.length}/${all.length}) · ${review.length} in queue</span></div>
   </div>
 
@@ -1053,7 +1053,7 @@ function admAnalytics(){
     <div>
       <h4>Revenue — last 14 days</h4>
       <div class="an-chart">${bars}</div>
-      <div class="an-legend"><span>${IC('trend',13)} Peak day: <b>${fmtPKR(maxRev === 1 ? 0 : maxRev)}</b></span><span>Bars show confirmed revenue per day (PKR thousands)</span></div>
+      <div class="an-legend"><span>${IC('trend',13)} Peak day: <b>${amt(maxRev === 1 ? 0 : maxRev)}</b></span><span>Bars show confirmed revenue per day (PKR thousands)</span></div>
     </div>
     <div>
       <h4>Order funnel</h4>
@@ -1063,7 +1063,7 @@ function admAnalytics(){
       <h4 style="margin-top:18px">Stock health</h4>
       <div class="quick-col">
         <div class="health-line">${IC('key',15)} Keys available: <b>${ps.avail}</b> · used: <b>${ps.used}</b></div>
-        <div class="health-line">${IC('wallet',15)} Wallet liability: <b>${fmtPKR(Object.values(S.wallets || {}).reduce((a, w) => a + (w.balance || 0), 0))}</b></div>
+        <div class="health-line">${IC('wallet',15)} Wallet liability: <b>${amt(Object.values(S.wallets || {}).reduce((a, w) => a + (w.balance || 0), 0))}</b></div>
         <div class="health-line">${IC('user',15)} Customers: <b>${(S.users || []).filter(u => u.role === 'customer').length}</b></div>
       </div>
     </div>
@@ -1073,13 +1073,13 @@ function admAnalytics(){
     <div>
       <h4>Top products by revenue</h4>
       <div class="fun-list">
-        ${top.length ? top.map(t => `<div class="fun-row"><span class="fun-lbl tp-l">${t.img ? `<img src="${IMG[t.img] || ''}" alt="">` : ''}${esc(t.name)}</span><span class="fun-bar"><i class="ok" style="width:${Math.max(4, Math.round(t.rev / topMax * 100))}%"></i></span><b>${fmtPKR(t.rev)}</b><span class="tp-u">${t.units} unit${t.units === 1 ? '' : 's'}</span></div>`).join('') : '<p class="muted">No paid orders yet.</p>'}
+        ${top.length ? top.map(t => `<div class="fun-row"><span class="fun-lbl tp-l">${t.img ? `<img src="${IMG[t.img] || ''}" alt="">` : ''}${esc(t.name)}</span><span class="fun-bar"><i class="ok" style="width:${Math.max(4, Math.round(t.rev / topMax * 100))}%"></i></span><b>${amt(t.rev)}</b><span class="tp-u">${t.units} unit${t.units === 1 ? '' : 's'}</span></div>`).join('') : '<p class="muted">No paid orders yet.</p>'}
       </div>
     </div>
     <div>
       <h4>Payment methods</h4>
       <div class="fun-list">
-        ${payRows.length ? payRows.map(([k, val]) => `<div class="fun-row"><span class="fun-lbl">${esc(k)}</span><span class="fun-bar"><i class="warn" style="width:${Math.max(4, Math.round(val / payTotal * 100))}%"></i></span><b>${Math.round(val / payTotal * 100)}%</b><span class="tp-u">${fmtPKR(val)}</span></div>`).join('') : '<p class="muted">No paid orders yet.</p>'}
+        ${payRows.length ? payRows.map(([k, val]) => `<div class="fun-row"><span class="fun-lbl">${esc(k)}</span><span class="fun-bar"><i class="warn" style="width:${Math.max(4, Math.round(val / payTotal * 100))}%"></i></span><b>${Math.round(val / payTotal * 100)}%</b><span class="tp-u">${amt(val)}</span></div>`).join('') : '<p class="muted">No paid orders yet.</p>'}
       </div>
     </div>
   </div>
@@ -1087,7 +1087,7 @@ function admAnalytics(){
   <h4 style="margin-top:20px">Top customers</h4>
   <div style="overflow-x:auto"><table class="order-table">
     <thead><tr><th>Customer</th><th>Email</th><th class="r">Paid orders</th><th class="r">Lifetime value</th></tr></thead>
-    <tbody>${topCust.length ? topCust.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email || '—')}</td><td class="r">${c.n}</td><td class="r" style="font-family:var(--ff-heading);font-weight:700">${fmtPKR(c.rev)}</td></tr>`).join('') : `<tr><td colspan="4" class="muted">No paid orders yet.</td></tr>`}</tbody>
+    <tbody>${topCust.length ? topCust.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email || '—')}</td><td class="r">${c.n}</td><td class="r" style="font-family:var(--ff-heading);font-weight:700">${amt(c.rev)}</td></tr>`).join('') : `<tr><td colspan="4" class="muted">No paid orders yet.</td></tr>`}</tbody>
   </table></div>`;
 }
 
@@ -1106,8 +1106,8 @@ function admApprovals(){
     </div>
     <div class="appr-b">
       <div>
-        ${o.items.map(it => `<div class="appr-item"><span>${esc(it.name)} — ${esc(it.label)}${it.qty > 1 ? ' × ' + it.qty : ''}</span><b>${money(it.line)}</b></div>`).join('')}
-        <div class="appr-tot"><span>${esc(o.paymentName)}${o.txnRef ? ` · ref <span class="code-pill">${esc(o.txnRef)}</span>` : ' · no transaction ref supplied'}</span><b>${money(o.totals.total)}</b></div>
+        ${o.items.map(it => `<div class="appr-item"><span>${esc(it.name)} — ${esc(it.label)}${it.qty > 1 ? ' × ' + it.qty : ''}</span><b>${amt(it.line)}</b></div>`).join('')}
+        <div class="appr-tot"><span>${esc(o.paymentName)}${o.txnRef ? ` · ref <span class="code-pill">${esc(o.txnRef)}</span>` : ' · no transaction ref supplied'}</span><b>${amt(o.totals.total)}</b></div>
         ${o.held ? `<div class="muted" style="font-size:13px;margin-top:6px">${IC('wallet',13)} Wallet payment — amount already held. Rejecting refunds it automatically.</div>` : ''}
       </div>
       <div class="appr-acts">
@@ -1237,10 +1237,10 @@ function admProducts(){
           <td class="r" style="white-space:nowrap">${(function(){
             if (p.quote_only) return 'Quote';
             if (p.coming || !p.vars.length) return '—';
-            const lbl = p.min === p.max ? money(p.min) : money(p.min) + ' – ' + money(p.max);
+            const lbl = p.min === p.max ? amt(p.min) : amt(p.min) + ' – ' + amt(p.max);
             const sale = productSale(p);
             if (sale && sale.fromSale != null && sale.fromSale < p.min) {
-              const slbl = p.min === p.max ? money(sale.fromSale) : money(sale.fromSale) + ' – ' + money(sale.toSale);
+              const slbl = p.min === p.max ? amt(sale.fromSale) : amt(sale.fromSale) + ' – ' + amt(sale.toSale);
               return `${slbl} <s class="was" style="font-size:12px">${lbl}</s>`;
             }
             return lbl;
@@ -1488,11 +1488,11 @@ function wireSaleBlock(prefix, p){
     const pc = isPct ? Math.min(99, Math.max(1, n)) : 0;
     const sp = isPct ? Math.round(v0p * (1 - pc / 100)) : Math.round(n);
     if (sp >= v0p) {
-      box.innerHTML = `<span style="color:var(--danger)">No sale applies — ${isPct ? 'this percentage' : 'fixed price'} must land below the regular price (${fmtPKR(v0p)}).</span>`;
+      box.innerHTML = `<span style="color:var(--danger)">No sale applies — ${isPct ? 'this percentage' : 'fixed price'} must land below the regular price (${amt(v0p)}).</span>`;
       return;
     }
     const ratio = Math.round((1 - sp / v0p) * 100);
-    box.innerHTML = `<b>${fmtPKR(v0p)}</b> → <b style="color:var(--brand)">${fmtPKR(sp)}</b> <span class="save-chip">SAVE ${fmtPKR(v0p - sp)} · ${ratio}% off</span><div class="muted" style="font-size:12px;margin-top:2px">First variation example: ${esc(v0label)} · all variants get the same rule</div>`;
+    box.innerHTML = `<b>${amt(v0p)}</b> → <b style="color:var(--brand)">${amt(sp)}</b> <span class="save-chip">SAVE ${amt(v0p - sp)} · ${ratio}% off</span><div class="muted" style="font-size:12px;margin-top:2px">First variation example: ${esc(v0label)} · all variants get the same rule</div>`;
   };
   const toggle = () => { fields.style.display = on.checked ? 'flex' : 'none'; syncPreview(); };
   on.addEventListener('change', toggle);
@@ -1697,7 +1697,7 @@ function admSaveProduct(pid){
     }
     variants.push({id: vid, k, n: label, d, u, p: price, sale: saleNum !== null && isFinite(saleNum) && saleNum > 0 && saleNum < price ? Math.round(saleNum) : null});
   });
-  if (varError){ toast(varError.regular ? `Sale price for ${varError.label} must be a positive amount below the regular price (${fmtPKR(varError.regular)})` : 'Give each variation a name — it shows in the storefront and admin table', 'err'); return; }
+  if (varError){ toast(varError.regular ? `Sale price for ${varError.label} must be a positive amount below the regular price (${money(varError.regular)})` : 'Give each variation a name — it shows in the storefront and admin table', 'err'); return; }
   if (rows.length && !variants.length){ toast('No variations left — add at least one variation', 'err'); return; }
   const sig = v => JSON.stringify([v.id, v.k, v.n, v.d || '', v.u || '', v.p, v.sale ?? null]);
   const baseSig = (p.vars || []).map(sig).join('|');
@@ -1755,7 +1755,7 @@ function normalizeSale(s){
 }
 function saveSaleLabel(p){
   if (!p || !p.sale || !p.sale.on) return '';
-  return p.sale.type === 'pct' ? `${p.sale.value}% off` : `Fixed: ${fmtPKR(p.sale.value)}`;
+  return p.sale.type === 'pct' ? `${p.sale.value}% off` : `Fixed: ${money(p.sale.value)}`;
 }
 function origName(pid){ const o = origData().find(x => x.id === pid); return o ? o.name : ''; }
 function origCatSlug(pid){ const o=origData().find(x=>x.id===pid); return o?o.cat:''; }
@@ -1929,7 +1929,7 @@ function admOrders(q){
         <td><b style="font-family:var(--ff-heading);letter-spacing:.04em">${o.id}</b><div class="muted" style="font-size:12.5px">${timeStr(o.at)} · ${o.items.length} item${o.items.length===1?'':'s'}</div></td>
         <td>${esc(o.customer.name)}<div class="muted" style="font-size:12.5px">${esc(o.customer.email)}</div></td>
         <td>${esc(o.paymentName)}${o.txnRef ? `<div class="muted" style="font-size:12px">ref ${esc(o.txnRef)}</div>` : ''}</td>
-        <td class="r" style="white-space:nowrap;font-family:var(--ff-heading);font-weight:700">${money(o.totals.total)}</td>
+        <td class="r" style="white-space:nowrap;font-family:var(--ff-heading);font-weight:700">${amt(o.totals.total)}</td>
         <td>${st === 'paid' ? '<span class="chip chip-ok">Paid — released</span>' : st === 'review' ? '<span class="chip chip-warn">Awaiting approval</span>' : st === 'rejected' ? `<span class="chip chip-danger">Rejected${o.refunded ? ' · refunded' : ''}</span>` : st === 'cancelled' ? '<span class="chip chip-meta">Cancelled</span>' : '<span class="chip chip-meta">Awaiting payment</span>'}</td>
         <td class="r" style="white-space:nowrap">
           ${st === 'review' || st === 'pending' ? `<button class="btn btn-sm" data-act="adm-approve" data-id="${o.id}">${IC('checkCircle',14)} Approve</button>` : ''}
@@ -1956,7 +1956,7 @@ function admCustomers(){
           <td>${esc(u.email)}</td>
           <td>${u.role === 'admin' ? '<span class="chip chip-tag">Admin</span>' : '<span class="chip chip-meta">Customer</span>'}</td>
           <td class="r">${os}</td>
-          <td class="r" style="white-space:nowrap">${fmtPKR(w ? w.balance : 0)}</td>
+          <td class="r" style="white-space:nowrap">${amt(w ? w.balance : 0)}</td>
           <td class="r" style="white-space:nowrap">
             <input class="field wadj-inp" id="wadj-${u.id}" type="number" placeholder="± PKR" style="width:100px;display:inline-block;padding:6px 8px;font-size:13px">
             <button class="btn btn-sm btn-ghost" data-act="adm-wallet-adj" data-uid="${u.id}" title="Add or subtract from this customer's wallet">${IC('plus',13)} Apply</button>
@@ -2128,10 +2128,10 @@ document.addEventListener('click', e => {
       const u = (S.users || []).find(x => x.id === uidv);
       if (!u) break;
       const w = walletOf(uidv);
-      if (w.balance + amt < 0){ toast(`Cannot deduct more than the balance (${fmtPKR(w.balance)})`, 'err'); break; }
+      if (w.balance + amt < 0){ toast(`Cannot deduct more than the balance (${money(w.balance)})`, 'err'); break; }
       walletTxn(uidv, amt, `${amt > 0 ? 'Manual credit' : 'Manual debit'} by admin`, 'ADJ-' + Date.now().toString(36).toUpperCase());
       saveState();
-      toast(`${fmtPKR(Math.abs(amt))} ${amt > 0 ? 'credited to' : 'deducted from'} ${u.name}'s wallet`, 'ok');
+      toast(`${money(Math.abs(amt))} ${amt > 0 ? 'credited to' : 'deducted from'} ${u.name}'s wallet`, 'ok');
       render();
       break;
     }
@@ -2147,7 +2147,7 @@ document.addEventListener('click', e => {
       if (amt < 100){ toast('Minimum top-up is PKR 100', 'err'); break; }
       if (amt > 500000){ toast('Demo limit: PKR 500,000 per top-up', 'err'); break; }
       walletTxn(S.user.id, amt, `Wallet top-up via ${names[method] || method}`, 'WT-' + Date.now().toString(36).toUpperCase());
-      saveState(); toast(`${fmtPKR(amt)} added to your wallet`, 'ok'); render();
+      saveState(); toast(`${money(amt)} added to your wallet`, 'ok'); render();
       break;
     }
     /* ----- admin: settings ----- */

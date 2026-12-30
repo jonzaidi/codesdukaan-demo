@@ -197,7 +197,7 @@ function productSale(p){
   return {min, max, fromSale: sv.length ? Math.min(...sv) : null, toSale: sv.length ? Math.max(...sv) : null};
 }
 function saleChip(offPk){
-  return offPk > 0 ? `<span class="save-chip">SAVE ${fmtPKR(offPk)}</span>` : '';
+  return offPk > 0 ? `<span class="save-chip">SAVE ${amt(offPk)}</span>` : '';
 }
 
 /* ---------- money ---------- */
