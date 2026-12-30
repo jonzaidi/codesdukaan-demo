@@ -72,7 +72,7 @@ function toggleSearch(force){
   const menu = document.getElementById('cd-search'); if (!menu) return;
   const open = force === undefined ? !menu.classList.contains('open') : force;
   menu.classList.toggle('open', open);
-  const btn = menu.querySelector('.cd-search-toggle');
+  const btn = menu.querySelector('.cd-search-ico-box');
   if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close search' : 'Search products'); }
   const input = document.getElementById('h-q');
   if (open){
@@ -885,6 +885,12 @@ function addWithFeedback(el, vid, qty){
 
 /* delegated click handling (overlays + app) */
 document.addEventListener('click', e => {
+  // closed search pill: any tap on the pill (not the icon box) opens the search
+  const closedSearchForm = e.target.closest('#h-search');
+  if (closedSearchForm && !e.target.closest('.cd-search-ico-box')){
+    const menu = document.getElementById('cd-search');
+    if (menu && !menu.classList.contains('open')){ toggleSearch(true); return; }
+  }
   // qty steppers
   const dec = e.target.closest('[data-qty-dec]');
   if (dec){
