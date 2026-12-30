@@ -414,6 +414,31 @@ function viewCategory(m){
 /* ---------------- PRODUCT PAGE ---------------- */
 let PSEL = {vid: null, qty: 1, expanded: false};
 
+/* Magnetic field: pulls the button toward the cursor within a small radius. */
+function magnetButton(el){
+  if (!el) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+  el.classList.add('mag');
+  el.addEventListener('mousemove', e => {
+    if (el.disabled) return;
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const tx = Math.max(-12, Math.min(12, dx * 0.3));
+    const ty = Math.max(-12, Math.min(12, dy * 0.38));
+    el.style.transform = 'translate(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px)';
+  });
+  el.addEventListener('mouseleave', () => {
+    el.style.transform = 'translate(0px, 0px)';
+  });
+}
+function wireMagnetBuyButtons(){
+  document.querySelectorAll('[data-act="buy-now"],[data-act="add-sel"]').forEach(magnetButton);
+}
+
 function viewProduct(m){
   const p = byId(m[1]);
   if (!p) return view404();
@@ -547,6 +572,7 @@ function viewProduct(m){
       const b = e.target.closest('.denom'); if (!b || b.classList.contains('oos')) return;
       selectVariant(p, b.dataset.vid);
     });
+    wireMagnetBuyButtons();
   }};
 }
 function denomPriceHTML(p, v){
