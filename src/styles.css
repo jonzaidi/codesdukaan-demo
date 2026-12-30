@@ -107,6 +107,8 @@ ul{margin:0;padding:0;list-style:none}
 .btn-danger:hover{background:rgba(248,113,113,.12)}
 .btn-block{width:100%}
 .btn .ic{flex:0 0 auto}
+/* Magnetic field — product-page Buy Now / Add to cart (JS sets the shift, CSS sets the smooth return). */
+.btn.mag{transition:transform .42s cubic-bezier(.25,1,.48,1);will-change:transform}
 
 .chip{
   display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:var(--radius-pill);
