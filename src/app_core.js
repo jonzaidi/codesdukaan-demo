@@ -318,7 +318,8 @@ function render(skipRouteExit=false){
   const routeKey=location.hash||'#/';
   const app=document.getElementById('app');
   if(!app)return;
-  if(!skipRouteExit && LAST_RENDER_ROUTE && routeKey!==LAST_RENDER_ROUTE && app.innerHTML){
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!skipRouteExit && LAST_RENDER_ROUTE && routeKey!==LAST_RENDER_ROUTE && app.innerHTML && !reducedMotion){
     routeBarPulse();
     const token=++ROUTE_TRANSITION_TOKEN;
     app.classList.add('page-leave');
@@ -327,7 +328,7 @@ function render(skipRouteExit=false){
       app.classList.remove('page-leave');
       LAST_RENDER_ROUTE=location.hash||'#/';
       render(true);
-    },125);
+    },225);
     return;
   }
   LAST_RENDER_ROUTE=routeKey;
