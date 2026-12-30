@@ -1260,7 +1260,7 @@ function admProducts(){
   ${admCategories()}`;
 }
 function admCategories(){
- return `<section class="content-sec" style="margin-top:34px"><div class="sec-head"><h3>Categories <button class="btn btn-sm" style="margin-left:auto" data-act="adm-cat-new">${IC('plus',15)} Add category</button></h3></div><div class="pgrid">${DATA.CATS.map(c=>`<article class="pcard" style="padding:14px"><div style="display:flex;gap:12px;align-items:center">${c.image?`<img src="${imageSrc(c.image)}" style="width:56px;height:56px;object-fit:cover;border-radius:12px" alt="">`:`<span class="cd-platform-logo cd-mark-${c.slug}">${cdPlatformMark(c.slug)}</span>`}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.slug)} · ${CATALOG().filter(p=>p.cat===c.slug).length} products ${c.hidden?'· hidden':''}</div></div></div><div class="tag-row" style="margin-top:12px"><button class="btn btn-sm btn-ghost" data-act="adm-cat-edit" data-slug="${c.slug}">Edit</button><button class="btn btn-sm btn-ghost" data-act="adm-cat-hide" data-slug="${c.slug}">${c.hidden?'Show':'Hide'}</button>${c.custom?`<button class="btn btn-sm btn-ghost" data-act="adm-cat-del" data-slug="${c.slug}">Delete</button>`:''}</div></article>`).join('')}</div></section>`;
+ return `<section class="content-sec" style="margin-top:34px"><div class="sec-head"><h3>Categories <button class="btn btn-sm" style="margin-left:auto" data-act="adm-cat-new">${IC('plus',15)} Add category</button></h3></div><div class="pgrid">${DATA.CATS.map(c=>`<article class="pcard" style="padding:14px"><div style="display:flex;gap:12px;align-items:center">${c.image?`<img src="${imageSrc(c.image)}" style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius-md)" alt="">`:`<span class="cd-platform-logo cd-mark-${c.slug}">${cdPlatformMark(c.slug)}</span>`}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.slug)} · ${CATALOG().filter(p=>p.cat===c.slug).length} products ${c.hidden?'· hidden':''}</div></div></div><div class="tag-row" style="margin-top:12px"><button class="btn btn-sm btn-ghost" data-act="adm-cat-edit" data-slug="${c.slug}">Edit</button><button class="btn btn-sm btn-ghost" data-act="adm-cat-hide" data-slug="${c.slug}">${c.hidden?'Show':'Hide'}</button>${c.custom?`<button class="btn btn-sm btn-ghost" data-act="adm-cat-del" data-slug="${c.slug}">Delete</button>`:''}</div></article>`).join('')}</div></section>`;
 }
 function admOpenCategory(slug){
  const c=DATA.CATS.find(x=>x.slug===slug); const edit=!!c; const x=c||{slug:'',name:'',blurb:'',image:''};
@@ -1987,7 +1987,7 @@ function admSettings(){
       <button class="btn btn-ghost" data-act="adm-rate-reset" ${isDefault ? 'disabled style="opacity:.45"' : ''}>${IC('refresh',15)} Reset</button>
     </div>
   </div>
-  <div class="ky-row" style="margin-top:14px;gap:16px;align-items:stretch;justify-content:center;border:1px solid var(--line-soft);border-radius:12px;padding:18px;background:#160824">
+  <div class="ky-row" style="margin-top:14px;gap:16px;align-items:stretch;justify-content:center;border:1px solid var(--line-soft);border-radius:var(--radius-md);padding:18px;background:#160824">
     <b>Current effective rate</b>
     <div class="quick-col" style="margin-top:8px;gap:8px">
       <div class="health-line">${IC('globe',15)} 1 USD = <b>PKR ${fmtNum(rate)}</b> ${isDefault ? '<span class="chip chip-meta">default</span>' : '<span class="chip chip-ok">custom</span>'}</div>
