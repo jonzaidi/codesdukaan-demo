@@ -337,6 +337,17 @@ function viewHome(){
   return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,after(){cdSliderBind();}};
 }
 /* ---------------- CATEGORY ---------------- */
+let heartUid = 0;
+/* Wishlist heart: outline + a liquid wave that pours in from the bottom when the
+   button is .on (toggled on click, no re-render). */
+function heartMarkup(size=16){
+  heartUid++;
+  const id = 'heartClip-' + heartUid;
+  const d = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z';
+  const wave = 'M-2 4.5 Q0.5 3 3 4.5 T8 4.5 T13 4.5 T18 4.5 T23 4.5 T28 4.5 V27 H-2 Z';
+  return `<svg class="ic heart-svg" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="none"/><g clip-path="url(#${id})"><path class="heart-wave" d="${wave}" fill="currentColor" stroke="none"/></g></svg>`;
+}
+
 function pcard(p){
   const wish = S.wishlist.includes(p.id);
   const cat = catOf(p.cat);
@@ -360,7 +371,7 @@ function pcard(p){
       <img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy">
       <span class="p-tag">${esc(p.coming ? 'Coming soon' : p.tag)}</span>
     </a>
-    <button class="p-wish ${wish?'on':''}" data-act="wish" data-pid="${p.id}" aria-pressed="${wish}" aria-label="Wishlist — ${esc(p.name)}">${IC('heart',16)}</button>
+    <button class="p-wish ${wish?'on':''}" data-act="wish" data-pid="${p.id}" aria-pressed="${wish}" aria-label="Wishlist — ${esc(p.name)}">${heartMarkup(16)}</button>
     <a href="#/product/${p.id}"><div class="p-name">${esc(p.name)}</div></a>
     <div class="p-cat">${esc(cat ? cat.name : '')} ${p.rc ? `· ${stars(5,11)} ${p.rc}` : ''}</div>
     ${priceHTML}
