@@ -55,8 +55,9 @@ function headerHTML(){
             <button class="cd-search-toggle" type="button" data-act="toggle-search" aria-expanded="false" aria-controls="h-search" aria-label="Search products" title="Search products">${IC('search',19)}</button>
             <form class="cd-search-form" id="h-search" role="search" autocomplete="off">
               <input id="h-q" name="q" type="search" placeholder="Search gift cards, games and top-ups" value="${esc(HDR.q)}" aria-label="Search products">
-              <button type="submit" aria-label="Search">${IC('arrowR',18)}</button><ul class="suggest" id="h-suggest" hidden></ul>
+              <button type="submit" aria-label="Search">${IC('arrowR',18)}</button>
             </form>
+            <ul class="suggest" id="h-suggest" hidden></ul>
           </div>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
           <button class="cd-bag" data-act="open-cart" aria-label="Shopping bag">${IC('cart',20)}<span class="cd-bag-count" data-n="${t.n}">${t.n}</span></button>

@@ -929,11 +929,12 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 .cd-search-toggle:hover{background:rgba(182,54,242,.17);color:#fff}
 .cd-search-toggle:active{transform:scale(.92)}
 .cd-search-menu.open .cd-search-toggle{background:rgba(182,54,242,.24);color:#ffe3fb}
-.cd-search-form{position:absolute;right:-30px;top:calc(100% + 14px);width:min(360px,85vw);padding:10px;display:flex;gap:6px;background:var(--raised);border:1px solid rgba(208,176,225,.22);border-radius:var(--radius-sm);box-shadow:0 15px 30px rgba(0,0,0,.5);z-index:70;opacity:0;transform:translateY(-7px) scale(.97);visibility:hidden;pointer-events:none;transition:opacity .17s ease,transform .2s cubic-bezier(.2,.7,.2,1),visibility 0s linear .2s}
-.cd-search-menu.open .cd-search-form{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.7,.2,1),visibility 0s}
-.cd-search-form input{height:42px;border:0;outline:0;background:#0b0319;min-width:0;flex:1;padding:0 12px;border-radius:var(--radius-xs)}
-.cd-search-form button{width:42px;border-radius:var(--radius-xs);background:var(--brand);color:#fff}
-.cd-search-form .suggest{position:absolute;left:0;right:0;top:50px;background:#160a2e;border:1px solid #674083;border-radius:var(--radius-sm);max-height:380px;overflow:auto;z-index:80}
+.cd-search-form{position:absolute;right:calc(100% + 10px);top:50%;width:min(340px,calc(100vw - 32px));display:flex;gap:6px;padding:8px;background:var(--raised);border:1px solid rgba(208,176,225,.22);border-radius:var(--radius-lg);box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:70;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(20px);transition:opacity .18s ease,transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s linear .3s}
+.cd-search-menu.open .cd-search-form{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) translateX(0);transition:opacity .2s ease,transform .34s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.cd-search-form input{flex:1;min-width:0;height:40px;border:0;outline:0;background:#0b0319;padding:0 12px;border-radius:var(--radius-sm);color:#fff;font-size:15px}
+.cd-search-form button{width:42px;height:40px;border:0;border-radius:var(--radius-sm);background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.cd-search-form button:hover{background:var(--brand-hover)}
+.cd-search-menu .suggest{position:absolute;left:auto;right:calc(100% + 10px);top:calc(100% + 12px);width:min(340px,calc(100vw - 32px));background:#160a2e;border:1px solid #674083;border-radius:var(--radius-md);max-height:380px;overflow:auto;z-index:80;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 /* Reveal navigation (mobile + tablet hamburger header) ------------------
    Animated hamburger that unfolds a numbered, scrollable panel. Replaces the
    old left drawer. Keyboard-focusable, Escape-to-close, outside-click close,
