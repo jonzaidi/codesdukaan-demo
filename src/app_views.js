@@ -162,10 +162,6 @@ function footerHTML(){
 }
 
 /* ---------------- HOME ---------------- */
-function collageTiles(){
-  const picks = ['psn-usa','steam','itunes','xbox','gamepass','roblox','nintendo','googleplay','razer','epic','nso','psn-uk','nord','pubg-uid','office','windows'];
-  return picks.map((k,i) => `<div class="tile" style="--z:${[0,14,-6,20][i%4]}px"><img src="${IMG[k]}" alt="" loading="lazy"></div>`).join('');
-}
 function dealCard(d, idx){
   const p = byId(d.pid); if (!p) return '';
   const v = p.vars[d.vi]; if (!v) return '';
@@ -250,24 +246,14 @@ function cdSliderBind(){
   const img=document.querySelector('.cd-banner-img'); if(!img)return;
   const start=+img.dataset.slide||0;
   clearInterval(window.CD_SLIDER_TIMER);
-  window.CD_SLIDER_TIMER=setInterval(()=>{if(document.querySelector('.cd-banner-img'))cdSlideTo((+(document.querySelector('.cd-banner-img').dataset.slide||0))+1);else clearInterval(window.CD_SLIDER_TIMER)},6500);
+  const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) window.CD_SLIDER_TIMER=setInterval(()=>{if(document.querySelector('.cd-banner-img'))cdSlideTo((+(document.querySelector('.cd-banner-img').dataset.slide||0))+1);else clearInterval(window.CD_SLIDER_TIMER)},6500);
   cdSlideTo(start);
 }
 function viewHome(){
   const trending=['psn-usa','xbox-game-pass','itunes-usa','nintendo-eshop-usa','steam-usa','roblox-robux','pubg-uid','google-play-usa'];
   const main=`
   <main class="cd-home">
-    <section class="cd-hero"><div class="wrap">
-      <div class="cd-hero-copy">
-        <span class="cd-hero-kicker">Since 2018 · Karachi</span>
-        <h1>Gift cards & top-ups,<br>delivered instantly</h1>
-        <p>PlayStation, Xbox, Steam, iTunes, Google Play and more — sourced from authorised distributors and delivered the moment you pay.</p>
-        <div class="cd-hero-ctas">
-          <a class="cd-hero-cta" href="#/search?q=">Shop all products <span>→</span></a>
-          <button type="button" class="cd-hero-cta is-ghost" data-act="scroll-to-deals">Deals of the day</button>
-        </div>
-      </div>
-    </div></section>
     <section class="cd-banner-section"><div class="wrap">
       <div class="cd-banner-slider">
         <a class="cd-banner-link" href="#/category/playstation" aria-label="Shop gift cards"><img class="cd-banner-img" data-slide="0" src="${IMG['codesdukaan-banner']}" alt="All the gift cards at very low prices — shop now"></a>
@@ -275,7 +261,7 @@ function viewHome(){
       </div>
     </div></section>
     <section class="cd-products-section"><div class="wrap">
-      <div class="cd-section-heading"><h2>Products</h2><a href="#/search?q=" class="cd-view-all">Shop all <span>→</span></a></div>
+      <div class="cd-section-heading"><h1>Products</h1><a href="#/search?q=" class="cd-view-all">Shop all <span>→</span></a></div>
       <div class="cd-category-grid">${DATA.CATS.filter(c=>!c.hidden).map(cdCategoryTile).join('')}</div>
     </div></section>
     <section class="cd-benefits"><div class="wrap"><div class="cd-benefit-row">
@@ -284,7 +270,7 @@ function viewHome(){
       <div><span>${IC('shieldCheck',19)}</span><b>Secure Checkout</b><small>Trusted local payments</small></div>
       <div><span>${IC('headset',19)}</span><b>Real Support</b><small>Call or WhatsApp us</small></div>
     </div></div></section>
-    <section class="cd-home-section" id="cd-deals"><div class="wrap">
+    <section class="cd-home-section"><div class="wrap">
       <div class="cd-section-heading"><div><h2>Deals of the Day</h2><p>Limited-time prices on popular digital codes.</p></div><a href="#/category/playstation" class="cd-view-all">View products <span>→</span></a></div>
       <div class="deals-grid cd-deals-grid">${DATA.DEALS.slice(0,4).map((d,i)=>dealCard(d,i)).join('')}</div>
     </div></section>
@@ -294,27 +280,8 @@ function viewHome(){
     </div></section>
     <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="#/category/playstation">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
   </main>`;
-  return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,after(){countUp();cdSliderBind();}};
+  return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,after(){cdSliderBind();}};
 }
-function revCard(r){
-  const initials = r.name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
-  return `<div class="rev-card reveal">
-    <div class="rc-top">${stars(5,13)}<span class="quote">”</span></div>
-    <b>${esc(r.name)}</b><span class="when">${esc(r.ago)} · Google</span>
-    <p>${esc(r.text)}</p>
-    <span class="rc-src">${IC('shieldCheck',13)} Verified by Trustindex · Posted on Google</span>
-  </div>`;
-}
-function countUp(){
-  document.querySelectorAll('[data-count]').forEach(el => {
-    const target = +el.dataset.count, suf = el.dataset.suffix || '';
-    if (el.dataset.done) return; el.dataset.done = '1';
-    const t0 = performance.now(), dur = 1200;
-    const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US') + suf; if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-}
-
 /* ---------------- CATEGORY ---------------- */
 function pcard(p){
   const wish = S.wishlist.includes(p.id);

@@ -864,7 +864,7 @@ function accWallet(){
       <td style="white-space:nowrap">${timeStr(t.at)}</td>
       <td>${esc(t.desc)}</td>
       <td><span class="code-pill">${esc(t.ref || '—')}</span></td>
-      <td class="r" style="font-family:var(--ff-heading);font-weight:800;color:${t.amt >= 0 ? 'var(--ok)' : 'var(--danger)'};white-space:nowrap">${t.amt >= 0 ? '+' : '−'} ${fmtPKR(Math.abs(t.amt))}</td>
+      <td class="r" style="font-family:var(--ff-heading);font-weight:700;color:${t.amt >= 0 ? 'var(--ok)' : 'var(--danger)'};white-space:nowrap">${t.amt >= 0 ? '+' : '−'} ${fmtPKR(Math.abs(t.amt))}</td>
       <td class="r" style="white-space:nowrap">${fmtPKR(t.bal)}</td>
     </tr>`).join('')}</tbody>
   </table></div>` : `<p class="muted" style="margin-top:8px">No transactions yet — top up to get started.</p>`}`;
@@ -1087,7 +1087,7 @@ function admAnalytics(){
   <h4 style="margin-top:20px">Top customers</h4>
   <div style="overflow-x:auto"><table class="order-table">
     <thead><tr><th>Customer</th><th>Email</th><th class="r">Paid orders</th><th class="r">Lifetime value</th></tr></thead>
-    <tbody>${topCust.length ? topCust.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email || '—')}</td><td class="r">${c.n}</td><td class="r" style="font-family:var(--ff-heading);font-weight:800">${fmtPKR(c.rev)}</td></tr>`).join('') : `<tr><td colspan="4" class="muted">No paid orders yet.</td></tr>`}</tbody>
+    <tbody>${topCust.length ? topCust.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email || '—')}</td><td class="r">${c.n}</td><td class="r" style="font-family:var(--ff-heading);font-weight:700">${fmtPKR(c.rev)}</td></tr>`).join('') : `<tr><td colspan="4" class="muted">No paid orders yet.</td></tr>`}</tbody>
   </table></div>`;
 }
 
@@ -1929,7 +1929,7 @@ function admOrders(q){
         <td><b style="font-family:var(--ff-heading);letter-spacing:.04em">${o.id}</b><div class="muted" style="font-size:12.5px">${timeStr(o.at)} · ${o.items.length} item${o.items.length===1?'':'s'}</div></td>
         <td>${esc(o.customer.name)}<div class="muted" style="font-size:12.5px">${esc(o.customer.email)}</div></td>
         <td>${esc(o.paymentName)}${o.txnRef ? `<div class="muted" style="font-size:12px">ref ${esc(o.txnRef)}</div>` : ''}</td>
-        <td class="r" style="white-space:nowrap;font-family:var(--ff-heading);font-weight:800">${money(o.totals.total)}</td>
+        <td class="r" style="white-space:nowrap;font-family:var(--ff-heading);font-weight:700">${money(o.totals.total)}</td>
         <td>${st === 'paid' ? '<span class="chip chip-ok">Paid — released</span>' : st === 'review' ? '<span class="chip chip-warn">Awaiting approval</span>' : st === 'rejected' ? `<span class="chip chip-danger">Rejected${o.refunded ? ' · refunded' : ''}</span>` : st === 'cancelled' ? '<span class="chip chip-meta">Cancelled</span>' : '<span class="chip chip-meta">Awaiting payment</span>'}</td>
         <td class="r" style="white-space:nowrap">
           ${st === 'review' || st === 'pending' ? `<button class="btn btn-sm" data-act="adm-approve" data-id="${o.id}">${IC('checkCircle',14)} Approve</button>` : ''}

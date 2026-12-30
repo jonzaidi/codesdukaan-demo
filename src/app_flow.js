@@ -252,7 +252,7 @@ function viewCart(){
           <div class="info-cell"><span class="ic-box">${IC('shieldCheck',20)}</span><div><b>Privacy protection</b><span>Your privacy is always our top priority.</span></div></div>
         </div>
         <div class="card card-pad" style="margin-top:14px">
-          <div style="font-family:var(--ff-heading);font-weight:800;font-size:18px;text-transform:uppercase">We accept safe payments</div>
+          <div style="font-family:var(--ff-heading);font-weight:700;font-size:17.5px;letter-spacing:-.01em">We accept safe payments</div>
           <div style="margin-top:10px">${payLogos('')}</div>
         </div>
       </div>
@@ -844,11 +844,6 @@ function bindGlobal(){
     const q = hq.value.trim();
     if (q) go('/search?q=' + encodeURIComponent(q));
   });
-  document.getElementById('hero-search')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = document.getElementById('hero-q').value.trim();
-    if (q) go('/search?q=' + encodeURIComponent(q));
-  });
   document.querySelectorAll('.cur-switch [data-cur]').forEach(btn => btn.addEventListener('click', () => setCur(btn.dataset.cur)));
 }
 
@@ -976,7 +971,6 @@ document.addEventListener('click', e => {
       break;
     }
     case 'write-review': toast('Reviews open after a purchase in the live store', ''); break;
-    case 'scroll-to-deals': { const sec = document.getElementById('cd-deals'); if (sec) sec.scrollIntoView({behavior:'smooth', block:'start'}); break; }
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlays(); });
