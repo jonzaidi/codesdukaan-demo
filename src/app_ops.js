@@ -14,10 +14,10 @@ const OPS_ENDPOINTS = {
 };
 
 const OPS_STAGES = [
-  {id:'pending',  label:'Pending',     color:'#64748B'},
-  {id:'packed',   label:'Packed',      color:'#38BDF8'},
-  {id:'transit',  label:'In Transit',  color:'#A78BFA'},
-  {id:'delivered',label:'Delivered',   color:'#34D399'},
+  {id:'pending',  label:'Pending',     color:'#8F8F8F'},
+  {id:'packed',   label:'Packed',      color:'#C478FF'},
+  {id:'transit',  label:'In Transit',  color:'#B054F0'},
+  {id:'delivered',label:'Delivered',   color:'#4ADE80'},
   {id:'rto',      label:'RTO',         color:'#FBBF24'},
   {id:'failed',   label:'Failed',      color:'#FB7185'},
 ];
@@ -147,8 +147,8 @@ function opsSeries(){
 function opsPipeline(){ return OPS_MOCK.pipeline[OPS_RANGE] || OPS_MOCK.pipeline['7d']; }
 
 /* ---- svg chart: daily net revenue vs gross profit ---- */
-const OPS_COL_REV = '#A78BFA';
-const OPS_COL_PROFIT = '#34D399';
+const OPS_COL_REV = '#B054F0';
+const OPS_COL_PROFIT = '#4ADE80';
 
 function opsCompact(n){
   const a = Math.abs(n);
@@ -439,7 +439,7 @@ function opsPaymentsSection(){
     <div class="ops-card">
       <div class="ops-card-head"><h3>Payment methods</h3><span class="ops-muted">${fmtNum(pm.methods.reduce((a, m) => a + m.count, 0))} orders · ${fmtPKR(totalAmt)}</span></div>
       ${pm.methods.map(m => `<div class="ops-pay-row">
-        <div class="ops-pay-bar"><span style="width:${Math.max(4, m.pct)}%;background:${m.id === 'cod' ? '#FBBF24' : m.id === 'wallet' ? '#38BDF8' : '#A78BFA'}"></span></div>
+        <div class="ops-pay-bar"><span style="width:${Math.max(4, m.pct)}%;background:${m.id === 'cod' ? '#FBBF24' : m.id === 'wallet' ? '#C478FF' : '#B054F0'}"></span></div>
         <div class="ops-pay-main"><b>${esc(m.name)}</b><span class="ops-muted">${m.count} orders · RTO ${m.rtoPct.toFixed(1)}%</span></div>
         <div class="ops-r"><b class="ops-num">${fmtPKR(m.amount)}</b><span class="ops-muted">${m.pct}%</span></div>
       </div>`).join('')}
