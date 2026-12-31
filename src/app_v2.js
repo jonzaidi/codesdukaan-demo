@@ -889,37 +889,9 @@ function adminGate(){
 
 function viewAdmin(m, q){
   if (!S.user || S.user.role !== 'admin') return adminGate();
-  const tab = q.get('tab') || 'overview';
-  const tabs = [
-    ['overview', 'home', 'Overview'],
-    ['analytics', 'trend', 'Analytics'],
-    ['approvals', 'shieldCheck', 'Approvals'],
-    ['products', 'package', 'Products'],
-    ['keys', 'key', 'Licence keys'],
-    ['orders', 'cart', 'Orders'],
-    ['customers', 'user', 'Customers'],
-    ['coupons', 'tag', 'Coupons'],
-    ['settings', 'settings', 'Settings'],
-  ];
-  const pendN = S.orders.filter(o => orderState(o) === 'review').length;
-  const main = `
-  <div class="wrap">
-    ${crumbs([{label:'Home', href:'#/'}, {label:'Admin dashboard'}])}
-    <div class="page-head" style="padding-top:14px">
-      <div><h1 class="h-sec">Admin <span class="accent">dashboard</span></h1>
-      <p class="sec-lede">Manage products, licence keys, orders and customers — changes apply to the live demo store instantly.</p></div>
-      <a class="btn btn-ghost btn-sm" href="#/">${IC('arrowL',15)} Back to store</a>
-    </div>
-    <div class="acc-layout">
-      <nav class="acc-nav" aria-label="Admin sections">
-        ${tabs.map(([id, ico, label]) => `<a class="anav ${tab===id?'on':''}" href="#/admin?tab=${id}">${IC(ico,18)} ${label}${id === 'approvals' && pendN ? ` <span class="nav-badge">${pendN}</span>` : ''}</a>`).join('')}
-      </nav>
-      <div class="acc-panel">
-        ${tab === 'overview' ? admOverview() : tab === 'analytics' ? admAnalytics() : tab === 'approvals' ? admApprovals() : tab === 'products' ? admProducts() : tab === 'keys' ? admKeys(q) : tab === 'orders' ? admOrders(q) : tab === 'customers' ? admCustomers() : tab === 'settings' ? admSettings() : admCoupons()}
-      </div>
-    </div>
-  </div>`;
-  return {name:'admin', title:'Admin dashboard', main};
+  /* Ops dashboard (src/app_ops.js) — ops sections + store management under one shell */
+  const main = opsDashboard(q);
+  return {name:'admin', title:'Operations dashboard', main};
 }
 
 function admOverview(){
@@ -2247,9 +2219,9 @@ document.addEventListener('click', e => {
 /* ================= routes ================= */
 ROUTES.push({re: /^\/admin$/, name:'admin', fn: viewAdmin});
 
-/* start the app — after all v2 seeds, overrides and routes are registered */
-initCdParticles();
-boot();
+/* boot() moved to the end of src/app_ops.js so the ops module loads first —
+   this file registers the /admin route but must not render before app_ops.js
+   has initialised its const state (deep-linking to #/admin would hit TDZ). */
 
 // Image uploads stay local to this browser demo; downscale large uploads before persisting.
 document.addEventListener('change', async e=>{

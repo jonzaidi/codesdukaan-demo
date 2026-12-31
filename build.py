@@ -23,7 +23,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 
-JS_FILES = ['data.js', 'img_data.js', 'app_core.js', 'app_views.js', 'app_flow.js', 'app_v2.js']
+JS_FILES = ['data.js', 'img_data.js', 'app_core.js', 'app_views.js', 'app_flow.js', 'app_v2.js', 'app_ops.js']
 
 
 def read(name):
