@@ -124,6 +124,7 @@ let OPS_WATCH = OPS_MOCK.watchlist.map(w => Object.assign({}, w));
 let OPS_INVENTORY = OPS_MOCK.inventory.map(w => Object.assign({}, w));
 let OPS_REORDERED = {};
 let OPS_NAV_OPEN = false;
+let OPS_SB_COLLAPSED = (() => { try { return localStorage.getItem('cd-ops-sb-collapsed') === '1'; } catch (e) { return false; } })();
 let OPS_TAB = 'overview';                                    /* active section (set by opsShell) */
 
 /* ---- selectors — the seam where a real API swaps in (sync now) ---- */
@@ -477,11 +478,11 @@ function opsPreviewBar(){
 /* ---- sidebar ---- */
 function opsSidebar(activeTab){
   const pendN = (S.orders || []).filter(o => orderState(o) === 'review').length;
-  const go = (tab, ico, label, badge) => `<a class="ops-nav-item ${activeTab === tab ? 'ops-nav-on' : ''}" href="#/admin?tab=${tab}">${IC(ico,17)}<span>${label}</span>${badge || ''}</a>`;
+  const go = (tab, ico, label, badge) => `<a class="ops-nav-item ${activeTab === tab ? 'ops-nav-on' : ''}" href="#/admin?tab=${tab}" data-tip="${label}"${activeTab === tab ? ' aria-current="page"' : ''}>${IC(ico,19)}<span>${label}</span>${badge || ''}</a>`;
   const badge = n => n ? `<span class="ops-badge-n">${n}</span>` : '';
-  return `<aside class="ops-sb ${OPS_NAV_OPEN ? 'open' : ''}" aria-label="Operations navigation">
+  return `<aside class="ops-sb ${OPS_NAV_OPEN ? 'open' : ''}${OPS_SB_COLLAPSED ? ' collapsed' : ''}" aria-label="Operations navigation">
     <div class="ops-sb-head">
-      <a class="ops-brand" href="#/">${IC('layers',19)}<span><b>Operations</b><small>${esc(opsStore().name)}</small></span></a>
+      <a class="ops-brand" href="#/" data-tip="Operations dashboard">${IC('layers',20)}<span><b>Operations</b><small>${esc(opsStore().name)}</small></span></a>
       <button class="ops-nav-close" data-act="ops-menu-close" aria-label="Close navigation">${IC('x',16)}</button>
     </div>
     <label class="ops-field">
@@ -525,6 +526,7 @@ function opsSectionLabel(tab){
 
 function opsTopBar(tab){
   return `<div class="ops-top">
+    <button class="ops-collapse" data-act="ops-collapse" aria-label="${OPS_SB_COLLAPSED ? 'Expand navigation' : 'Collapse navigation'}" aria-expanded="${!OPS_SB_COLLAPSED}" title="${OPS_SB_COLLAPSED ? 'Expand sidebar' : 'Collapse sidebar'}">${IC('chevR',18)}</button>
     <button class="ops-menu" data-act="ops-menu" aria-label="Open navigation" aria-expanded="${OPS_NAV_OPEN}">${IC('menu',20)}</button>
     <div class="ops-top-title">
       <span class="ops-top-kicker">Operations dashboard</span>
@@ -591,7 +593,7 @@ function opsShell(q){
     };
     body = storeTabContent[tab] ? storeTabContent[tab]() : `<p class="muted">Unknown section.</p>`;
   }
-  return `<div class="ops-shell">
+  return `<div class="ops-shell${OPS_SB_COLLAPSED ? ' sb-collapsed' : ''}">
     ${opsSidebar(tab)}
     <main class="ops-main">
       ${opsTopBar(tab)}
@@ -654,7 +656,21 @@ function opsPrintModal(id){
 /* ---- actions (delegated) ---- */
 function opsAction(el, e){
   const act = el.dataset.act;
-  if (act === 'ops-menu'){ OPS_NAV_OPEN = true; opsRefresh(); }
+  if (act === 'ops-collapse'){
+    OPS_SB_COLLAPSED = !OPS_SB_COLLAPSED;
+    try { localStorage.setItem('cd-ops-sb-collapsed', OPS_SB_COLLAPSED ? '1' : '0'); } catch (e2) {}
+    const root = document.getElementById('ops-root');
+    if (root){
+      const shell = root.querySelector('.ops-shell');
+      const sb = root.querySelector('.ops-sb');
+      if (shell) shell.classList.toggle('sb-collapsed', OPS_SB_COLLAPSED);
+      if (sb) sb.classList.toggle('collapsed', OPS_SB_COLLAPSED);
+      el.setAttribute('aria-expanded', String(!OPS_SB_COLLAPSED));
+      el.setAttribute('aria-label', OPS_SB_COLLAPSED ? 'Expand navigation' : 'Collapse navigation');
+      el.setAttribute('title', OPS_SB_COLLAPSED ? 'Expand sidebar' : 'Collapse sidebar');
+    }
+  }
+  else if (act === 'ops-menu'){ OPS_NAV_OPEN = true; opsRefresh(); }
   else if (act === 'ops-menu-close'){ OPS_NAV_OPEN = false; opsRefresh(); }
   else if (act === 'ops-preview'){
     OPS_PREVIEW = el.dataset.p;
