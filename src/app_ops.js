@@ -30,9 +30,9 @@ const OPS_MOCK = {
   ],
   /* per-range KPI totals */
   summary: {
-    today: {net:184210,  marginPct:41.2, delta:6.8,  orders:47,   ordersDelta:11.2, slaBreach:3,  codPct:72, codRtoRisk:5.6, lowStock:7},
-    '7d':  {net:1084200, marginPct:39.4, delta:12.8, orders:284,  ordersDelta:4.2,  slaBreach:9,  codPct:68, codRtoRisk:4.8, lowStock:7},
-    '30d': {net:3853000, marginPct:38.1, delta:18.3, orders:1024, ordersDelta:9.6,  slaBreach:22, codPct:71, codRtoRisk:4.1, lowStock:7},
+    today: {net:184210,  marginPct:41.2, delta:6.8,  orders:47,   ordersDelta:11.2, slaBreach:3,  lowStock:7},
+    '7d':  {net:1084200, marginPct:39.4, delta:12.8, orders:284,  ordersDelta:4.2,  slaBreach:9,  lowStock:7},
+    '30d': {net:3853000, marginPct:38.1, delta:18.3, orders:1024, ordersDelta:9.6,  slaBreach:22, lowStock:7},
   },
   /* last 30 days of net revenue vs gross profit (PKR) — newest last */
   daily: [
@@ -60,22 +60,22 @@ const OPS_MOCK = {
     '7d':  [{id:'pending', n:34}, {id:'packed', n:28}, {id:'transit', n:41}, {id:'delivered', n:126}, {id:'rto', n:8}, {id:'failed', n:4}],
     '30d': [{id:'pending', n:118},{id:'packed', n:96}, {id:'transit', n:142}, {id:'delivered', n:512}, {id:'rto', n:31},{id:'failed', n:18}],
   },
-  /* live orders & COD queue — newest first */
+  /* live orders — newest first */
   orders: [
-    {id:'CD-2026-1187', name:'Ayesha Noor',   city:'Karachi',    items:2, total:6750,  pay:'COD',     method:'COD',       status:'unverified', hours:2},
-    {id:'CD-2026-1186', name:'Bilal Ahmed',   city:'Lahore',     items:1, total:3100,  pay:'COD',     method:'COD',       status:'unverified', hours:5},
-    {id:'CD-2026-1185', name:'Sara Ali',      city:'Karachi',    items:1, total:5200,  pay:'Prepaid', method:'JazzCash',  status:'ready',      hours:4},
-    {id:'CD-2026-1184', name:'Hina Tariq',    city:'Islamabad',  items:3, total:12940, pay:'Prepaid', method:'Wallet',    status:'packed',     hours:9},
-    {id:'CD-2026-1183', name:'Kamran Zia',    city:'Quetta',     items:1, total:1850,  pay:'COD',     method:'COD',       status:'unverified', hours:27},
-    {id:'CD-2026-1182', name:'Meher Fatima',  city:'Peshawar',   items:2, total:10400, pay:'Prepaid', method:'EasyPaisa', status:'transit',    hours:14},
-    {id:'CD-2026-1180', name:'Omar Farooq',   city:'Karachi',    items:1, total:6300,  pay:'Prepaid', method:'JazzCash',  status:'delivered',  hours:30},
-    {id:'CD-2026-1179', name:'Zainab Riaz',   city:'Multan',     items:2, total:9250,  pay:'COD',     method:'COD',       status:'ready',      hours:11},
-    {id:'CD-2026-1178', name:'Hammad Iqbal',  city:'Faisalabad', items:1, total:2700,  pay:'Prepaid', method:'JazzCash',  status:'failed',     hours:3},
-    {id:'CD-2026-1177', name:'Nida Hassan',   city:'Multan',     items:1, total:4450,  pay:'COD',     method:'COD',       status:'unverified', hours:34},
-    {id:'CD-2026-1176', name:'Bilal Qureshi', city:'Hyderabad',  items:3, total:14900, pay:'Prepaid', method:'Wallet',    status:'delivered',  hours:52},
-    {id:'CD-2026-1175', name:'Areeba Malik',  city:'Karachi',    items:1, total:3100,  pay:'COD',     method:'COD',       status:'ready',      hours:7},
-    {id:'CD-2026-1174', name:'Fahad Mehmood', city:'Sukkur',     items:1, total:2250,  pay:'Prepaid', method:'EasyPaisa', status:'rto',        hours:40},
-    {id:'CD-2026-1173', name:'Aliza Shah',    city:'Karachi',    items:2, total:7500,  pay:'Prepaid', method:'EasyPaisa', status:'ready',      hours:26},
+    {id:'CD-2026-1187', name:'Ayesha Noor',   city:'Karachi',    items:2, total:6750,  pay:'jazzcash', method:'JazzCash',  status:'awaiting',   hours:2},
+    {id:'CD-2026-1186', name:'Bilal Ahmed',   city:'Lahore',     items:1, total:3100,  pay:'easypaisa', method:'EasyPaisa', status:'awaiting',   hours:5},
+    {id:'CD-2026-1185', name:'Sara Ali',      city:'Karachi',    items:1, total:5200,  pay:'jazzcash', method:'JazzCash', status:'ready', hours:4},
+    {id:'CD-2026-1184', name:'Hina Tariq',    city:'Islamabad',  items:3, total:12940, pay:'wallet', method:'Wallet', status:'packed', hours:9},
+    {id:'CD-2026-1183', name:'Kamran Zia',    city:'Quetta',     items:1, total:1850,  pay:'jazzcash', method:'JazzCash',  status:'awaiting',   hours:27},
+    {id:'CD-2026-1182', name:'Meher Fatima',  city:'Peshawar',   items:2, total:10400, pay:'easypaisa', method:'EasyPaisa', status:'transit', hours:14},
+    {id:'CD-2026-1180', name:'Omar Farooq',   city:'Karachi',    items:1, total:6300,  pay:'jazzcash', method:'JazzCash', status:'delivered', hours:30},
+    {id:'CD-2026-1179', name:'Zainab Riaz',   city:'Multan',     items:2, total:9250,  pay:'easypaisa', method:'EasyPaisa', status:'ready',      hours:11},
+    {id:'CD-2026-1178', name:'Hammad Iqbal',  city:'Faisalabad', items:1, total:2700,  pay:'jazzcash', method:'JazzCash', status:'failed', hours:3},
+    {id:'CD-2026-1177', name:'Nida Hassan',   city:'Multan',     items:1, total:4450,  pay:'jazzcash', method:'JazzCash',  status:'awaiting',   hours:34},
+    {id:'CD-2026-1176', name:'Bilal Qureshi', city:'Hyderabad',  items:3, total:14900, pay:'wallet', method:'Wallet', status:'delivered', hours:52},
+    {id:'CD-2026-1175', name:'Areeba Malik',  city:'Karachi',    items:1, total:3100,  pay:'nayapay', method:'NayaPay',   status:'ready',      hours:7},
+    {id:'CD-2026-1174', name:'Fahad Mehmood', city:'Sukkur',     items:1, total:2250,  pay:'easypaisa', method:'EasyPaisa', status:'rto', hours:40},
+    {id:'CD-2026-1173', name:'Aliza Shah',    city:'Karachi',    items:2, total:7500,  pay:'easypaisa', method:'EasyPaisa', status:'ready', hours:26},
   ],
   /* inventory restock watchlist — lowest days-of-cover first */
   watchlist: [
@@ -102,12 +102,13 @@ const OPS_MOCK = {
   /* payments section */
   payments: {
     methods: [
-      {id:'cod',       name:'Cash on delivery', pct:68, amount:737300, count:118, rtoPct:4.8},
-      {id:'jazzcash',  name:'JazzCash',         pct:21, amount:228000, count:61,  rtoPct:2.1},
-      {id:'easypaisa', name:'EasyPaisa',        pct:7,  amount:76000,  count:19,  rtoPct:3.3},
-      {id:'wallet',    name:'Wallet balance',   pct:4,  amount:43400,  count:21,  rtoPct:0.9},
+      {id:'jazzcash',  name:'JazzCash',         pct:58, amount:459700, count:102, failPct:1.4},
+      {id:'easypaisa', name:'EasyPaisa',        pct:24, amount:190400, count:56,  failPct:2.1},
+      {id:'wallet',    name:'Wallet balance',   pct:9,  amount:71300,  count:33,  failPct:0.6},
+      {id:'card',      name:'Card',             pct:5,  amount:39700,  count:14,  failPct:2.7},
+      {id:'raast',     name:'Raast QR',         pct:4,  amount:31700,  count:8,   failPct:1.1},
     ],
-    risk: {rtoPct:4.8, failedToday:4},
+    risk: {failedToday:4},
   },
 };
 
@@ -228,7 +229,7 @@ function opsKPIStrip(sum){
   if (OPS_PREVIEW === 'empty') {
     return `<div class="ops-kpi-grid">${[
       ['NET REVENUE & GROSS MARGIN', 'PKR 0'], ['ORDERS & DISPATCH SLA', '0'],
-      ['COD VS PREPAID SHARE', '0%'], ['LOW-STOCK SKUS', '0'],
+      ['AVG ORDER VALUE', 'PKR 0'], ['LOW-STOCK SKUS', '0'],
     ].map(([l, v]) => `<div class="ops-kpi"><div class="ops-kpi-top"><span class="ops-kpi-label">${l}</span></div><div class="ops-kpi-value">${v}</div></div>`).join('')}</div>`;
   }
   const marginPill = `<span class="ops-pill ops-pill-neutral">GM ${sum.marginPct.toFixed(1)}%</span>`;
@@ -245,9 +246,9 @@ function opsKPIStrip(sum){
       <div class="ops-kpi-foot"><span class="ops-pill ops-pill-risk">${sum.slaBreach} breaching 24h SLA</span>${opsDeltaHTML(sum.ordersDelta, 'vs prior')}</div>
     </div>
     <div class="ops-kpi">
-      <div class="ops-kpi-top"><span class="ops-kpi-label">COD vs prepaid share</span><span class="ops-kpi-ico">${IC('wallet',17)}</span></div>
-      <div class="ops-kpi-value">${sum.codPct}% <span class="ops-kpi-value-sub">COD</span></div>
-      <div class="ops-kpi-foot"><span class="ops-pill ops-pill-neutral">${100 - sum.codPct}% prepaid</span><span class="ops-pill ops-pill-risk">RTO risk ${sum.codRtoRisk.toFixed(1)}%</span></div>
+      <div class="ops-kpi-top"><span class="ops-kpi-label">Avg order value</span><span class="ops-kpi-ico">${IC('wallet',17)}</span></div>
+      <div class="ops-kpi-value">${fmtPKR(Math.round((sum.net || 0) / Math.max(1, sum.orders || 1)))}</div>
+      <div class="ops-kpi-foot"><span class="ops-pill ops-pill-neutral">100% prepaid</span><span class="ops-pill ops-pill-up">No COD</span></div>
     </div>
     <div class="ops-kpi">
       <div class="ops-kpi-top"><span class="ops-kpi-label">Low-stock SKUs</span><span class="ops-kpi-ico">${IC('package',17)}</span></div>
@@ -302,17 +303,17 @@ function opsPipelineCard(){
   </div>`;
 }
 
-/* ---- live orders & COD queue ---- */
+/* ---- live orders ---- */
 const OPS_ORDER_FILTERS = [
   {id:'all',           label:'All'},
-  {id:'codUnverified', label:'COD unverified'},
+  {id:'awaiting',   label:'Awaiting payment'},
   {id:'readyToShip',   label:'Ready to ship'},
   {id:'paymentFailed', label:'Payment failed'},
 ];
 
 function opsOrderFilter(f){
   switch (f) {
-    case 'codUnverified': return o => o.pay === 'COD' && o.status === 'unverified';
+    case 'awaiting': return o => o.status === 'awaiting';
     case 'readyToShip':   return o => ['ready', 'packed', 'transit'].includes(o.status);
     case 'paymentFailed': return o => o.status === 'failed';
     default:              return () => true;
@@ -321,7 +322,7 @@ function opsOrderFilter(f){
 
 function opsStatusMeta(st){
   switch (st) {
-    case 'unverified': return {label:'COD verification pending', cls:'chip-warn'};
+    case 'awaiting': return {label:'Awaiting payment', cls:'chip-warn'};
     case 'ready':      return {label:'Ready to ship', cls:'chip-ok'};
     case 'packed':     return {label:'Packed', cls:'chip-info'};
     case 'transit':    return {label:'In transit', cls:'chip-violet'};
@@ -333,8 +334,7 @@ function opsStatusMeta(st){
 }
 
 function opsPaymentBadge(o){
-  const cod = o.pay === 'COD';
-  return `<span class="ops-badge ${cod ? 'ops-badge-cod' : 'ops-badge-prepaid'}">${cod ? 'COD' : 'Prepaid'} <span class="ops-badge-method">${esc(o.method)}</span></span>`;
+  return `<span class="ops-badge ops-badge-prepaid">Prepaid <span class="ops-badge-method">${esc(o.method)}</span></span>`;
 }
 
 function opsOrdersTable(){
@@ -365,7 +365,7 @@ function opsOrdersTable(){
             <td>${opsPaymentBadge(o)}</td>
             <td><span class="ops-chip ${meta.cls}">${meta.label}</span>${breach ? ` <span class="ops-chip chip-danger" title="Breaching 24h dispatch SLA">SLA ${o.hours}h</span>` : ''}</td>
             <td class="ops-r"><div class="ops-row-actions">
-              ${o.pay === 'COD' && o.status === 'unverified' ? `<button class="ops-mini ops-btn-primary" data-act="ops-verify" data-id="${o.id}" title="Mark COD verified">${IC('check',13)} Verify COD</button>` : ''}
+              ${o.status === 'awaiting' ? `<button class="ops-mini ops-btn-primary" data-act="ops-verify" data-id="${o.id}" title="Mark payment confirmed">${IC('check',13)} Confirm</button>` : ''}
               <button class="ops-mini" data-act="ops-print" data-id="${o.id}" title="Print dispatch label">${IC('download',13)} Label</button>
             </div></td>
           </tr>`; }).join('') : `<tr><td colspan="7"><div class="ops-empty-body" style="padding:18px"><b>No orders match this filter</b></div></td></tr>`}
@@ -423,12 +423,11 @@ function opsPaymentsSection(){
   const pm = OPS_MOCK.payments;
   const pendingApprovals = (S.orders || []).filter(o => orderState(o) === 'review').length;
   const totalAmt = pm.methods.reduce((a, m) => a + m.amount, 0);
-  const cod = pm.methods[0];
-  const pendingRows = OPS_ORDERS.filter(o => o.pay === 'COD' && o.status === 'unverified');
+  const pendingRows = OPS_ORDERS.filter(o => o.status === 'awaiting');
   return `<div class="ops-kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:14px">
-    <div class="ops-kpi"><div class="ops-kpi-top"><span class="ops-kpi-label">COD vs prepaid split</span></div>
-      <div class="ops-kpi-value">${cod.pct}% <span class="ops-kpi-value-sub">COD</span></div>
-      <div class="ops-kpi-foot"><span class="ops-pill ops-pill-neutral">${100 - cod.pct}% prepaid</span><span class="ops-pill ops-pill-risk">RTO risk ${pm.risk.rtoPct.toFixed(1)}%</span></div>
+    <div class="ops-kpi"><div class="ops-kpi-top"><span class="ops-kpi-label">Online payment share</span></div>
+      <div class="ops-kpi-value">100% <span class="ops-kpi-value-sub">prepaid</span></div>
+      <div class="ops-kpi-foot"><span class="ops-pill ops-pill-neutral">All orders online</span><span class="ops-pill ops-pill-up">No COD</span></div>
     </div>
     <div class="ops-kpi"><div class="ops-kpi-top"><span class="ops-kpi-label">Payment failures</span></div>
       <div class="ops-kpi-value">${pm.risk.failedToday}</div>
@@ -439,19 +438,19 @@ function opsPaymentsSection(){
     <div class="ops-card">
       <div class="ops-card-head"><h3>Payment methods</h3><span class="ops-muted">${fmtNum(pm.methods.reduce((a, m) => a + m.count, 0))} orders · ${fmtPKR(totalAmt)}</span></div>
       ${pm.methods.map(m => `<div class="ops-pay-row">
-        <div class="ops-pay-bar"><span style="width:${Math.max(4, m.pct)}%;background:${m.id === 'cod' ? '#FBBF24' : m.id === 'wallet' ? '#C478FF' : '#B054F0'}"></span></div>
-        <div class="ops-pay-main"><b>${esc(m.name)}</b><span class="ops-muted">${m.count} orders · RTO ${m.rtoPct.toFixed(1)}%</span></div>
+        <div class="ops-pay-bar"><span style="width:${Math.max(4, m.pct)}%;background:${m.id === 'wallet' ? '#C478FF' : m.id === 'raast' ? '#4ADE80' : '#B054F0'}"></span></div>
+        <div class="ops-pay-main"><b>${esc(m.name)}</b><span class="ops-muted">${m.count} orders · ${m.failPct.toFixed(1)}% failed</span></div>
         <div class="ops-r"><b class="ops-num">${fmtPKR(m.amount)}</b><span class="ops-muted">${m.pct}%</span></div>
       </div>`).join('')}
     </div>
     <div class="ops-card">
       <div class="ops-card-head"><h3>Risk &amp; approval queue</h3></div>
       <div class="ops-risk-list">
-        <div class="ops-risk-row"><span class="ops-risk-ico ops-risk-amber">${IC('alert',15)}</span><div><b>COD RTO / returns</b><span class="ops-muted">${pm.risk.rtoPct.toFixed(1)}% of paid COD orders likely to be returned</span></div><span class="ops-chip chip-warn">${pm.risk.rtoPct.toFixed(1)}%</span></div>
         <div class="ops-risk-row"><span class="ops-risk-ico ops-risk-rose">${IC('shieldAlert',15)}</span><div><b>Failed payments</b><span class="ops-muted">${pm.risk.failedToday} failed in the last 24h</span></div><span class="ops-chip chip-danger">${pm.risk.failedToday}</span></div>
+        <div class="ops-risk-row"><span class="ops-risk-ico ops-risk-amber">${IC('alert',15)}</span><div><b>Awaiting confirmations</b><span class="ops-muted">${pendingRows.length} payment${pendingRows.length === 1 ? '' : 's'} still awaiting confirmation</span></div><span class="ops-chip chip-warn">${pendingRows.length}</span></div>
         <div class="ops-risk-row"><span class="ops-risk-ico ops-risk-amber">${IC('clock',15)}</span><div><b>Approvals pending</b><span class="ops-muted">${pendingApprovals} payment${pendingApprovals === 1 ? '' : 's'} waiting for admin approval</span></div><a class="ops-mini ops-btn-primary" href="#/admin?tab=approvals">${IC('arrowR',13)} Review</a></div>
       </div>
-      <h4 class="ops-h4" style="margin-top:18px">COD verification queue</h4>
+      <h4 class="ops-h4" style="margin-top:18px">Awaiting payment confirmations</h4>
       <div class="ops-table-wrap"><table class="ops-table">
         <thead><tr><th>Order</th><th>Customer</th><th class="ops-r">Total</th><th></th></tr></thead>
         <tbody>
@@ -459,8 +458,8 @@ function opsPaymentsSection(){
             <td><span class="ops-oid">${o.id}</span><span class="ops-muted" style="display:block;font-size:12px">${o.hours}h ago</span></td>
             <td>${esc(o.name)}</td>
             <td class="ops-r"><b class="ops-num">${fmtPKR(o.total)}</b></td>
-            <td class="ops-r"><button class="ops-mini ops-btn-primary" data-act="ops-verify" data-id="${o.id}">${IC('check',13)} Verify</button></td>
-          </tr>`).join('') || `<tr><td colspan="4"><span class="ops-muted">Queue clear — nothing to verify.</span></td></tr>`}
+            <td class="ops-r"><button class="ops-mini ops-btn-primary" data-act="ops-verify" data-id="${o.id}">${IC('check',13)} Confirm</button></td>
+          </tr>`).join('') || `<tr><td colspan="4"><span class="ops-muted">Queue clear — all payments confirmed.</span></td></tr>`}
         </tbody>
       </table></div>
     </div>
@@ -548,7 +547,7 @@ function opsOverview(){
     <div class="ops-mid">${opsChartCard()}${opsPipelineCard()}</div>
     <div class="ops-bottom">
       <div class="ops-card">
-        <div class="ops-card-head"><h3>Live orders &amp; COD queue</h3><span class="ops-muted">${OPS_ORDERS.filter(o => o.pay === 'COD' && o.status === 'unverified').length} COD awaiting verification</span></div>
+        <div class="ops-card-head"><h3>Live orders</h3><span class="ops-muted">${OPS_ORDERS.filter(o => o.status === 'awaiting').length} awaiting payment confirmation</span></div>
         ${opsOrdersTable()}
       </div>
       <div class="ops-card">
@@ -645,7 +644,7 @@ function opsPrintModal(id){
       <div class="ops-print-row"><span>Customer</span><b>${esc(o.name)}</b></div>
       <div class="ops-print-row"><span>Items</span><b>${fmtNum(o.items)} item${o.items === 1 ? '' : 's'}</b></div>
       <div class="ops-print-row"><span>Total</span><b class="ops-num">${fmtPKR(o.total)}</b></div>
-      <div class="ops-print-row"><span>Payment</span><b>${o.pay === 'COD' ? 'COD' : 'Prepaid'} · ${esc(o.method)}</b></div>
+      <div class="ops-print-row"><span>Payment</span><b>Prepaid · ${esc(o.method)}</b></div>
       <div class="ops-print-row"><span>Destination</span><b>${esc(o.city)}, Pakistan</b></div>
       <div class="ops-print-row"><span>Status</span><b>${opsStatusMeta(o.status).label}</b></div>
       <div class="ops-print-row"><span>Delivered to</span><b>Customer e-mail &amp; WhatsApp</b></div>
@@ -681,7 +680,7 @@ function opsAction(el, e){
   else if (act === 'ops-filter'){ OPS_ORD_FILTER = el.dataset.f; opsRefresh(); }
   else if (act === 'ops-verify'){
     const o = OPS_ORDERS.find(x => x.id === el.dataset.id);
-    if (o){ o.status = 'ready'; toast(`COD verified — ${o.id} is ready to ship`, 'ok'); opsRefresh(); }
+    if (o){ o.status = 'ready'; toast(`Payment confirmed — ${o.id} is ready to go`, 'ok'); opsRefresh(); }
   }
   else if (act === 'ops-reorder'){ opsReorderModal(el.dataset.sku); }
   else if (act === 'ops-reorder-confirm'){

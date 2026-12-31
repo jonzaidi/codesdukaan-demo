@@ -1702,7 +1702,6 @@ button:active,.btn:active{transform:translateY(0) scale(.99)}
 .ops .ops-avatar{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(176,84,240,.16);color:#E1AFFF;border:1px solid rgba(176,84,240,.3)}
 .ops .ops-items{color:var(--o-muted);font-size:12.5px;white-space:nowrap}
 .ops .ops-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:7px;white-space:nowrap;line-height:1.5}
-.ops .ops-badge-cod{color:var(--o-amber);background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.28)}
 .ops .ops-badge-prepaid{color:var(--o-sky);background:rgba(196,120,255,.12);border:1px solid rgba(196,120,255,.28)}
 .ops .ops-badge-method{color:var(--o-muted);font-weight:600;letter-spacing:0;font-size:11px}
 .ops .ops-chip{padding:5px 10px;font-size:11.5px;border-radius:999px;line-height:1.5}
