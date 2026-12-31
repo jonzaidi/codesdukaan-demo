@@ -519,13 +519,22 @@ function opsSidebar(activeTab){
   <div class="ops-nav-backdrop ${OPS_NAV_OPEN ? 'open' : ''}" data-act="ops-menu-close"></div>`;
 }
 
-function opsTopBar(){
+function opsSectionLabel(tab){
+  return { overview:'Overview', orders:'Orders', inventory:'Inventory', payments:'Payments', products:'Products', keys:'Licence keys', approvals:'Approvals', customers:'Customers', coupons:'Coupons', analytics:'Analytics', settings:'Settings' }[tab] || 'Overview';
+}
+
+function opsTopBar(tab){
   return `<div class="ops-top">
     <button class="ops-menu" data-act="ops-menu" aria-label="Open navigation" aria-expanded="${OPS_NAV_OPEN}">${IC('menu',20)}</button>
-    <div class="ops-crumbs">${crumbs([{ label:'Home', href:'#/' }, { label:'Admin', href:'#/admin' }, { label:OPS_RANGE_LABELS[OPS_RANGE] }])}</div>
+    <div class="ops-top-title">
+      <span class="ops-top-kicker">Operations dashboard</span>
+      <b class="ops-top-h">${opsSectionLabel(tab)}</b>
+      <span class="ops-top-sub">${esc(opsStore().name)} · ${OPS_RANGE_LABELS[OPS_RANGE]}</span>
+    </div>
     <div class="ops-top-actions">
       ${opsPreviewBar()}
       <a class="ops-back" href="#/">${IC('arrowL',14)} Store</a>
+      <button class="ops-mini" data-act="logout" title="Sign out of admin">${IC('logout',13)} Sign out</button>
     </div>
   </div>`;
 }
@@ -585,7 +594,7 @@ function opsShell(q){
   return `<div class="ops-shell">
     ${opsSidebar(tab)}
     <main class="ops-main">
-      ${opsTopBar()}
+      ${opsTopBar(tab)}
       <div class="ops-content ${isOps ? 'ops-content-ops' : ''}">${isOps ? body : `<div class="acc-panel ops-acc">${body}</div>`}</div>
     </main>
   </div>`;

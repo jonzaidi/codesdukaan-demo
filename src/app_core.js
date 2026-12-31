@@ -338,7 +338,10 @@ function render(skipRouteExit=false){
   for(const r of ROUTES){const m=path.match(r.re);if(m){view=r.fn(m,q);break;}}
   if(!view)view=view404();
   app.classList.remove('page-leave');
-  app.innerHTML=view.main+(typeof footerHTML==='function'?footerHTML():'');
+  /* views can declare bare:true — no site header/footer, dashboard only */
+  const bare = !!view.bare;
+  document.body.classList.toggle('admin-mode', bare);
+  app.innerHTML = view.main + (bare ? '' : (typeof footerHTML==='function'?footerHTML():''));
   app.classList.remove('page-enter');void app.offsetWidth;app.classList.add('page-enter');
   routeBarDone();
   HDR.q='';HDR.hl=-1;
