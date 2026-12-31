@@ -1917,7 +1917,6 @@ body.admin-mode .fab{display:none !important}
 @media (max-width:1180px){.ops .ops-collapse{display:none}}
 
 /* ---- sidebar ---- */
-.ops .ops-sb{overflow:visible}
 .ops .ops-brand{max-width:180px}
 .ops .ops-brand>span,
 .ops .ops-nav-item>span,
@@ -1974,27 +1973,27 @@ body.admin-mode .fab{display:none !important}
 /* ---- focus rings ---- */
 .ops :focus-visible{outline:2px solid rgba(196,120,255,.7);outline-offset:2px;border-radius:8px}
 
-/* ---- icon-only collapsed rail ---- */
+/* ---- icon-only collapsed rail (desktop) ---- */
 @media (min-width:1181px){
   .ops .ops-shell{transition:grid-template-columns .38s cubic-bezier(.4,0,.2,1)}
   .ops .ops-shell.sb-collapsed{grid-template-columns:84px minmax(0,1fr)}
-  .ops .ops-sb{padding:12px 9px;gap:8px}
-  .ops .ops-sb-head{justify-content:center;gap:0;min-height:44px}
-  .ops .ops-brand{justify-content:center;width:100%;max-width:none}
-  .ops .ops-brand>span{max-width:0;opacity:0}
-  .ops .ops-field{max-height:0;opacity:0;gap:0;margin:0;padding:0;pointer-events:none}
-  .ops .ops-nav{gap:6px}
-  .ops .ops-nav-item{justify-content:center;padding:11px 0;gap:0}
-  .ops .ops-nav-item>span{max-width:0;opacity:0;margin-left:0}
-  .ops .ops-sb-div{padding:0 6px;margin:3px 0}
-  .ops .ops-sb-div span,.ops .ops-sb-div::before,.ops .ops-sb-div::after{display:none}
-  .ops .ops-sb-div{height:1px;background:rgba(255,255,255,.09)}
-  .ops .ops-sb-foot{padding-top:9px;justify-content:center;border-top:1px solid rgba(255,255,255,.09)}
-  .ops .ops-sync-txt{max-width:0;opacity:0;margin:0}
-  .ops .ops-badge-n{position:absolute;top:2px;right:2px;margin:0;font-size:9.5px;padding:1px 5px}
-  .ops-shell.sb-collapsed .ops-nav-item::after,
-  .ops-shell.sb-collapsed .ops-brand::after,
-  .ops-shell.sb-collapsed .ops-sb-foot::after{
+  .ops .ops-shell.sb-collapsed .ops-sb{padding:12px 9px;gap:8px;overflow:visible}
+  .ops .ops-shell.sb-collapsed .ops-sb-head{justify-content:center;gap:0;min-height:44px}
+  .ops .ops-shell.sb-collapsed .ops-brand{justify-content:center;width:100%;max-width:none}
+  .ops .ops-shell.sb-collapsed .ops-brand>span{max-width:0;opacity:0}
+  .ops .ops-shell.sb-collapsed .ops-field{max-height:0;opacity:0;gap:0;margin:0;padding:0;pointer-events:none}
+  .ops .ops-shell.sb-collapsed .ops-nav{gap:6px}
+  .ops .ops-shell.sb-collapsed .ops-nav-item{justify-content:center;padding:11px 0;gap:0}
+  .ops .ops-shell.sb-collapsed .ops-nav-item>span{max-width:0;opacity:0;margin-left:0}
+  .ops .ops-shell.sb-collapsed .ops-sb-div{padding:0 6px;margin:3px 0}
+  .ops .ops-shell.sb-collapsed .ops-sb-div span,.ops .ops-shell.sb-collapsed .ops-sb-div::before,.ops .ops-shell.sb-collapsed .ops-sb-div::after{display:none}
+  .ops .ops-shell.sb-collapsed .ops-sb-div{height:1px;background:rgba(255,255,255,.09)}
+  .ops .ops-shell.sb-collapsed .ops-sb-foot{padding-top:9px;justify-content:center;border-top:1px solid rgba(255,255,255,.09);position:relative}
+  .ops .ops-shell.sb-collapsed .ops-sync-txt{max-width:0;opacity:0;margin:0}
+  .ops .ops-shell.sb-collapsed .ops-badge-n{position:absolute;top:2px;right:2px;margin:0;font-size:9.5px;padding:1px 5px}
+  .ops .ops-shell.sb-collapsed .ops-nav-item::after,
+  .ops .ops-shell.sb-collapsed .ops-brand::after,
+  .ops .ops-shell.sb-collapsed .ops-sb-foot::after{
     content:attr(data-tip);position:absolute;left:calc(100% + 13px);top:50%;
     transform:translateY(-50%) translateX(-6px);opacity:0;pointer-events:none;z-index:90;
     background:rgba(22,22,22,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -2003,11 +2002,9 @@ body.admin-mode .fab{display:none !important}
     box-shadow:0 12px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.10);
     transition:opacity .18s ease,transform .24s cubic-bezier(.22,1,.36,1);
   }
-  .ops-shell.sb-collapsed .ops-nav-item:hover::after,
-  .ops-shell.sb-collapsed .ops-brand:hover::after,
-  .ops-shell.sb-collapsed .ops-sb-foot:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
-  .ops-shell.sb-collapsed .ops-sb-foot{position:relative}
-  .ops-shell.sb-collapsed .ops-sb{position:sticky}
+  .ops .ops-shell.sb-collapsed .ops-nav-item:hover::after,
+  .ops .ops-shell.sb-collapsed .ops-brand:hover::after,
+  .ops .ops-shell.sb-collapsed .ops-sb-foot:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
 }
 </style>
 </head>
