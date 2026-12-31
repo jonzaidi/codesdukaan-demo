@@ -884,14 +884,14 @@ function adminGate(){
       <p class="muted" style="font-size:13.5px">admin@codesdukaan.pk · admin123</p>
     </div>
   </div>`;
-  return {name:'admin', title:'Admin', main};
+  return {name:'admin', title:'Admin', main, bare:true};
 }
 
 function viewAdmin(m, q){
   if (!S.user || S.user.role !== 'admin') return adminGate();
   /* Ops dashboard (src/app_ops.js) — ops sections + store management under one shell */
   const main = opsDashboard(q);
-  return {name:'admin', title:'Operations dashboard', main};
+  return {name:'admin', title:'Operations dashboard', main, bare:true};
 }
 
 function admOverview(){
