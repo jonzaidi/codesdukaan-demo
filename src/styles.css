@@ -2134,7 +2134,8 @@ body.admin-mode .fab{display:none !important}
 .media-meta-line{font-size:11.5px;color:#c8c4d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .media-card-body .btn{font-size:12px;padding:6px 10px;width:100%;justify-content:center}
 .media-actions{margin-top:auto;padding-top:4px}
-.media-edit-preview{display:grid;place-items:center;background:#0b0712;border:1px solid var(--line-soft);border-radius:var(--radius-md);max-height:260px;overflow:hidden;margin-bottom:14px}
-.media-edit-preview img{max-width:100%;max-height:250px;object-fit:contain}
+.media-field{margin-top:12px}
+.media-edit-preview{display:grid;place-items:center;background:#0b0712;border:1px solid var(--line-soft);border-radius:var(--radius-md);max-height:220px;overflow:hidden;margin-bottom:12px}
+.media-edit-preview img{max-width:100%;max-height:208px;object-fit:contain}
 .media-edit-preview img:not([src]), .media-edit-preview img[src=""]{display:none}
 @media(max-width:700px){.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-head{flex-direction:column;align-items:stretch}.media-head .tag-row{justify-content:stretch}.media-head .btn{width:100%}}
