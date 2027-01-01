@@ -590,7 +590,7 @@ function viewOrderSuccess(m){
       <aside class="co-summary">
         <h3>Order summary</h3>
         <div class="co-items">
-          ${order.items.map(it => `<div class="co-item"><img src="${IMG[it.img]}" alt="">
+          ${order.items.map(it => `<div class="co-item"><img src="${mediaDataUrl(it.img)}" alt="">
             <div class="ci-b"><b>${esc(it.name)}</b><span>${esc(it.label)} × ${it.qty}</span></div>
             <span class="ci-p">${amt(it.line)}</span></div>`).join('')}
         </div>
@@ -610,7 +610,7 @@ function voucherHTML(order, it, idx){
     const st = orderState(order);
     const lbl = st === 'review' ? `${IC('clock',13)} Awaiting approval` : st === 'rejected' ? `${IC('x',13)} Not released` : st === 'cancelled' ? `${IC('x',13)} Cancelled` : `${IC('lock',13)} Locked until payment`;
     return `<div class="voucher locked">
-      <span class="v-img"><img src="${IMG[it.img]}" alt=""></span>
+      <span class="v-img"><img src="${mediaDataUrl(it.img)}" alt=""></span>
       <div class="v-body">
         <b>${esc(it.name)}</b>
         <div class="v-tags"><span class="chip chip-meta">${esc(it.label)}</span>${it.qty>1?`<span class="chip chip-meta">× ${it.qty}</span>`:''}</div>
@@ -620,7 +620,7 @@ function voucherHTML(order, it, idx){
     </div>`;
   }
   return `<div class="voucher">
-    <span class="v-img"><img src="${IMG[it.img]}" alt=""></span>
+    <span class="v-img"><img src="${mediaDataUrl(it.img)}" alt=""></span>
     <div class="v-body">
       <b>${esc(it.name)}</b>
       <div class="v-tags"><span class="chip chip-meta">${esc(it.region)}</span><span class="chip chip-meta">${esc(it.label)}</span>${it.qty>1?`<span class="chip chip-meta">× ${it.qty}</span>`:''}</div>
@@ -823,7 +823,7 @@ function accCodes(codes){
   return `<h3>My codes</h3>
   <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
     ${codes.map(c => `<div class="voucher">
-      <span class="v-img"><img src="${IMG[c.it.img]}" alt=""></span>
+      <span class="v-img"><img src="${mediaDataUrl(c.it.img)}" alt=""></span>
       <div class="v-body"><b>${esc(c.it.name)}</b>
         <div class="v-tags"><span class="chip chip-meta">${esc(c.it.label)}</span><span class="chip chip-meta">Order ${c.order.id}</span></div></div>
       <div class="code-box masked" data-codebox="acct-${c.order.id}-${c.i}"><code>${maskCode(c.it.code)}</code></div>
@@ -1045,7 +1045,7 @@ function admAnalytics(){
     <div>
       <h4>Top products by revenue</h4>
       <div class="fun-list">
-        ${top.length ? top.map(t => `<div class="fun-row"><span class="fun-lbl tp-l">${t.img ? `<img src="${IMG[t.img] || ''}" alt="">` : ''}${esc(t.name)}</span><span class="fun-bar"><i class="ok" style="width:${Math.max(4, Math.round(t.rev / topMax * 100))}%"></i></span><b>${amt(t.rev)}</b><span class="tp-u">${t.units} unit${t.units === 1 ? '' : 's'}</span></div>`).join('') : '<p class="muted">No paid orders yet.</p>'}
+        ${top.length ? top.map(t => `<div class="fun-row"><span class="fun-lbl tp-l">${t.img ? `<img src="${mediaDataUrl(t.img) || ''}" alt="">` : ''}${esc(t.name)}</span><span class="fun-bar"><i class="ok" style="width:${Math.max(4, Math.round(t.rev / topMax * 100))}%"></i></span><b>${amt(t.rev)}</b><span class="tp-u">${t.units} unit${t.units === 1 ? '' : 's'}</span></div>`).join('') : '<p class="muted">No paid orders yet.</p>'}
       </div>
     </div>
     <div>
@@ -1197,7 +1197,7 @@ function wireSeoBlock(prefix, p, customTitle, customDesc, customKw){
 function syncBannerPreview(){
   const sel = document.getElementById('np-img');
   const uploaded = sel && sel.dataset.uploadedImage ? sel.dataset.uploadedImage : '';
-  const url = uploaded || (sel && sel.value ? (IMG[sel.value] || '') : '');
+  const url = uploaded || (sel && sel.value ? mediaDataUrl(sel.value) : '');
   for (const id of ['np-banner-preview','np-hero-img']){
     const el = document.getElementById(id);
     if (!el) continue;
@@ -1217,10 +1217,126 @@ function saleChipFor(p, ov){
   return ` <span class="chip chip-tag" style="font-size:10.5px;padding:1px 6px">Sale · ${esc(saleParts.join(' + '))}</span>`;
 }
 /* ----- products & categories ----- */
-function imageOptions(selected){ return `<option value="">Use live product default</option>`+Object.keys(IMG).filter(k=>k!=='icon'&&k!=='logo').map(k=>`<option value="${k}" ${selected===k?'selected':''}>${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('')+(selected&&selected.startsWith('data:')?`<option value="${selected}" selected>Uploaded image</option>`:''); }
-function productImage(p){ const ov=S.padmin?.[p.id]||{}; const src=Object.prototype.hasOwnProperty.call(ov,'image')?ov.image:(p.image||p.img); return src==='__original__'?IMG[p.img]:(src&&src.startsWith('data:')?src:(IMG[src]||IMG[p.img]||'')); }
+/* ----- media library ----- */
+function addMediaItem(file, dataUrl, title, alt){
+  if (!S.media) S.media = [];
+  const name = (file && file.name) ? file.name : 'image.webp';
+  const key = 'm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const cleanTitle = (title || name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_\s]+/g, ' ').trim()) || 'Image';
+  const it = { key, name, dataUrl, title: cleanTitle, alt: (alt || '').trim(), url: null, at: new Date().toISOString() };
+  S.media.push(it);
+  saveState();
+  return it;
+}
+function mediaGridHTML(){
+  const uploaded = mediaList();
+  const builtins = Object.keys(IMG).filter(k=>k!=='icon'&&k!=='logo');
+  const cards = uploaded.map(it => {
+    const url = it.url || defaultMediaUrl(it.key);
+    return `<div class="media-card" data-media="${it.key}">
+      <div class="media-thumb"><img src="${it.dataUrl}" alt="${esc(it.alt || it.title || it.name)}" loading="lazy"><span class="media-chip media-chip-upload">Uploaded</span></div>
+      <div class="media-card-body">
+        <b class="media-name">${esc(it.title || it.name)}</b>
+        <span class="media-meta-line" title="${esc(url)}">${esc(maskUrl(url))}</span>
+        <span class="media-meta-line" title="${esc(it.alt || '')}">${it.alt ? esc(it.alt) : '<em>no alt text</em>'}</span>
+        <div class="media-actions">
+          <button class="btn btn-sm btn-ghost" data-act="media-edit" data-key="${it.key}">${IC('settings',13)} Edit</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const builtinCards = builtins.map(k => {
+    const ov = (S.mediaMeta||{})[k] || {};
+    const url = ov.url || defaultMediaUrl(k);
+    return `<div class="media-card" data-media="${k}">
+      <div class="media-thumb"><img src="${IMG[k]}" alt="${esc(ov.alt || k)}" loading="lazy"><span class="media-chip media-chip-builtin">Built-in</span></div>
+      <div class="media-card-body">
+        <b class="media-name">${esc(ov.title || k)}</b>
+        <span class="media-meta-line" title="${esc(url)}">${esc(maskUrl(url))}</span>
+        <span class="media-meta-line" title="${esc(ov.alt || '')}">${ov.alt ? esc(ov.alt) : '<em>no alt text</em>'}</span>
+        <div class="media-actions">
+          <button class="btn btn-sm btn-ghost" data-act="media-edit" data-key="${k}">${IC('settings',13)} Edit</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  return (uploaded.length + builtins.length === 0) ? `<p class="muted">No images yet — upload one above.</p>` : cards + builtinCards;
+}
+function maskUrl(u){ if (!u) return ''; if (u.length <= 46) return u; const head = u.slice(0, 26); const tail = u.slice(-14); return head + ' … ' + tail; }
+function admMedia(){
+  const n = mediaList().length;
+  return `<div class="media-page">
+    <div class="media-head">
+      <div>
+        <h3>Media library</h3>
+        <p class="sec-lede" style="margin-top:-2px">Images uploaded here are available everywhere in the store — product banners, variants, categories and the OG share card. Set <b>title</b>, <b>URL</b> and <b>alt text</b> per image — the alt text is used for SEO on the storefront.</p>
+      </div>
+      <div class="tag-row" style="margin:6px 0 0">
+        <button class="btn" data-act="media-upload-open">${IC('upload',15)} Upload images</button>
+      </div>
+    </div>
+    <div class="media-drop" data-media-drop role="button" tabindex="0" data-act="media-upload-open">${IC('upload',20)}<b>Drop images here</b><span>or click to choose files · PNG / JPG / WebP</span></div>
+    <input type="file" id="media-file-input" accept="image/*" multiple hidden aria-label="Upload images" data-image-upload="media-upload">
+    <div class="media-count"><span class="chip chip-ok">${n} uploaded</span><span class="chip chip-meta">${Object.keys(IMG).filter(k=>k!=='icon'&&k!=='logo').length} built-in</span></div>
+    <div class="media-grid">${mediaGridHTML()}</div>
+  </div>`;
+}
+function mediaEditModal(key){
+  const it = mediaItem(key);
+  const ov = (S.mediaMeta || {})[key] || {};
+  const title = it ? (it.title || it.name) : (ov.title || key);
+  const alt = it ? (it.alt || '') : (ov.alt || '');
+  const url = it ? (it.url || defaultMediaUrl(it.key)) : (ov.url || defaultMediaUrl(key));
+  const img = it ? it.dataUrl : (IMG[key] || '');
+  const isUpload = !!it;
+  return `<div class="modal-wrap show" role="dialog" aria-modal="true" aria-label="Edit media">
+    <div class="m-back" data-act="close-ov"></div>
+    <div class="modal" style="width:min(560px,100%)">
+      <button class="icon-btn modal-x" data-act="close-ov" aria-label="Close">${IC('x',16)}</button>
+      <div class="adm-modal">
+        <h3 class="adm-mtitle">${isUpload ? 'Uploaded' : 'Built-in'} image</h3>
+        <div class="media-edit-preview"><img src="${img}" alt="${esc(title)}"></div>
+        <div class="field" data-field-group="media">
+          <label class="field-label" for="media-title">Title</label>
+          <input class="field" id="media-title" value="${esc(title)}" maxlength="120" placeholder="Image title">
+        </div>
+        <div class="field" data-field-group="media">
+          <label class="field-label" for="media-url">Image URL</label>
+          <input class="field" id="media-url" value="${esc(url)}" maxlength="300" spellcheck="false" placeholder="https://…/images/img.webp">
+          <p class="muted" style="font-size:11.5px;margin:4px 0 0">Used in OG share cards, JSON-LD and copy actions.</p>
+        </div>
+        <div class="field" data-field-group="media">
+          <label class="field-label" for="media-alt">Alt text <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(SEO)</span></label>
+          <input class="field" id="media-alt" value="${esc(alt)}" maxlength="200" placeholder="What the image shows — used for search engines and screen readers">
+          <p class="muted" style="font-size:11.5px;margin:4px 0 0">Shown on the storefront for products and categories using this image.</p>
+        </div>
+        <div class="tag-row" style="margin-top:14px">
+          <button class="btn" data-act="media-save" data-key="${key}">${IC('check',15)} Save</button>
+          <button class="btn btn-ghost" data-act="media-copy" data-key="${key}">${IC('copy',14)} Copy URL</button>
+          ${isUpload ? `<button class="btn btn-ghost" data-act="media-del" data-key="${key}" style="margin-left:auto;color:#ff9d9d">${IC('trash',14)} Delete</button>` : ``}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function mediaCopyUrl(key){
+  const url = mediaUrl(key) || (mediaItem(key) ? mediaItem(key).url : (S.mediaMeta?.[key]?.url) || defaultMediaUrl(key));
+  if (url){ _clip(url); toast('Image URL copied', 'ok'); }
+}
+
+function imageOptions(selected){
+  const builtins = Object.keys(IMG).filter(k=>k!=='icon'&&k!=='logo').map(k=>`<option value="${k}" ${selected===k?'selected':''}>${esc(k.replace(/^live-/,'Live site · '))}</option>`).join('');
+  const uploads = mediaList().map(it => `<option value="${it.key}" ${selected===it.key?'selected':''}>${esc(it.title || it.name || 'Uploaded image')}</option>`).join('');
+  const orphanUpload = (selected && selected.startsWith('m-') && !mediaList().some(x => x.key === selected)) ? `<option value="${esc(selected)}" selected>Deleted image (${esc(selected)})</option>` : '';
+  return [`<option value="">Use live product default</option>`,
+    uploads ? `<optgroup label="Media library · Uploaded">${uploads}</optgroup>` : '',
+    builtins ? `<optgroup label="Built-in artwork">${builtins}</optgroup>` : '',
+    (selected && selected.startsWith('data:')) ? `<option value="${esc(selected)}" selected>Uploaded image</option>` : '',
+    orphanUpload].join('');
+}
+function productImage(p){ const ov=S.padmin?.[p.id]||{}; const src=Object.prototype.hasOwnProperty.call(ov,'image')?ov.image:(p.image||p.img); return src==='__original__'?mediaDataUrl(p.img):(src?mediaDataUrl(src):(mediaDataUrl(p.img)||'')); }
 function vImage(p,v){ return (S.padmin?.[p.id]?.vimages||{})[v.id]||p.vimages?.[v.id]||''; }
-function imageSrc(src,p){ return src?(src.startsWith('data:')?src:(IMG[src]||IMG[p?.img]||'')):productImage(p); }
+function imageSrc(src,p){ return src?mediaDataUrl(src):productImage(p); }
 function admProducts(){
   const prods = DATA.PRODUCTS;
   return `<h3>Products <button class="btn btn-sm" style="margin-left:auto" data-act="adm-np-open">${IC('plus',15)} Add product</button></h3>
@@ -1729,7 +1845,7 @@ function syncNewVarCount(){
 }
 function syncBannerSide(){
   const sel = document.getElementById('np-img');
-  const url = sel ? (sel.dataset.uploadedImage || (sel.value && sel.value !== '__original__' ? (IMG[sel.value] || '') : '')) : '';
+  const url = sel ? (sel.dataset.uploadedImage ? mediaDataUrl(sel.dataset.uploadedImage) : (sel.value && sel.value !== '__original__' ? mediaDataUrl(sel.value) : '')) : '';
   const hero = document.getElementById('np-hero-img');
   if (hero){ hero.src = url; hero.style.display = url ? 'block' : 'none'; }
 }
@@ -1895,7 +2011,6 @@ function admCreateProduct(){
   const tag = document.getElementById('np-tag').value.trim() || 'TOP-UP';
   const blurb = document.getElementById('np-blurb').value.trim();
   const img = document.getElementById('np-img').value;
-  const uploaded = document.getElementById('np-img').dataset.uploadedImage || '';
   if (!name){ toast('Enter a product name', 'err'); return; }
   const id = 'cx-' + Date.now().toString(36);
   const rows = [...document.querySelectorAll('#np-rows .vrow')];
@@ -1927,7 +2042,7 @@ function admCreateProduct(){
   if (npAlt) seo.alt = npAlt;
   if (document.getElementById('np-noindex')?.checked) seo.noindex = true;
   const prod = {
-    id, cat, name, img, image: uploaded, tag, platform, region,
+    id, cat, name, img, image: img, tag, platform, region,
     region_note: 'Region cannot be changed after purchase.',
     blurb: blurb || `${name} — added from the admin dashboard.`,
     rating: 5.0, rc: 0, vars,
@@ -2360,7 +2475,7 @@ function updateSeoPreview(){
   const prev = document.getElementById('seo-tpl-preview');
   if (prev) prev.innerHTML = `<span style="opacity:.65">Example:</span> <b>${esc(tplTitle(tpl, { title: 'Valorant Points in Pakistan', store }))}</b>`;
   const imgKey = (document.getElementById('seo-og-image')?.value || '').trim();
-  const img = imgKey ? (IMG[imgKey] || '') : '';
+  const img = imgKey ? mediaDataUrl(imgKey) : '';
   const ogTitle = (document.getElementById('seo-og-title')?.value || '').trim() || tplTitle(tpl, { title: 'Product name', store });
   const ogDesc = (document.getElementById('seo-og-desc')?.value || '').trim() || 'Share this link and show guests a clean card in WhatsApp, Instagram and Facebook.';
   const card = document.getElementById('seo-og-preview');
@@ -2524,6 +2639,37 @@ document.addEventListener('click', e => {
       break;
     }
     /* ----- admin: products ----- */
+    case 'media-upload-open': {
+      const inp = document.getElementById('media-file-input');
+      if (inp) inp.click();
+      break;
+    }
+    case 'media-edit': ovRoot().innerHTML = mediaEditModal(el.dataset.key); break;
+    case 'media-copy': mediaCopyUrl(el.dataset.key); break;
+    case 'media-save': {
+      const key = el.dataset.key;
+      const title = (document.getElementById('media-title')?.value || '').trim();
+      const url = (document.getElementById('media-url')?.value || '').trim();
+      const alt = (document.getElementById('media-alt')?.value || '').trim();
+      if (!title){ toast('Give the image a title', 'err'); break; }
+      if (!url){ toast('Give the image a URL', 'err'); break; }
+      const it = mediaItem(key);
+      if (it){
+        it.title = title; it.url = url; it.alt = alt;
+        saveState(); toast('Image saved', 'ok'); closeOverlays(); render(); break;
+      }
+      if (!S.mediaMeta) S.mediaMeta = {};
+      if (!title && !url && !alt) delete S.mediaMeta[key];
+      else S.mediaMeta[key] = Object.fromEntries(Object.entries({ title, url, alt }).filter(([, v]) => v));
+      saveState(); toast('Image saved', 'ok'); closeOverlays(); render(); break;
+    }
+    case 'media-del': {
+      const key = el.dataset.key;
+      const before = mediaList().length;
+      S.media = mediaList().filter(x => x.key !== key);
+      if (mediaList().length !== before){ saveState(); toast('Image deleted', 'ok'); closeOverlays(); render(); }
+      break;
+    }
     case 'adm-p-edit': admOpenEdit(el.dataset.pid); break;
     case 'adm-np-open': admOpenNew(); break;
     case 'adm-cat-new': admOpenCategory(''); break;
@@ -2614,22 +2760,74 @@ ROUTES.push({re: /^\/admin$/, name:'admin', fn: viewAdmin});
    this file registers the /admin route but must not render before app_ops.js
    has initialised its const state (deep-linking to #/admin would hit TDZ). */
 
+/* ----- media drop zone (drag & drop uploads) ----- */
+document.addEventListener('dragover', e => {
+  if (document.querySelector('[data-media-drop]')) e.preventDefault();
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const zone = e.target.closest && e.target.closest('[data-media-drop]');
+  if (!zone) return;
+  e.preventDefault();
+  const inp = document.getElementById('media-file-input');
+  if (inp) inp.click();
+});
+document.addEventListener('drop', e => {
+  const zone = e.target.closest('[data-media-drop]');
+  if (!zone) return;
+  e.preventDefault();
+  const files = Array.from(e.dataTransfer && e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  const input = document.getElementById('media-file-input');
+  if (!input) return;
+  (async () => {
+    let added = 0;
+    for (const file of files){
+      try { const packed = await packImageFile(file, 800); addMediaItem(file, packed); added++; }
+      catch (err) { toast('Could not read “' + file.name + '”', 'err'); }
+    }
+    if (added) { toast(added + ' image' + (added === 1 ? '' : 's') + ' added to Media library', 'ok'); if (typeof render === 'function') render(); }
+  })();
+});
+
 // Image uploads stay local to this browser demo; downscale large uploads before persisting.
+async function packImageFile(file, maxDim){
+  const data = await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+  const img = await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data;});
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/webp', .75);
+}
 document.addEventListener('change', async e=>{
- const input=e.target.closest('[data-image-upload]'); if(!input||!input.files?.[0]) return;
- const file=input.files[0]; if(!file.type.startsWith('image/')){toast('Choose an image file','err');return;}
+ const input = e.target.closest('[data-image-upload]');
+ if (!input || !input.files || !input.files.length) return;
+ const files = Array.from(input.files);
+ const kind = input.dataset.imageUpload;
+ if (kind === 'media-upload'){
+   let added = 0;
+   for (const file of files){
+     if (!file.type.startsWith('image/')) continue;
+     try { const packed = await packImageFile(file, 800); addMediaItem(file, packed); added++; }
+     catch (err) { toast('Could not read “' + file.name + '”', 'err'); }
+   }
+   if (added) { toast(added + ' image' + (added === 1 ? '' : 's') + ' added to Media library', 'ok'); if (typeof render === 'function') render(); }
+   else toast('Could not read that image', 'err');
+   input.value = '';
+   return;
+ }
+ const file = files[0];
+ if (!file.type.startsWith('image/')){ toast('Choose an image file','err'); return; }
  try{
-  const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
-  const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data;});
-  const maxDim=input.dataset.imageUpload==='account-avatar'?320:800;
-  const scale=Math.min(1,maxDim/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-  const packed=canvas.toDataURL('image/webp',.75);
-  if(input.dataset.imageUpload==='product'){const sel=document.getElementById('pe-image'); if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
-  if(input.dataset.imageUpload==='new-product'){const sel=document.getElementById('np-img'); if(sel) sel.dataset.uploadedImage=packed; syncBannerPreview();}
-  if(input.dataset.imageUpload==='variant'){const sel=document.querySelector(`[data-vimg="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
-  if(input.dataset.imageUpload==='new-variant'){const sel=document.querySelector(`[data-nv-img="${CSS.escape(input.dataset.vid)}"]`);if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
-  if(input.dataset.imageUpload==='category'){const sel=document.getElementById('cat-image');if(sel){const o=new Option('Uploaded image',packed,true,true);sel.add(o);}}
-  if(input.dataset.imageUpload==='account-avatar'&&S.user){S.user.avatar=packed;const u=(S.users||[]).find(x=>x.id===S.user.id);if(u)u.avatar=packed;saveState();toast('Profile photo updated','ok');render();return;}
-  toast('Image ready — save to apply it','ok');
+  const packed = await packImageFile(file, kind === 'account-avatar' ? 320 : 800);
+  if(kind==='product'){const sel=document.getElementById('pe-image'); if(sel){const it=addMediaItem(file,packed); const o=new Option(it.title,it.key,true,true); sel.add(o);}}
+  if(kind==='variant'){const sel=document.querySelector(`[data-vimg="${CSS.escape(input.dataset.vid)}"]`);if(sel){const it=addMediaItem(file,packed); const o=new Option(it.title,it.key,true,true); sel.add(o);}}
+  if(kind==='new-variant'){const sel=document.querySelector(`[data-nv-img="${CSS.escape(input.dataset.vid)}"]`);if(sel){const it=addMediaItem(file,packed); const o=new Option(it.title,it.key,true,true); sel.add(o);}}
+  if(kind==='category'){const sel=document.getElementById('cat-image');if(sel){const it=addMediaItem(file,packed); const o=new Option(it.title,it.key,true,true); sel.add(o);}}
+  if(kind==='new-product'){const sel=document.getElementById('np-img'); if(sel){const it=addMediaItem(file,packed); sel.value=it.key; syncBannerPreview(); syncBannerSide();}}
+  if(kind==='account-avatar'&&S.user){S.user.avatar=packed;const u=(S.users||[]).find(x=>x.id===S.user.id);if(u)u.avatar=packed;saveState();toast('Profile photo updated','ok');render();return;}
+  toast('Image added to Media library','ok');
  }catch(err){toast('Could not read that image','err');}
 });

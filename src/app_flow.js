@@ -189,7 +189,7 @@ function cartDrawerHTML(){
   </aside>`;
 }
 function coItemHTML(l){
-  return `<div class="co-item" data-co-item="${l.vid}"><img src="${IMG[l.p.img]}" alt="">
+  return `<div class="co-item" data-co-item="${l.vid}"><img src="${mediaDataUrl(l.p.img)}" alt="">
     <div class="ci-b"><b>${esc(l.p.name)}</b><span data-co-label>${esc(VLABEL(l.p, l.v))} × ${l.qty}</span></div>
     <span class="ci-p" data-co-price>${amt(l.line)}</span></div>`;
 }
@@ -198,7 +198,7 @@ function coItemsHTML(lines){
 }
 function drawerLine(l){
   return `<div class="dl-item" data-drawer-item="${l.vid}">
-    <img src="${IMG[l.p.img]}" alt="">
+    <img src="${mediaDataUrl(l.p.img)}" alt="">
     <div class="dl-b">
       <b>${esc(l.p.name)}</b>
       <div class="dl-tags"><span class="chip chip-meta">${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
@@ -229,7 +229,7 @@ function showAddedModal(vid, qty){
         <div class="atc-left">
           <div class="atc-title"><span class="ic-box">${IC('check',15)}</span> Successfully added to your cart.</div>
           <div class="atc-prod">
-            <img src="${IMG[p.img]}" alt="">
+            <img src="${mediaDataUrl(p.img)}" alt="">
             <div class="ap-b">
               <b>${esc(p.name)}</b>
               <div class="ap-tags">
@@ -269,7 +269,7 @@ function viewCart(){
     <div class="cart-layout">
       <div>
         ${lines.map(l => `<div class="cart-item" data-cart-item="${l.vid}" style="margin-bottom:12px">
-          <a class="ci-img" href="${productHref(l.p)}"><img src="${IMG[l.p.img]}" alt=""></a>
+          <a class="ci-img" href="${productHref(l.p)}"><img src="${mediaDataUrl(l.p.img)}" alt=""></a>
           <div class="ci-body">
             <b><a href="${productHref(l.p)}">${esc(l.p.name)}</a></b>
             <div class="ci-tags"><span class="chip chip-meta">${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
@@ -366,7 +366,7 @@ function viewCheckout(){
             <tbody>
               ${lines.map(l => `<tr data-checkout-row="${l.vid}">
                 <td><div class="ot-prod">
-                  <img src="${IMG[l.p.img]}" alt="">
+                  <img src="${mediaDataUrl(l.p.img)}" alt="">
                   <div><b>${esc(l.p.name)}</b>
                     <div class="ot-tags"><span class="chip chip-meta">Region: ${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
                   </div>
@@ -557,7 +557,7 @@ function viewOrderSuccess(m){
       <aside class="co-summary">
         <h3>Order summary</h3>
         <div class="co-items">
-          ${order.items.map(it => `<div class="co-item"><img src="${IMG[it.img]}" alt="">
+          ${order.items.map(it => `<div class="co-item"><img src="${mediaDataUrl(it.img)}" alt="">
             <div class="ci-b"><b>${esc(it.name)}</b><span>${esc(it.label)} × ${it.qty}</span></div>
             <span class="ci-p">${amt(it.line)}</span></div>`).join('')}
         </div>
@@ -573,7 +573,7 @@ function viewOrderSuccess(m){
 }
 function voucherHTML(order, it, idx){
   return `<div class="voucher">
-    <span class="v-img"><img src="${IMG[it.img]}" alt=""></span>
+    <span class="v-img"><img src="${mediaDataUrl(it.img)}" alt=""></span>
     <div class="v-body">
       <b>${esc(it.name)}</b>
       <div class="v-tags"><span class="chip chip-meta">${esc(it.region)}</span><span class="chip chip-meta">${esc(it.label)}</span>${it.qty>1?`<span class="chip chip-meta">× ${it.qty}</span>`:''}</div>
@@ -655,7 +655,7 @@ function accCodes(codes){
   return `<h3>My codes</h3>
   <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
     ${codes.map(c => `<div class="voucher">
-      <span class="v-img"><img src="${IMG[c.it.img]}" alt=""></span>
+      <span class="v-img"><img src="${mediaDataUrl(c.it.img)}" alt=""></span>
       <div class="v-body"><b>${esc(c.it.name)}</b>
         <div class="v-tags"><span class="chip chip-meta">${esc(c.it.label)}</span><span class="chip chip-meta">Order ${c.order.id}</span></div></div>
       <div class="code-box masked" data-codebox="acct-${c.order.id}-${c.i}"><code>${maskCode(c.it.code)}</code></div>
