@@ -406,9 +406,9 @@ function payLogos(cls=''){
   </div>`;
 }
 function qtyControl(id, qty, attrs=''){
-  return `<div class="qty" ${attrs}>
+  return `<div class="qty" data-qty-control="${id}" ${attrs}>
     <button type="button" aria-label="Decrease quantity" data-qty-dec="${id}" ${qty<=1?'disabled':''}>${IC('minus',16)}</button>
-    <output>${qty}</output>
+    <output data-qty-out="${id}">${qty}</output>
     <button type="button" aria-label="Increase quantity" data-qty-inc="${id}" ${qty>=99?'disabled':''}>${IC('plus',16)}</button>
   </div>`;
 }
