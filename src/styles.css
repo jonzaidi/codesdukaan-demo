@@ -1843,17 +1843,17 @@ body.admin-mode .fab{display:none !important}
    Premium glassmorphism theme + collapsible icon-rail sidebar (admin ops)
    Website palette: #101010 page · #1c1c1c cards · #333 lines · #B054F0 brand
    ========================================================================== */
+/* Background: same particle canvas as the store shows through — the 46px grid lines are gone */
 .ops{
-  background-color:#101010;
+  background-color:transparent;
   background-image:
     radial-gradient(1050px 540px at 6% -8%, rgba(176,84,240,.24), transparent 62%),
     radial-gradient(860px 480px at 94% -2%, rgba(196,120,255,.12), transparent 58%),
-    radial-gradient(760px 620px at 88% 108%, rgba(74,222,128,.07), transparent 62%),
-    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
-  background-size:auto,auto,auto,46px 46px,46px 46px;
-  background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat;
+    radial-gradient(760px 620px at 88% 108%, rgba(74,222,128,.07), transparent 62%);
+  background-size:auto,auto,auto;
+  background-repeat:no-repeat,no-repeat,no-repeat;
 }
+
 
 /* ---- frosted glass surfaces ---- */
 .ops .ops-card,
