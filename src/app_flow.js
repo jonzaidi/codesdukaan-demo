@@ -1101,10 +1101,10 @@ function syncCheckoutUI(){
     if (!row) return;
     patchQtyControl(l.vid, l.qty);
     const otTotal = row.querySelector('.ot-total');
-    if (otTotal) otTotal.textContent = amt(l.line);
+    if (otTotal) otTotal.innerHTML = amt(l.line);
   });
   const sub = document.getElementById('co-subtotal');
-  if (sub) sub.textContent = amt(t.sub);
+  if (sub) sub.innerHTML = amt(t.sub);
   const rows = document.querySelector('.co-totals-rows');
   if (rows){
     const ciRow = ci ? `<div class="t-row"><span class="discount">Coupon ${ci.code}</span><b class="discount">− ${amt(ci.off)}</b></div>` : '';
@@ -1118,7 +1118,7 @@ function syncCheckoutUI(){
       const lbl = item.querySelector('[data-co-label]');
       if (lbl) lbl.textContent = `${VLABEL(l.p, l.v)} × ${l.qty}`;
       const price = item.querySelector('[data-co-price]');
-      if (price) price.textContent = amt(l.line);
+      if (price) price.innerHTML = amt(l.line);
     });
     items.querySelectorAll('[data-co-item]').forEach(el => {
       if (!lines.some(l => l.vid === el.dataset.coItem)) el.remove();
