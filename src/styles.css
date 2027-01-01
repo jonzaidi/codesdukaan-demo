@@ -2069,3 +2069,45 @@ body.admin-mode .fab{display:none !important}
    near-opaque purple fills — keeps text contrast while letting the
    particles read as a soft glow behind the card. */
 .pcard,.deal-card,.cat-tile,.explore-col,.faq-item{background:linear-gradient(180deg, rgba(24,12,46,.78) 0%, rgba(13,6,28,.72) 100%)}
+
+/* ---------- global SEO settings ---------- */
+.seo-section{border:1px solid var(--line-soft);border-radius:var(--radius-md);padding:16px 18px;margin-top:16px;background:rgba(12,7,22,.45)}
+.seo-section h4{margin:0 0 2px;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seo-tpl-row{display:flex;gap:8px;align-items:center}
+.seo-tpl-row .field{flex:1}
+.seo-tpl-preview{margin-top:10px;background:#15102a;border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;color:#ddD6ee}
+.seo-tpl-preview b{color:#a9d4ff}
+.seo-og-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.seo-og-grid{grid-template-columns:1fr}}
+.seo-card{display:flex;gap:12px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);overflow:hidden;margin-top:12px;max-width:520px;background:#0b0712}
+.seo-card img{width:132px;height:132px;object-fit:cover;flex-shrink:0}
+@media(max-width:520px){.seo-card img{width:88px;height:88px}}
+.seo-card-img-ph{width:132px;height:132px;background:#1b1430;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.seo-card-body{padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.seo-card-domain{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.seo-card-body b{font-size:14.5px;line-height:1.35;color:#e6e0f2}
+.seo-card-body p{font-size:12px;line-height:1.45;color:#c8c4d6;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seo-track-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:900px){.seo-track-grid{grid-template-columns:1fr}}
+.seo-snip-row{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.seo-snip{border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 12px;background:#15102a}
+.seo-snip b{display:block;font-size:12px;color:#aab;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.seo-snip pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;margin:0 0 8px;white-space:pre-wrap;word-break:break-word;max-height:130px;overflow:auto;color:#c8c4d6}
+.seo-robots{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;resize:vertical;white-space:pre}
+.seo-sitemap-xml{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.55;max-height:220px;overflow:auto;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:#100a1c;padding:10px 12px;color:#c8c4d6;white-space:pre-wrap;word-break:break-word}
+.seo-red-list{display:flex;flex-direction:column;gap:6px}
+.seo-red-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:8px 10px;font-size:12.5px;flex-wrap:wrap}
+.seo-red-from{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#f0b9c7}
+.seo-red-to{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#a9d4ff}
+.seo-red-arrow{color:var(--muted)}
+.seo-alts{border:1px dashed var(--line-soft);border-radius:var(--radius-sm);padding:8px;display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.seo-alt-row{display:flex;gap:8px;align-items:center;min-width:0}
+.seo-alt-label{flex:0 0 128px;font-size:11.5px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seo-alt-row .field{flex:1;min-width:0}
+.seo-noindex{display:flex;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer}
+.seo-noindex:hover{border-color:var(--brand)}
+.seo-noindex b{font-size:13px;color:#ddd}
+.seo-noindex small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.slug-row{display:flex;gap:8px;align-items:center}
+.slug-row .field{flex:1;min-width:0}
+.adm-msubtitle{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}

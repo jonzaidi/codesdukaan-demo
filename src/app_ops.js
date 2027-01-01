@@ -509,6 +509,7 @@ function opsSidebar(activeTab){
       ${go('approvals', 'shieldCheck', 'Approvals', badge(pendN))}
       ${go('customers', 'user', 'Customers')}
       ${go('coupons', 'tag', 'Coupons')}
+      ${go('seo', 'eye', 'SEO')}
       ${go('analytics', 'trend', 'Analytics')}
       ${go('settings', 'settings', 'Settings')}
     </nav>
@@ -520,7 +521,7 @@ function opsSidebar(activeTab){
 }
 
 function opsSectionLabel(tab){
-  return { overview:'Overview', orders:'Orders', inventory:'Inventory', payments:'Payments', products:'Products', keys:'Licence keys', approvals:'Approvals', customers:'Customers', coupons:'Coupons', analytics:'Analytics', settings:'Settings' }[tab] || 'Overview';
+  return { overview:'Overview', orders:'Orders', inventory:'Inventory', payments:'Payments', products:'Products', keys:'Licence keys', approvals:'Approvals', customers:'Customers', coupons:'Coupons', seo:'SEO', analytics:'Analytics', settings:'Settings' }[tab] || 'Overview';
 }
 
 function opsTopBar(tab){
@@ -587,6 +588,7 @@ function opsShell(q){
       approvals: () => admApprovals(),
       customers: () => admCustomers(),
       coupons: () => admCoupons(),
+      seo: () => admSeo(),
       settings: () => admSettings(),
       analytics: () => admAnalytics(),
     };
@@ -615,6 +617,7 @@ function opsRefresh(){
     const inp = root.querySelector('.ops-search-in');
     if (inp){ inp.focus(); if (pos != null) { try { inp.setSelectionRange(pos, pos); } catch (e) {} } }
   }
+  if (typeof updateSeoPreview === 'function') updateSeoPreview();
 }
 
 /* ---- modals (shared with the rest of the admin) ---- */
