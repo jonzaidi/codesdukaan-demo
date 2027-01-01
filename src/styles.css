@@ -1166,8 +1166,9 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 }
 .cd-home .reveal{opacity:1;transform:none}
 
-/* Dynamic particles canvas replaces the fixed geometric mesh background. */
-#cd-particles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+/* Dynamic particles canvas replaces the fixed geometric mesh background.
+   Pushed as far back as possible — it sits below every element on the page. */
+#cd-particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
 #hdr,#overlays{position:relative;z-index:1}
 #app{position:relative}
 
