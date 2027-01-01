@@ -1168,7 +1168,8 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 
 /* Dynamic particles canvas replaces the fixed geometric mesh background. */
 #cd-particles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
-#hdr,#app,#overlays{position:relative;z-index:1}
+#hdr,#overlays{position:relative;z-index:1}
+#app{position:relative}
 
 /* Product menu opens above the homepage hero/banner and eases in both directions. */
 .cd-site-head{position:relative;z-index:100}
@@ -1182,7 +1183,7 @@ h1,h2,h3,h4{font-family:var(--ff-heading);letter-spacing:-.025em}
 @media(prefers-reduced-motion:reduce){.cd-product-popover{animation:none!important;transition:none!important}.cd-products-menu summary .ic{transition:none}}
 /* Keep the sticky navigation (and its open dropdown) above the scrolling banner/content. */
 #hdr{position:sticky;top:0;z-index:100}
-#app{position:relative;z-index:1}
+
 #overlays{position:relative;z-index:150}
 
 /* Polished product denomination cards: cleaner hierarchy, less cramped labels. */
@@ -1866,8 +1867,8 @@ body.admin-mode .fab{display:none !important}
 .ops .ops-empty-body,
 .ops .acc-panel.ops-acc{
   background:linear-gradient(180deg, rgba(52,32,74,.42) 0%, rgba(28,28,28,.72) 85%);
-  backdrop-filter:blur(18px) saturate(150%);
-  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(10px) saturate(140%);
+  -webkit-backdrop-filter:blur(10px) saturate(140%);
   border:1px solid rgba(255,255,255,.09);
   box-shadow:0 14px 40px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09);
 }
@@ -1996,3 +1997,45 @@ body.admin-mode .fab{display:none !important}
   .ops .ops-shell.sb-collapsed .ops-brand:hover::after,
   .ops .ops-shell.sb-collapsed .ops-sb-foot:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
 }
+
+/* ==========================================================================
+   Frosted-glass cards (store) — subtle backdrop blur so the particle canvas
+   behind the page glows softly through the cards instead of looking flat.
+   ========================================================================== */
+.pcard,
+.deal-card,
+.cart-item,
+.totals-card,
+.info-cell,
+.co-card,
+.co-summary,
+.voucher,
+.page-card,
+.buy-card,
+.why-card,
+.redeem-col,
+.pr-summary,
+.pr-item,
+.cd-category-tile,
+.cd-popular-card,
+.cd-promo-panel,
+.faq-item,
+.cat-tile,
+.explore-col,
+.stat-card,
+.acc-panel,
+.admin-panel,
+.order-table,
+.dash-row,
+.adm-modal,
+.wallet-card,
+.ky-head,
+.ky-grid{
+  background:linear-gradient(180deg, rgba(30,15,55,.82) 0%, rgba(15,8,32,.74) 100%);
+  backdrop-filter:blur(9px) saturate(1.25);
+  -webkit-backdrop-filter:blur(9px) saturate(1.25);
+}
+/* Slightly lighter frost for the dark-theme cards that already sit on
+   near-opaque purple fills — keeps text contrast while letting the
+   particles read as a soft glow behind the card. */
+.pcard,.deal-card,.cat-tile,.explore-col,.faq-item{background:linear-gradient(180deg, rgba(24,12,46,.78) 0%, rgba(13,6,28,.72) 100%)}
