@@ -166,7 +166,7 @@ function cartDrawerHTML(){
   const lines = cartLines(); const t = cartTotals();
   return `<aside class="drawer" role="dialog" aria-label="Shopping cart">
     <div class="drawer-head">
-      <h3>${IC('cart',22)} Shopping cart <span class="cnt">(${t.n} item${t.n===1?'':'s'})</span></h3>
+      <h3>${IC('cart',22)} Shopping cart <span class="cnt" id="drawer-count">(${t.n} item${t.n===1?'':'s'})</span></h3>
       <button class="icon-btn" data-act="close-ov" aria-label="Close">${IC('x',17)}</button>
     </div>
     <div class="drawer-body">
@@ -178,16 +178,26 @@ function cartDrawerHTML(){
       </div>`}
     </div>
     ${lines.length ? `<div class="drawer-foot">
-      <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
-      ${t.off ? `<div class="t-row"><span class="discount">Coupon ${S.coupon}</span><b class="discount">− ${amt(t.off)}</b></div>` : ''}
-      <div class="t-row total"><span>Total</span><b>${amt(t.total)}</b></div>
+      <div class="drawer-totals-rows">
+        <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
+        ${t.off ? `<div class="t-row"><span class="discount">Coupon ${S.coupon}</span><b class="discount">− ${amt(t.off)}</b></div>` : ''}
+        <div class="t-row total"><span>Total</span><b>${amt(t.total)}</b></div>
+      </div>
       <a class="btn btn-block" style="margin-top:10px" href="#/checkout" data-act="close-ov">Checkout ${IC('arrowUpRight',17)}</a>
       <a class="btn btn-ghost btn-block" style="margin-top:8px" href="#/cart" data-act="close-ov">View cart</a>
     </div>` : ''}
   </aside>`;
 }
+function coItemHTML(l){
+  return `<div class="co-item" data-co-item="${l.vid}"><img src="${IMG[l.p.img]}" alt="">
+    <div class="ci-b"><b>${esc(l.p.name)}</b><span data-co-label>${esc(VLABEL(l.p, l.v))} × ${l.qty}</span></div>
+    <span class="ci-p" data-co-price>${amt(l.line)}</span></div>`;
+}
+function coItemsHTML(lines){
+  return lines.map(coItemHTML).join('');
+}
 function drawerLine(l){
-  return `<div class="dl-item">
+  return `<div class="dl-item" data-drawer-item="${l.vid}">
     <img src="${IMG[l.p.img]}" alt="">
     <div class="dl-b">
       <b>${esc(l.p.name)}</b>
@@ -196,7 +206,7 @@ function drawerLine(l){
     </div>
     <div class="dl-side">
       <button class="dl-rm" data-act="rm-line" data-vid="${l.vid}" aria-label="Remove">${IC('trash',15)}</button>
-      <div class="dl-qty">
+      <div class="dl-qty" data-qty-control="${l.vid}">
         <button data-qty-dec="${l.vid}" ${l.qty<=1?'disabled':''}>${IC('minus',12)}</button>
         <output>${l.qty}</output>
         <button data-qty-inc="${l.vid}" ${l.qty>=99?'disabled':''}>${IC('plus',12)}</button>
@@ -258,7 +268,7 @@ function viewCart(){
     ${lines.length ? `
     <div class="cart-layout">
       <div>
-        ${lines.map(l => `<div class="cart-item" style="margin-bottom:12px">
+        ${lines.map(l => `<div class="cart-item" data-cart-item="${l.vid}" style="margin-bottom:12px">
           <a class="ci-img" href="#/product/${l.p.id}"><img src="${IMG[l.p.img]}" alt=""></a>
           <div class="ci-body">
             <b><a href="#/product/${l.p.id}">${esc(l.p.name)}</a></b>
@@ -282,7 +292,7 @@ function viewCart(){
 
       <aside class="totals-card">
         <h3>Cart totals</h3>
-        <div style="margin-top:10px">
+        <div class="cart-totals-rows" style="margin-top:10px">
           <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
           ${ci ? `<div class="t-row"><span class="discount">Coupon <b>${ci.code}</b> (${ci.label})</span><b class="discount">− ${amt(ci.off)}</b></div>` : ''}
           <div class="t-row"><span>Delivery</span><b style="color:var(--ok)">Instant · Free</b></div>
@@ -354,14 +364,14 @@ function viewCheckout(){
           <table class="order-table">
             <thead><tr><th>Product list</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Total amount</th><th></th></tr></thead>
             <tbody>
-              ${lines.map(l => `<tr>
+              ${lines.map(l => `<tr data-checkout-row="${l.vid}">
                 <td><div class="ot-prod">
                   <img src="${IMG[l.p.img]}" alt="">
                   <div><b>${esc(l.p.name)}</b>
                     <div class="ot-tags"><span class="chip chip-meta">Region: ${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
                   </div>
                 </div></td>
-                <td class="r"><span class="mini-qty">
+                <td class="r"><span class="mini-qty" data-qty-control="${l.vid}">
                   <button data-qty-dec="${l.vid}" ${l.qty<=1?'disabled':''}>${IC('minus',12)}</button>
                   <output>${l.qty}</output>
                   <button data-qty-inc="${l.vid}" ${l.qty>=99?'disabled':''}>${IC('plus',12)}</button>
@@ -373,7 +383,7 @@ function viewCheckout(){
             </tbody>
           </table>
           </div>
-          <div class="subrow"><span>Sub-Total:</span> <b>${amt(t.sub)}</b></div>
+          <div class="subrow"><span>Sub-Total:</span> <b id="co-subtotal">${amt(t.sub)}</b></div>
         </div>
 
         <div class="co-card">
@@ -417,13 +427,9 @@ function viewCheckout(){
 
       <aside class="co-summary">
         <h3>Order summary</h3>
-        <div class="co-items">
-          ${lines.map(l => `<div class="co-item"><img src="${IMG[l.p.img]}" alt="">
-            <div class="ci-b"><b>${esc(l.p.name)}</b><span>${esc(VLABEL(l.p, l.v))} × ${l.qty}</span></div>
-            <span class="ci-p">${amt(l.line)}</span></div>`).join('')}
-        </div>
+        <div class="co-items">${coItemsHTML(lines)}</div>
         ${couponBoxHTML()}
-        <div style="margin-top:10px">
+        <div class="co-totals-rows" style="margin-top:10px">
           <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
           ${ci ? `<div class="t-row"><span class="discount">Coupon ${ci.code}</span><b class="discount">− ${amt(ci.off)}</b></div>` : ''}
           <div class="t-row"><span>Handling fee</span><b style="color:var(--ok)">Free</b></div>
@@ -436,6 +442,7 @@ function viewCheckout(){
   </div>`;
 
   return {name:'checkout', title:'Checkout', main, after(){
+    LAST_CHECKOUT_NEEDS = (lines.some(l => l.p.needs_uid) ? 'uid' : '') + (lines.some(l => l.p.needs_acct) ? 'acct' : '');
     document.getElementById('pay-grid')?.addEventListener('click', e => {
       const b = e.target.closest('.pay-opt'); if (!b) return;
       CO.pay = b.dataset.pay;
@@ -1030,14 +1037,119 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlays(); });
 
-/* re-sync dynamic UI after qty change (drawer/cart/checkout) */
+/* checkout UID/account fields depend on cart contents — track what they were for */
+let LAST_CHECKOUT_NEEDS = '';
+
+/* re-sync dynamic UI after qty change — patch the DOM in place (no full re-render) */
 function syncCartUI(){
   const {path} = parseHash();
-  if (path === '/cart' || path === '/checkout') { render(); return; }
+  // cart became empty — the page structure itself changed, so re-render
+  if (cartCount() === 0){
+    render();
+    if (document.querySelector('.drawer.show')) openCartDrawer(); // refresh the empty drawer
+    return;
+  }
+  if (path === '/cart') syncCartPageUI();
+  else if (path === '/checkout') syncCheckoutUI();
+  // keep the drawer in sync too (it can be open on any page)
   const openDrawer = document.querySelector('.drawer.show');
-  if (openDrawer){ openCartDrawer(); }
-  renderHeader();
-  // if added modal open, leave it
+  if (openDrawer) patchDrawerUI();
+  // badge without re-rendering the whole header
+  const n = cartCount();
+  document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = n; el.setAttribute('data-n', n); });
+}
+
+function patchQtyControl(vid, qty){
+  document.querySelectorAll(`[data-qty-control="${vid}"]`).forEach(ctrl => {
+    const out = ctrl.querySelector('output');
+    if (out) out.textContent = qty;
+    const dec = ctrl.querySelector('[data-qty-dec]');
+    const inc = ctrl.querySelector('[data-qty-inc]');
+    if (dec) dec.disabled = qty <= 1;
+    if (inc) inc.disabled = qty >= 99;
+  });
+}
+function syncCartPageUI(){
+  const lines = cartLines(); const t = cartTotals(); const ci = couponInfo();
+  document.querySelectorAll('#app [data-cart-item]').forEach(el => {
+    if (!lines.some(l => l.vid === el.dataset.cartItem)) el.remove();
+  });
+  lines.forEach(l => {
+    const item = document.querySelector(`[data-cart-item="${l.vid}"]`);
+    if (!item) return;
+    patchQtyControl(l.vid, l.qty);
+    const price = item.querySelector('.ci-price');
+    if (price) price.innerHTML = amt(l.line);
+  });
+  // totals rows
+  const rows = document.querySelector('.cart-totals-rows');
+  if (rows){
+    // rebuild rows in place (subtotal/coupon/delivery/total)
+    const ciRow = ci ? `<div class="t-row"><span class="discount">Coupon <b>${ci.code}</b> (${ci.label})</span><b class="discount">− ${amt(ci.off)}</b></div>` : '';
+    rows.innerHTML = `<div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>${ciRow}<div class="t-row"><span>Delivery</span><b style="color:var(--ok)">Instant · Free</b></div><div class="t-row total"><span>Total</span><b>${amt(t.total)}</b></div>`;
+  }
+}
+function syncCheckoutUI(){
+  const lines = cartLines(); const t = cartTotals(); const ci = couponInfo();
+  const sig = (lines.some(l => l.p.needs_uid) ? 'uid' : '') + (lines.some(l => l.p.needs_acct) ? 'acct' : '');
+  if (sig !== LAST_CHECKOUT_NEEDS){ LAST_CHECKOUT_NEEDS = sig; render(); return; }
+  document.querySelectorAll('#app [data-checkout-row]').forEach(el => {
+    if (!lines.some(l => l.vid === el.dataset.checkoutRow)) el.remove();
+  });
+  lines.forEach(l => {
+    const row = document.querySelector(`[data-checkout-row="${l.vid}"]`);
+    if (!row) return;
+    patchQtyControl(l.vid, l.qty);
+    const otTotal = row.querySelector('.ot-total');
+    if (otTotal) otTotal.textContent = amt(l.line);
+  });
+  const sub = document.getElementById('co-subtotal');
+  if (sub) sub.textContent = amt(t.sub);
+  const rows = document.querySelector('.co-totals-rows');
+  if (rows){
+    const ciRow = ci ? `<div class="t-row"><span class="discount">Coupon ${ci.code}</span><b class="discount">− ${amt(ci.off)}</b></div>` : '';
+    rows.innerHTML = `<div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>${ciRow}<div class="t-row"><span>Handling fee</span><b style="color:var(--ok)">Free</b></div><div class="t-row total"><span>Payable</span><b>${amt(t.total)}</b></div>`;
+  }
+  const items = document.querySelector('.co-items');
+  if (items){
+    lines.forEach(l => {
+      const item = items.querySelector(`[data-co-item="${l.vid}"]`);
+      if (!item) return;
+      const lbl = item.querySelector('[data-co-label]');
+      if (lbl) lbl.textContent = `${VLABEL(l.p, l.v)} × ${l.qty}`;
+      const price = item.querySelector('[data-co-price]');
+      if (price) price.textContent = amt(l.line);
+    });
+    items.querySelectorAll('[data-co-item]').forEach(el => {
+      if (!lines.some(l => l.vid === el.dataset.coItem)) el.remove();
+    });
+  }
+  // refresh payment panel amounts (they embed the payable total)
+  const payPanel = document.getElementById('pay-panel');
+  if (payPanel && payPanel.innerHTML.trim()) payPanel.innerHTML = payPanelHTML(CO.pay);
+}
+function patchDrawerUI(){
+  const lines = cartLines(); const t = cartTotals();
+  document.querySelectorAll('.drawer [data-drawer-item]').forEach(el => {
+    if (!lines.some(l => l.vid === el.dataset.drawerItem)) el.remove();
+  });
+  lines.forEach(l => {
+    const item = document.querySelector(`[data-drawer-item="${l.vid}"]`);
+    if (!item) return;
+    patchQtyControl(l.vid, l.qty);
+    const priceEl = item.querySelector('.dl-p');
+    if (priceEl){
+      const qtyHtml = l.qty > 1 ? ` <span class="muted" style="font-size:12.5px">(${l.qty} × ${amt(l.unit)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was">${amt(l.origUnit)}</s>` : ''})</span>` : '';
+      priceEl.innerHTML = `${amt(l.line)}${l.origUnit != null && l.origUnit !== l.unit ? ` <s class="was">${amt(l.origUnit * l.qty)}</s>` : ''}${qtyHtml}`;
+    }
+  });
+  const count = document.getElementById('drawer-count');
+  if (count) count.textContent = `(${t.n} item${t.n===1?'':'s'})`;
+  const foot = document.querySelector('.drawer-totals-rows');
+  if (foot){
+    const ci = couponInfo();
+    foot.innerHTML = `<div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>${ci ? `<div class="t-row"><span class="discount">Coupon ${ci.code}</span><b class="discount">− ${amt(ci.off)}</b></div>` : ''}<div class="t-row total"><span>Total</span><b>${amt(t.total)}</b></div>`;
+  }
 }
 function updateBuyQtyUI(){
   const q = document.querySelector('.buy-row .qty output');

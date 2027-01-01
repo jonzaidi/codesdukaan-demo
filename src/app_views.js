@@ -100,7 +100,7 @@ function headerHTML(){
             <ul class="suggest" id="h-suggest" hidden></ul>
           </div>
           <button class="cd-login" data-act="open-account">${S.user ? esc(S.user.name.split(' ')[0]) : 'Register / Login'}</button>
-          <button class="cd-bag" data-act="open-cart" aria-label="Shopping bag">${IC('cart',20)}<span class="cd-bag-count" data-n="${t.n}">${t.n}</span></button>
+          <button class="cd-bag" data-act="open-cart" aria-label="Shopping bag">${IC('cart',20)}<span class="cd-bag-count" data-n="${t.n}" data-cart-count>${t.n}</span></button>
           <button type="button" class="cd-reveal-btn" data-act="open-menu" aria-expanded="false" aria-controls="cd-reveal-panel" aria-label="Open menu"><span></span><span></span><span></span></button>
         </div>
       </div>
@@ -253,8 +253,19 @@ function cdTick(){
     const h = Math.floor(ms / 36e5); ms -= h * 36e5;
     const m = Math.floor(ms / 6e4); ms -= m * 6e4;
     const s = Math.floor(ms / 1e3);
-    const box = (v, l) => `<span class="cd-box"><b>${String(v).padStart(2,'0')}</b><span>${l}</span></span>`;
-    el.innerHTML = box(d,'D') + box(h,'H') + box(m,'M') + box(s,'S');
+    const vals = [d, h, m, s];
+    const boxEls = el.querySelectorAll('.cd-box b');
+    if (boxEls.length !== 4){
+      // first tick (or structure changed) — build the full countdown once
+      const box = (v, l) => `<span class="cd-box"><b>${String(v).padStart(2,'0')}</b><span>${l}</span></span>`;
+      el.innerHTML = box(d,'D') + box(h,'H') + box(m,'M') + box(s,'S');
+      return;
+    }
+    // only touch the boxes whose value changed (typically just seconds)
+    vals.forEach((v, i) => {
+      const target = String(v).padStart(2, '0');
+      if (boxEls[i].textContent !== target) boxEls[i].textContent = target;
+    });
   });
 }
 setInterval(cdTick, 1000);
