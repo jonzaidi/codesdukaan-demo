@@ -154,7 +154,7 @@ function revealHTML(){
     </form>
     <p class="cd-reveal-sec" style="--i:7">Browse by category</p>
     <div class="cd-reveal-cats" style="--i:8">
-      ${cats.map((c, idx) => { const products = CATALOG().filter(p=>p.cat===c.slug); return `<details class="mobile-cat-menu" style="--i:${idx+9}"><summary>${IC('chevD',15)}<span><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small></span></summary><div class="mobile-cat-products"><div class="mobile-cat-prods">${products.map(p=>`<a class="mobile-cat-product" href="#/product/${p.id}" data-act="close-ov"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>${products.length?`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="#/category/${c.slug}" data-act="close-ov">Browse category</a>`}</div></details>`; }).join('')}
+      ${cats.map((c, idx) => { const products = CATALOG().filter(p=>p.cat===c.slug); return `<details class="mobile-cat-menu" style="--i:${idx+9}"><summary>${IC('chevD',15)}<span><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small></span></summary><div class="mobile-cat-products"><div class="mobile-cat-prods">${products.map(p=>`<a class="mobile-cat-product" href="${productHref(p)}" data-act="close-ov"><img src="${productImage(p)}" alt="${esc(seoAlt(p))}"><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>${products.length?`<a class="mobile-cat-all" href="${categoryHref(c)}" data-act="close-ov">View all ${esc(c.name)}</a>`:`<a class="mobile-cat-all" href="${categoryHref(c)}" data-act="close-ov">Browse category</a>`}</div></details>`; }).join('')}
     </div>
     <p class="cd-reveal-sec" style="--i:9">More</p>
     <a class="cd-reveal-card" style="--i:10" href="#/account?tab=wallet" data-act="close-ov">${IC('wallet',18)}<span class="rv-txt"><b>Wallet</b><small>${S.user ? amt(walletBal()) + ' balance' : 'Top up & pay instantly'}</small></span>${IC('chevR',15)}</a>
@@ -269,9 +269,9 @@ function viewCart(){
     <div class="cart-layout">
       <div>
         ${lines.map(l => `<div class="cart-item" data-cart-item="${l.vid}" style="margin-bottom:12px">
-          <a class="ci-img" href="#/product/${l.p.id}"><img src="${IMG[l.p.img]}" alt=""></a>
+          <a class="ci-img" href="${productHref(l.p)}"><img src="${IMG[l.p.img]}" alt=""></a>
           <div class="ci-body">
-            <b><a href="#/product/${l.p.id}">${esc(l.p.name)}</a></b>
+            <b><a href="${productHref(l.p)}">${esc(l.p.name)}</a></b>
             <div class="ci-tags"><span class="chip chip-meta">${esc(l.p.region)}</span><span class="chip chip-meta">${esc(VLABEL(l.p, l.v))}</span></div>
           </div>
           ${qtyControl(l.vid, l.qty, 'data-cart-qty')}
@@ -312,7 +312,7 @@ function viewCart(){
 
     ${recentStrip()}
   </div>`;
-  return {name:'cart', title:'Shopping cart', main};
+  return {name:'cart', title:'Shopping cart', main, noindex:true};
 }
 function couponBoxHTML(){
   const ci = couponInfo();
@@ -440,7 +440,7 @@ function viewCheckout(){
     </div>
   </div>`;
 
-  return {name:'checkout', title:'Checkout', main, after(){
+  return {name:'checkout', title:'Checkout', main, noindex:true, after(){
     LAST_CHECKOUT_NEEDS = (lines.some(l => l.p.needs_uid) ? 'uid' : '') + (lines.some(l => l.p.needs_acct) ? 'acct' : '');
     document.getElementById('pay-grid')?.addEventListener('click', e => {
       const b = e.target.closest('.pay-opt'); if (!b) return;
@@ -569,7 +569,7 @@ function viewOrderSuccess(m){
       </aside>
     </div>
   </div>`;
-  return {name:'order', title:'Order ' + order.id, main, after(){ bindVouchers(); }};
+  return {name:'order', title:'Order ' + order.id, main, noindex:true, after(){ bindVouchers(); }};
 }
 function voucherHTML(order, it, idx){
   return `<div class="voucher">
@@ -628,7 +628,7 @@ function viewAccount(m, q){
       </div>
     </div>
   </div>`;
-  return {name:'account', title:'My account', main};
+  return {name:'account', title:'My account', main, noindex:true};
 }
 function accProfile(){
   return `<h3>Profile</h3>
@@ -699,7 +699,7 @@ function viewAuth(tab){
       </div>
     </div>
   </div>`;
-  return {name:'auth', title:'Login', main, after(){
+  return {name:'auth', title:'Login', main, noindex:true, after(){
     document.getElementById('auth-form')?.addEventListener('submit', e => {
       e.preventDefault();
       const email = document.getElementById('au-email').value.trim();

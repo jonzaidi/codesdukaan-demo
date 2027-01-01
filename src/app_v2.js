@@ -233,9 +233,9 @@ function applyAdminEdits(){
     }
   }
   const cats = JSON.parse(JSON.stringify(origCats()));
-  for (const c of cats){ const ov=(S.cadmin||{})[c.slug]; if(ov){ if(ov.name)c.name=ov.name; if(ov.blurb!==undefined)c.blurb=ov.blurb; if(ov.image!==undefined)c.image=ov.image; if(ov.hidden!==undefined)c.hidden=!!ov.hidden; } }
+  for (const c of cats){ const ov=(S.cadmin||{})[c.slug]; if(ov){ if(ov.name)c.name=ov.name; if(ov.blurb!==undefined)c.blurb=ov.blurb; if(ov.image!==undefined)c.image=ov.image; if(ov.hidden!==undefined)c.hidden=!!ov.hidden; if(ov.seo)c.seo=Object.assign({},ov.seo); } }
   for (const c of (S.cnew||[])) cats.push(JSON.parse(JSON.stringify(c)));
-  for (const c of cats){ const ov=(S.cadmin||{})[c.slug]; if(ov){ if(ov.name)c.name=ov.name; if(ov.blurb!==undefined)c.blurb=ov.blurb; if(ov.image!==undefined)c.image=ov.image; if(ov.hidden!==undefined)c.hidden=!!ov.hidden; } }
+  for (const c of cats){ const ov=(S.cadmin||{})[c.slug]; if(ov){ if(ov.name)c.name=ov.name; if(ov.blurb!==undefined)c.blurb=ov.blurb; if(ov.image!==undefined)c.image=ov.image; if(ov.hidden!==undefined)c.hidden=!!ov.hidden; if(ov.seo)c.seo=Object.assign({},ov.seo); } }
   DATA.CATS.length=0; DATA.CATS.push(...cats);
   for (const np of (S.pnew || [])){
     const cp = JSON.parse(JSON.stringify(np)); const ov=pa[cp.id]||{};
@@ -413,7 +413,7 @@ function viewAuth(tab){
       <div class="tb-note">“Continue with Google” is simulated as the Jon Zaidi customer account in this offline demo.</div>
     </details>
   </div>`;
-  return {name:'auth',title:'My account · Login',main,after(){
+  return {name:'auth',title:'My account · Login',main,noindex:true,after(){
     document.querySelectorAll('.cd-auth-form').forEach(form=>form.addEventListener('submit',e=>{
       e.preventDefault();const mode=form.dataset.mode,errEl=form.querySelector('[data-auth-error]');errEl.style.display='none';
       const email=form.querySelector('[name=email]').value.trim().toLowerCase();const pass=form.querySelector('[name=password]').value;
@@ -602,7 +602,7 @@ function viewOrderSuccess(m){
       </aside>
     </div>
   </div>`;
-  return {name:'order', title:'Order ' + order.id, main, after(){ bindVouchers(); }};
+  return {name:'order', title:'Order ' + order.id, main, noindex:true, after(){ bindVouchers(); }};
 }
 
 function voucherHTML(order, it, idx){
@@ -766,7 +766,7 @@ function viewAccount(m, q){
       </div>
     </div>
   </div>`;
-  return {name:'account', title:'My account', main};
+  return {name:'account', title:'My account', main, noindex:true};
 }
 function accDashboard(ords, codes){
   const paidOrders = ords.filter(o => o.paid);
@@ -884,14 +884,14 @@ function adminGate(){
       <p class="muted" style="font-size:13.5px">admin@codesdukaan.pk · admin123</p>
     </div>
   </div>`;
-  return {name:'admin', title:'Admin', main, bare:true};
+  return {name:'admin', title:'Admin', main, bare:true, noindex:true};
 }
 
 function viewAdmin(m, q){
   if (!S.user || S.user.role !== 'admin') return adminGate();
   /* Ops dashboard (src/app_ops.js) — ops sections + store management under one shell */
   const main = opsDashboard(q);
-  return {name:'admin', title:'Operations dashboard', main, bare:true};
+  return {name:'admin', title:'Operations dashboard', main, bare:true, noindex:true, after(){ updateSeoPreview(); }};
 }
 
 function admOverview(){
@@ -1119,34 +1119,66 @@ function productSeo(p){
   const t = (ov.title || '').trim();
   const d = (ov.description || '').trim();
   const k = (ov.keywords || '').trim();
-  const defTitle = p.name + ' — CodesDukaan.pk';
+  const slug = effectiveProductSlug(p);
+  const defTitle = tplTitle(seoSettings().tpl, { title: p.name, store: SITE.name });
   const defDesc = (p.blurb || p.desc || '').trim().replace(/\s+/g, ' ').slice(0, 160) || ('Buy ' + p.name + ' in Pakistan from CodesDukaan with instant delivery and best rates.');
+  const alts = (ov.alts && typeof ov.alts === 'object') ? ov.alts : {};
   return {
-    title: t || defTitle,
+    title: t || p.name,
     description: d || defDesc,
     keywords: k,
+    slug,
     custom: !!(t || d || k),
+    noindex: !!ov.noindex,
+    alt: (ov.alt || '').trim(),
+    alts,
     defTitle, defDesc,
   };
 }
-function seoSlug(p){ return p.slug || p.id || 'product'; }
+function categorySeo(c){
+  if (!c) return null;
+  const ov = S.cadmin && S.cadmin[c.slug];
+  const seo = (ov && ov.seo) || {};
+  const t = (seo.title || '').trim();
+  const d = (seo.description || '').trim();
+  const k = (seo.keywords || '').trim();
+  const slug = effectiveCategorySlug(c);
+  const defTitle = tplTitle(seoSettings().tpl, { title: c.name, store: SITE.name });
+  const defDesc = (c.blurb || '').trim().replace(/\s+/g, ' ').slice(0, 160) || ('Browse ' + c.name + ' products at CodesDukaan — best rates in Pakistan.');
+  return {
+    title: t || c.name,
+    description: d || defDesc,
+    keywords: k,
+    slug,
+    custom: !!(t || d || k),
+    noindex: !!seo.noindex,
+    alt: (seo.alt || '').trim(),
+    defTitle, defDesc,
+  };
+}
+function seoSlug(p){ return effectiveProductSlug(p); }
 function seoPreviewHTML(title, desc, kw, slug){
-  const u = 'https://codesdukaan.pk/product/' + encodeURIComponent(slug);
+  const u = 'https://codesdukaan.pk/products/' + encodeURIComponent(slug || 'product');
   return `<div class="seo-preview"><span class="seo-prev-url">${esc(u)}</span><span class="seo-prev-title">${esc(title)}</span><span class="seo-prev-desc">${esc(desc)}</span>${kw ? `<div class="seo-prev-kw">Keywords: <b>${esc(kw)}</b></div>` : ''}</div>`;
 }
 function syncSeoPreview(prefix, p, customTitle, customDesc, customKw){
   const tI = document.getElementById(prefix + '-seo-title');
   const dI = document.getElementById(prefix + '-seo-desc');
   const kI = document.getElementById(prefix + '-seo-keywords');
+  const slugEl = document.getElementById(prefix + '-slug');
   const nameEl = document.getElementById(prefix + '-name');
   const blurbEl = document.getElementById(prefix + '-blurb');
   const nameVal = nameEl && nameEl.value.trim() ? nameEl.value.trim() : '';
   const blurbVal = blurbEl && blurbEl.value.trim() ? blurbEl.value.trim() : '';
-  const t = (tI && tI.value.trim()) || (nameVal ? nameVal + ' — CodesDukaan.pk' : '') || customTitle || p.name + ' — CodesDukaan.pk';
+  const slug = (slugEl && slugEl.value.trim()) ? slugify(slugEl.value.trim()) : seoSlug(p);
+  const baseTitle = nameVal || (p.name || '');
+  const t = (tI && tI.value.trim()) ? tI.value.trim() : tplTitle(seoSettings().tpl, { title: baseTitle, store: SITE.name });
   const d = (dI && dI.value.trim()) || blurbVal || customDesc || ((p.blurb || p.desc || '').trim().slice(0, 160) || 'Add a short blurb for this product.');
   const k = kI && kI.value.trim() ? kI.value.trim() : '';
   const el = document.getElementById(prefix + '-seo-preview');
-  if (el) el.innerHTML = seoPreviewHTML(t, d, k, seoSlug(p));
+  if (el) el.innerHTML = seoPreviewHTML(t, d, k, slug);
+  const prevEl = document.getElementById(prefix + '-slug-prev');
+  if (prevEl) prevEl.textContent = slug;
   setSeoCount(prefix + '-seo-title', (tI ? tI.value : '').length, 60);
   setSeoCount(prefix + '-seo-desc', (dI ? dI.value : '').length, 160);
   setSeoCount(prefix + '-seo-keywords', (kI ? kI.value : '').length, 100);
@@ -1158,7 +1190,7 @@ function setSeoCount(id, len, max){
   el.classList.toggle('warn', len > max);
 }
 function wireSeoBlock(prefix, p, customTitle, customDesc, customKw){
-  const ids = ['seo-title', 'seo-desc', 'seo-keywords', 'name', 'blurb'].map(x => prefix + '-' + x);
+  const ids = ['seo-title', 'seo-desc', 'seo-keywords', 'slug', 'alt', 'name', 'blurb'].map(x => prefix + '-' + x);
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', () => syncSeoPreview(prefix, p, customTitle, customDesc, customKw)); });
   syncSeoPreview(prefix, p, customTitle, customDesc, customKw);
 }
@@ -1236,14 +1268,86 @@ function admCategories(){
 }
 function admOpenCategory(slug){
  const c=DATA.CATS.find(x=>x.slug===slug); const edit=!!c; const x=c||{slug:'',name:'',blurb:'',image:''};
- ovRoot().innerHTML=`<div class="modal-wrap show" role="dialog" aria-modal="true"><div class="m-back" data-act="close-ov"></div><div class="modal" style="width:min(620px,100%)"><button class="icon-btn modal-x" data-act="close-ov">${IC('x',16)}</button><div class="adm-modal"><h3 class="adm-mtitle">${edit?'Edit':'Add'} category</h3><label class="field-label">Category name *</label><input class="field" id="cat-name" value="${esc(x.name)}" placeholder="PlayStation"><label class="field-label" style="margin-top:10px">Description</label><input class="field" id="cat-blurb" value="${esc(x.blurb||'')}"><label class="field-label" style="margin-top:10px">Live-site category/product artwork</label><select class="field" id="cat-image">${imageOptions(x.image||'')}</select><label class="field-label">Or upload image<input class="field" type="file" accept="image/*" data-image-upload="category" data-slug="${esc(x.slug)}"></label><div class="tag-row" style="margin-top:16px"><button class="btn" data-act="adm-cat-save" data-slug="${esc(x.slug)}" data-edit="${edit?'1':'0'}">Save category</button><button class="btn btn-ghost" data-act="close-ov">Cancel</button></div></div></div></div>`;
+ const seo=(c && S.cadmin[c.slug] && S.cadmin[c.slug].seo) || {};
+ ovRoot().innerHTML=`<div class="modal-wrap show" role="dialog" aria-modal="true"><div class="m-back" data-act="close-ov"></div><div class="modal" style="width:min(720px,100%)"><button class="icon-btn modal-x" data-act="close-ov">${IC('x',16)}</button><div class="adm-modal"><h3 class="adm-mtitle">${edit?'Edit':'Add'} category</h3><label class="field-label">Category name *</label><input class="field" id="cat-name" value="${esc(x.name)}" placeholder="PlayStation"><label class="field-label" style="margin-top:10px">Description</label><input class="field" id="cat-blurb" value="${esc(x.blurb||'')}"><label class="field-label" style="margin-top:10px">Live-site category/product artwork</label><select class="field" id="cat-image">${imageOptions(x.image||'')}</select><label class="field-label">Or upload image<input class="field" type="file" accept="image/*" data-image-upload="category" data-slug="${esc(x.slug)}"></label>
+<h3 class="adm-msubtitle">SEO</h3>
+<div class="seo-grid" style="margin-top:6px">
+  <div><label class="field-label" for="cat-seo-title">SEO title</label><input class="field" id="cat-seo-title" value="${esc(seo.title||'')}" placeholder="${esc(c ? tplTitle(seoSettings().tpl, { title: c.name, store: SITE.name }) : 'e.g. PlayStation — CodesDukaan.pk')}" maxlength="120"><div class="seo-count" id="cat-seo-title-count">0 / 60</div></div>
+  <div><label class="field-label" for="cat-seo-keywords">Keywords</label><input class="field" id="cat-seo-keywords" value="${esc(seo.keywords||'')}" placeholder="${esc(c ? c.name : 'PlayStation, PSN')}, digital code, ..." maxlength="200"><div class="seo-count" id="cat-seo-keywords-count">0 / 100</div></div>
+  <div style="grid-column:1/-1"><label class="field-label" for="cat-seo-desc">Meta description</label><textarea class="field" id="cat-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results">${esc(seo.description||'')}</textarea><div class="seo-count" id="cat-seo-desc-count">0 / 160</div></div>
+  <div style="grid-column:1/-1">
+    <label class="field-label" for="cat-slug">Custom URL slug</label>
+    <div class="slug-row">
+      <input class="field" id="cat-slug" value="${esc(seo.slug||'')}" placeholder="${esc(c ? effectiveCategorySlug(c) : 'e.g. playstation')}" autocomplete="off" spellcheck="false">
+      <button class="btn btn-ghost btn-sm" id="cat-slug-gen" type="button" title="Generate from the category name">${IC('refresh',14)} Generate</button>
+    </div>
+    <p class="muted" style="font-size:11.5px;margin:4px 0 0">URL path: <b>/categories/</b><span id="cat-slug-prev">${esc(c ? effectiveCategorySlug(c) : '')}</span> — changing the slug keeps the old URL as a redirect.</p>
+  </div>
+  <div style="grid-column:1/-1"><label class="field-label" for="cat-alt">Image alt text</label><input class="field" id="cat-alt" value="${esc(seo.alt||'')}" placeholder="${esc(c ? c.name : 'Category image description')}" maxlength="200"></div>
+  <label class="seo-noindex"><input type="checkbox" class="checkbox" id="cat-noindex" ${seo.noindex ? 'checked' : ''}><span><b>Hide from search engines</b><small>noindex — keeps this category out of the sitemap and search results.</small></span></label>
+</div>
+<div id="cat-seo-preview"></div>
+<div class="tag-row" style="margin-top:16px"><button class="btn" data-act="adm-cat-save" data-slug="${esc(x.slug)}" data-edit="${edit?'1':'0'}">Save category</button><button class="btn btn-ghost" data-act="close-ov">Cancel</button></div></div></div></div>`;
  document.body.style.overflow='hidden';
+ document.getElementById('cat-slug-gen')?.addEventListener('click', () => {
+   const name = (document.getElementById('cat-name')?.value || '').trim() || (c ? c.name : '') || '';
+   const inp = document.getElementById('cat-slug');
+   if (inp){ inp.value = slugify(name); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+ });
+ // live SERP-style preview
+ const syncCatPreview = () => {
+   const slug = (document.getElementById('cat-slug')?.value || '').trim() ? slugify(document.getElementById('cat-slug').value.trim()) : (c ? effectiveCategorySlug(c) : slugify(document.getElementById('cat-name')?.value || ''));
+   const name = (document.getElementById('cat-name')?.value || '').trim() || (c ? c.name : '');
+   const tI = document.getElementById('cat-seo-title');
+   const dI = document.getElementById('cat-seo-desc');
+   const kI = document.getElementById('cat-seo-keywords');
+   const title = (tI && tI.value.trim()) ? tI.value.trim() : tplTitle(seoSettings().tpl, { title: name, store: SITE.name });
+   const desc = (dI && dI.value.trim()) ? dI.value.trim() : (document.getElementById('cat-blurb')?.value.trim() || '') || (c ? (c.blurb || '').slice(0,160) : 'Short summary shown in search results');
+   const k = kI && kI.value.trim() ? kI.value.trim() : '';
+   const el = document.getElementById('cat-seo-preview');
+   if (el) el.innerHTML = `<div class="seo-preview"><span class="seo-prev-url">${esc('https://codesdukaan.pk/categories/' + slug)}</span><span class="seo-prev-title">${esc(title)}</span><span class="seo-prev-desc">${esc(desc)}</span>${k ? `<div class="seo-prev-kw">Keywords: <b>${esc(k)}</b></div>` : ''}</div>`;
+   const prev = document.getElementById('cat-slug-prev'); if (prev) prev.textContent = slug;
+   setSeoCount('cat-seo-title', (tI ? tI.value : '').length, 60);
+   setSeoCount('cat-seo-desc', (dI ? dI.value : '').length, 160);
+   setSeoCount('cat-seo-keywords', (kI ? kI.value : '').length, 100);
+ };
+ ['cat-name','cat-blurb','cat-seo-title','cat-seo-desc','cat-seo-keywords','cat-slug'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', syncCatPreview); });
+ syncCatPreview();
 }
 function admSaveCategory(slug,edit){
  const name=document.getElementById('cat-name').value.trim(), blurb=document.getElementById('cat-blurb').value.trim(), image=document.getElementById('cat-image').value;
  if(!name){toast('Enter a category name','err');return;}
- if(edit){const c=S.cadmin[slug]||{}; c.name=name; c.blurb=blurb; c.image=image; S.cadmin[slug]=c;}
- else {const key='custom-'+Date.now().toString(36); S.cnew.push({slug:key,name,blurb:blurb||'Browse products in this category.',icon:'software',image,custom:true});}
+ if(edit){
+   const prev = effectiveCategorySlug(DATA.CATS.find(x=>x.slug===slug) || {slug});
+   const seoP = { title: (document.getElementById('cat-seo-title')?.value || '').trim(), description: (document.getElementById('cat-seo-desc')?.value || '').trim(), keywords: (document.getElementById('cat-seo-keywords')?.value || '').trim(), alt: (document.getElementById('cat-alt')?.value || '').trim() };
+   const slugIn = (document.getElementById('cat-slug')?.value || '').trim();
+   const newSlug = slugIn ? slugify(slugIn) : '';
+   if (newSlug) seoP.slug = newSlug;
+   if (document.getElementById('cat-noindex')?.checked) seoP.noindex = true;
+   const seoClean = Object.fromEntries(Object.entries(seoP).filter(([,v]) => v));
+   const c=S.cadmin[slug]||{}; c.name=name; c.blurb=blurb; c.image=image;
+   if (Object.keys(seoClean).length) c.seo=seoClean; else delete c.seo;
+   S.cadmin[slug]=c;
+   // auto 301: remember the old URL
+   const targetSlug = newSlug || slug;
+   if (prev && targetSlug && prev !== targetSlug){
+     S.redirects = seoRedirects().filter(r => !(r.cslug === slug && r.type === 'category'));
+     S.redirects.push({ from: prev, to: targetSlug, type: 'category', cslug: slug, at: new Date().toISOString() });
+   }
+ } else {
+   const newSlug = (document.getElementById('cat-slug')?.value || '').trim() ? slugify(document.getElementById('cat-slug').value.trim()) : slugify(name) || ('custom-'+Date.now().toString(36));
+   const seoOut = {};
+   const t = (document.getElementById('cat-seo-title')?.value || '').trim();
+   const d = (document.getElementById('cat-seo-desc')?.value || '').trim();
+   const k = (document.getElementById('cat-seo-keywords')?.value || '').trim();
+   const alt = (document.getElementById('cat-alt')?.value || '').trim();
+   if (t) seoOut.title = t; if (d) seoOut.description = d; if (k) seoOut.keywords = k; if (alt) seoOut.alt = alt;
+   if (document.getElementById('cat-noindex')?.checked) seoOut.noindex = true;
+   const key = newSlug;
+   S.cnew.push({slug: key, name, blurb: blurb || 'Browse products in this category.', icon: 'software', image, custom: true, ...(Object.keys(seoOut).length ? { seo: seoOut } : {})});
+   // persist the slug explicitly so applyAdminEdits keeps it
+   S.cadmin[key] = Object.assign({}, S.cadmin[key] || {}, { seo: Object.assign({}, seoOut, { slug: newSlug }) });
+ }
  saveState();applyAdminEdits();closeOverlays();toast('Category saved','ok');render();
 }
 function admOpenEdit(pid){
@@ -1323,6 +1427,20 @@ function admOpenEdit(pid){
               <div><label class="field-label" for="pe-seo-title">SEO title</label><input class="field" id="pe-seo-title" value="${esc(seoTitleN)}" placeholder="${esc(seo.defTitle)}" maxlength="120"><div class="seo-count" id="pe-seo-title-count">0 / 60</div></div>
               <div><label class="field-label" for="pe-seo-keywords">Keywords</label><input class="field" id="pe-seo-keywords" value="${esc(seoKwN)}" placeholder="${esc(p.name)}, ${esc(catOf(p.cat)?.name || p.cat)}, digital code, ..." maxlength="200"><div class="seo-count" id="pe-seo-keywords-count">0 / 100</div></div>
               <div style="grid-column:1/-1"><label class="field-label" for="pe-seo-desc">Meta description</label><textarea class="field" id="pe-seo-desc" rows="3" maxlength="200" placeholder="${esc(seo.defDesc)}">${esc(seoDescN)}</textarea><div class="seo-count" id="pe-seo-desc-count">0 / 160</div></div>
+              <div style="grid-column:1/-1">
+                <label class="field-label" for="pe-slug">Custom URL slug</label>
+                <div class="slug-row">
+                  <input class="field" id="pe-slug" value="${esc(ov.seo && ov.seo.slug ? ov.seo.slug : '')}" placeholder="${esc(seoSlug(p))}" autocomplete="off" spellcheck="false">
+                  <button class="btn btn-ghost btn-sm" id="pe-slug-gen" type="button" title="Generate from the product name">${IC('refresh',14)} Generate</button>
+                </div>
+                <p class="muted" style="font-size:11.5px;margin:4px 0 0">URL path: <b>/products/</b><span id="pe-slug-prev">${esc(seoSlug(p))}</span> — changing the slug keeps the old URL as a redirect.</p>
+              </div>
+              <div style="grid-column:1/-1"><label class="field-label" for="pe-alt">Main image alt text</label><input class="field" id="pe-alt" value="${esc(seo.alt || '')}" placeholder="${esc(p.name)}" maxlength="200"><p class="muted" style="font-size:11.5px;margin:4px 0 0">Used on the product card, the product page and in search previews. Leave blank to use the product name.</p></div>
+              <div style="grid-column:1/-1">
+                <label class="field-label">Variant artwork alt text</label>
+                <div class="seo-alts">${p.vars.filter(v => vImage(p, v)).map(v => `<label class="seo-alt-row"><span class="seo-alt-label" title="${esc(VLABEL(p, v))}">${esc(VLABEL(p, v))}</span><input class="field" data-alt="${v.id}" value="${esc((seo.alts || {})[v.id] || '')}" placeholder="Alt text for this artwork" maxlength="200"></label>`).join('') || '<p class="muted" style="font-size:12px;margin-top:2px">No variant artworks yet — variants without custom artwork reuse the main image.</p>'}</div>
+              </div>
+              <label class="seo-noindex"><input type="checkbox" class="checkbox" id="pe-noindex" ${seo.noindex ? 'checked' : ''}><span><b>Hide from search engines</b><small>noindex — keeps the product out of the sitemap and search results.</small></span></label>
             </div>
             <div id="pe-seo-preview"></div>
             <button class="btn btn-ghost btn-sm seo-reset-btn" data-act="adm-p-seo-reset" data-pid="${p.id}">${IC('refresh',13)} Reset SEO to auto-generated</button>
@@ -1338,6 +1456,11 @@ function admOpenEdit(pid){
   </div>`;
   document.body.style.overflow = 'hidden';
   wireSeoBlock('pe', p, seo.defTitle, seo.defDesc, seo.keywords);
+  document.getElementById('pe-slug-gen')?.addEventListener('click', () => {
+    const name = (document.getElementById('pe-name')?.value || '').trim() || p.name || '';
+    const inp = document.getElementById('pe-slug');
+    if (inp){ inp.value = slugify(name); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
   wireSaleBlock('pe', p);
   wireVariations(p, ov);
 }
@@ -1532,9 +1655,19 @@ function admOpenNew(){
             <h3 class="vt-title">SEO</h3>
             <p class="vt-sub">Optional · auto-generated when blank.</p>
             <div class="seo-grid">
-              <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan — CodesDukaan.pk" maxlength="120" autocomplete="off"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
+              <div><label class="field-label" for="np-seo-title">SEO title</label><input class="field" id="np-seo-title" placeholder="e.g. Valorant Points in Pakistan" maxlength="120" autocomplete="off"><div class="seo-count" id="np-seo-title-count">0 / 60</div></div>
               <div><label class="field-label" for="np-seo-keywords">Keywords</label><input class="field" id="np-seo-keywords" placeholder="Valorant, Points, gift card, ..." maxlength="200" autocomplete="off"><div class="seo-count" id="np-seo-keywords-count">0 / 100</div></div>
               <div style="grid-column:1/-1"><label class="field-label" for="np-seo-desc">Meta description</label><textarea class="field" id="np-seo-desc" rows="3" maxlength="200" placeholder="Short SEO-friendly summary shown in search results"></textarea><div class="seo-count" id="np-seo-desc-count">0 / 160</div></div>
+              <div style="grid-column:1/-1">
+                <label class="field-label" for="np-slug">Custom URL slug</label>
+                <div class="slug-row">
+                  <input class="field" id="np-slug" placeholder="auto from name" autocomplete="off" spellcheck="false">
+                  <button class="btn btn-ghost btn-sm" id="np-slug-gen" type="button" title="Generate from the product name">${IC('refresh',14)} Generate</button>
+                </div>
+                <p class="muted" style="font-size:11.5px;margin:4px 0 0">URL path: <b>/products/</b><span id="np-slug-prev">${esc(slugify('Product name'))}</span> — blank = generated from the name.</p>
+              </div>
+              <div style="grid-column:1/-1"><label class="field-label" for="np-alt">Main image alt text</label><input class="field" id="np-alt" placeholder="Describe the image for search engines" maxlength="200" autocomplete="off"></div>
+              <label class="seo-noindex"><input type="checkbox" class="checkbox" id="np-noindex"><span><b>Hide from search engines</b><small>noindex — keeps this product out of the sitemap and search results.</small></span></label>
             </div>
             <div id="np-seo-preview"></div>
           </section>
@@ -1560,6 +1693,11 @@ function admOpenNew(){
   document.getElementById('np-img').addEventListener('change', () => { const sel = document.getElementById('np-img'); delete sel.dataset.uploadedImage; syncBannerPreview(); syncBannerSide(); });
   wireNewEditor();
   wireSeoBlock('np', {name: 'Product name', desc: '', blurb: '', slug: null}, 'Product name — CodesDukaan.pk', 'Short SEO-friendly summary shown in search results');
+  document.getElementById('np-slug-gen')?.addEventListener('click', () => {
+    const name = (document.getElementById('np-name')?.value || '').trim();
+    const inp = document.getElementById('np-slug');
+    if (inp){ inp.value = slugify(name || 'Product name'); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
 }
 function newVarRowHTML(vid){
   return `<div class="vrow" data-nv="${vid}">
@@ -1684,12 +1822,29 @@ function admSaveProduct(pid){
   const vimages = {}; document.querySelectorAll('[data-vimg]').forEach(el => { if (el.value) vimages[el.dataset.vimg] = el.value; });
   ov.vimages = Object.keys(vimages).length ? vimages : undefined;
 
+  const prevSlug = productSeo(p).slug;
   const seo = {};
   const seoT = document.getElementById('pe-seo-title'); const seoD = document.getElementById('pe-seo-desc'); const seoK = document.getElementById('pe-seo-keywords');
   if (seoT && seoT.value.trim()) seo.title = seoT.value.trim();
   if (seoD && seoD.value.trim()) seo.description = seoD.value.trim();
   if (seoK && seoK.value.trim()) seo.keywords = seoK.value.trim();
+  const slugEl = document.getElementById('pe-slug');
+  const newSlug = slugEl && slugEl.value.trim() ? slugify(slugEl.value.trim()) : '';
+  if (newSlug) seo.slug = newSlug;
+  const altEl = document.getElementById('pe-alt');
+  if (altEl && altEl.value.trim()) seo.alt = altEl.value.trim();
+  const alts = {};
+  document.querySelectorAll('[data-alt]').forEach(el => { if (el.value.trim()) alts[el.dataset.alt] = el.value.trim(); });
+  if (Object.keys(alts).length) seo.alts = alts;
+  const noindexEl = document.getElementById('pe-noindex');
+  if (noindexEl && noindexEl.checked) seo.noindex = true;
   ov.seo = Object.keys(seo).length ? seo : undefined;
+  // auto 301: if the slug changed (or was removed), keep the old URL as a redirect record
+  const targetSlug = newSlug || (p.slug || p.id);
+  if (prevSlug && targetSlug && prevSlug !== targetSlug){
+    S.redirects = seoRedirects().filter(r => !(r.pid === pid && r.type === 'product'));
+    S.redirects.push({ from: prevSlug, to: targetSlug, type: 'product', pid, at: new Date().toISOString() });
+  }
 
   /* ----- whole-product sale ----- */
   const saleOnEl = document.getElementById('pe-sale-on');
@@ -1765,6 +1920,12 @@ function admCreateProduct(){
   if (npT && npT.value.trim()) seo.title = npT.value.trim();
   if (npD && npD.value.trim()) seo.description = npD.value.trim();
   if (npK && npK.value.trim()) seo.keywords = npK.value.trim();
+  const npSlug = (document.getElementById('np-slug')?.value || '').trim();
+  const npName = name;
+  seo.slug = npSlug ? slugify(npSlug) : slugify(npName);
+  const npAlt = (document.getElementById('np-alt')?.value || '').trim();
+  if (npAlt) seo.alt = npAlt;
+  if (document.getElementById('np-noindex')?.checked) seo.noindex = true;
   const prod = {
     id, cat, name, img, image: uploaded, tag, platform, region,
     region_note: 'Region cannot be changed after purchase.',
@@ -1941,6 +2102,180 @@ function admCustomers(){
   <p class="muted" style="font-size:13px;margin-top:10px">Wallet adjustments are recorded as manual credit/debit transactions on the customer's wallet ledger. Use negative amounts to deduct.</p>`;
 }
 
+/* ----- global SEO settings ----- */
+function sitemapURLs(){
+  const urls = [ { u: SITE_BASE + '/', priority: '1.0', freq: 'daily' } ];
+  for (const c of DATA.CATS.filter(c => !c.hidden)){
+    const s = categorySeo(c);
+    if (s && s.noindex) continue;
+    urls.push({ u: SITE_BASE + '/categories/' + effectiveCategorySlug(c), priority: '0.8', freq: 'weekly' });
+  }
+  for (const p of CATALOG()){
+    const s = productSeo(p);
+    if (s && s.noindex) continue;
+    urls.push({ u: SITE_BASE + '/products/' + effectiveProductSlug(p), priority: '0.9', freq: 'weekly' });
+  }
+  return urls;
+}
+function sitemapXML(){
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = sitemapURLs();
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map(u => `  <url>\n    <loc>${esc(u.u)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n') +
+    '\n</urlset>\n';
+}
+function robotsPreview(){
+  return seoSettings().robots.trim() || defaultRobotsText();
+}
+function _clip(text){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text); return; }
+  } catch(e){}
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  ta.remove();
+}
+function _dl(filename, text, type){
+  const blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 800);
+}
+function admSeo(){
+  const cfg = seoSettings();
+  const urls = sitemapURLs();
+  const reds = seoRedirects().slice().reverse();
+  const today = new Date().toISOString().slice(0, 10);
+  const gaSnippet = seoSnippetLines('ga4', cfg.ga4);
+  const pixelSnippet = seoSnippetLines('pixel', cfg.pixel);
+  const gscSnippet = seoSnippetLines('gsc', cfg.gsc);
+  return `<h3>SEO</h3>
+  <p class="sec-lede" style="margin-top:-6px">Store-wide search-visibility settings. Changes apply live to the storefront — titles, descriptions, canonical URLs, JSON-LD, sitemap and robots.txt all update instantly.</p>
+
+  <div class="seo-section">
+    <h4>Default title template</h4>
+    <p class="muted" style="font-size:12.5px;margin:-2px 0 10px">Applied to every page <b>without</b> a custom SEO title. Use <code>{title}</code> and <code>{store}</code> tokens.</p>
+    <div class="seo-tpl-row">
+      <input class="field" id="seo-tpl" value="${esc(cfg.tpl)}" placeholder="{title} | CodesDukaan.pk" maxlength="140" spellcheck="false">
+      <button class="btn btn-ghost btn-sm" data-act="adm-seo-reset-tpl" type="button">${IC('refresh',13)} Default</button>
+    </div>
+    <div class="seo-tpl-preview" id="seo-tpl-preview"></div>
+  </div>
+
+  <div class="seo-section">
+    <h4>Social share defaults (Open Graph)</h4>
+    <p class="muted" style="font-size:12.5px;margin:-2px 0 10px">Fallbacks used when a page leaves its share fields blank — WhatsApp, Instagram and Facebook all render the same card.</p>
+    <div class="seo-og-grid">
+      <div><label class="field-label" for="seo-og-image">Default share image</label><select class="field" id="seo-og-image">${imageOptions(cfg.ogImage || '')}</select></div>
+      <div><label class="field-label" for="seo-og-title">Default share title</label><input class="field" id="seo-og-title" value="${esc(cfg.ogTitle)}" placeholder="Used when a page has no custom OG title" maxlength="120"></div>
+      <div style="grid-column:1/-1"><label class="field-label" for="seo-og-desc">Default share description</label><textarea class="field" id="seo-og-desc" rows="2" maxlength="200" placeholder="Used when a page has no description yet">${esc(cfg.ogDescription)}</textarea></div>
+    </div>
+    <div class="seo-og-preview" id="seo-og-preview"></div>
+  </div>
+
+  <div class="seo-section">
+    <h4>Tracking &amp; verification</h4>
+    <p class="muted" style="font-size:12.5px;margin:-2px 0 10px">IDs are stored in this browser and rendered into the page. Only the Search Console tag is injected automatically — GA4 and Meta Pixel are shown as copyable snippets (the demo makes no network calls).</p>
+    <div class="seo-track-grid">
+      <div><label class="field-label" for="seo-gsc">Google Search Console verification</label><input class="field" id="seo-gsc" value="${esc(cfg.gsc)}" placeholder="google-site-verification token" spellcheck="false"><p class="muted" style="font-size:11.5px;margin:4px 0 0">Auto-injected into the head of every page.</p></div>
+      <div><label class="field-label" for="seo-ga4">Google Analytics 4 ID</label><input class="field" id="seo-ga4" value="${esc(cfg.ga4)}" placeholder="G-XXXXXXXXXX" spellcheck="false"></div>
+      <div><label class="field-label" for="seo-pixel">Meta Pixel ID</label><input class="field" id="seo-pixel" value="${esc(cfg.pixel)}" placeholder="123456789012345" spellcheck="false"></div>
+    </div>
+    <div class="seo-snip-row">
+      <div class="seo-snip"><b>Search Console meta</b><pre>${esc(gscSnippet)}</pre><button class="btn btn-ghost btn-sm" data-act="adm-seo-copy" data-out="gsc">${IC('copy',13)} Copy</button></div>
+      <div class="seo-snip"><b>GA4 snippet</b><pre>${esc(gaSnippet)}</pre><button class="btn btn-ghost btn-sm" data-act="adm-seo-copy" data-out="ga4">${IC('copy',13)} Copy</button></div>
+      <div class="seo-snip"><b>Meta Pixel snippet</b><pre>${esc(pixelSnippet)}</pre><button class="btn btn-ghost btn-sm" data-act="adm-seo-copy" data-out="pixel">${IC('copy',13)} Copy</button></div>
+    </div>
+  </div>
+
+  <div class="seo-section">
+    <h4>Robots.txt</h4>
+    <p class="muted" style="font-size:12.5px;margin:-2px 0 10px">Blocked by default: <code>/admin</code>, <code>/cart</code>, <code>/checkout</code>, <code>/account</code>. Edit as needed.</p>
+    <textarea class="field seo-robots" id="seo-robots" rows="8" spellcheck="false">${esc(cfg.robots)}</textarea>
+    <p class="muted" style="font-size:11.5px;margin:6px 0 0">This is a demo — the file is a copyable text block. Wire it to <code>robots.txt</code> at the site root when deploying.</p>
+    <div class="tag-row" style="margin-top:10px">
+      <button class="btn btn-ghost btn-sm" data-act="adm-seo-copy" data-out="robots">${IC('copy',13)} Copy robots.txt</button>
+      <button class="btn btn-ghost btn-sm" data-act="adm-seo-download" data-out="robots">${IC('download',13)} Download robots.txt</button>
+      <button class="btn btn-ghost btn-sm" data-act="adm-seo-reset-robots">${IC('refresh',13)} Reset to default</button>
+    </div>
+  </div>
+
+  <div class="seo-section">
+    <h4>Sitemap <span class="chip chip-ok" style="font-size:10.5px;padding:2px 8px">auto-updated</span></h4>
+    <p class="muted" style="font-size:12.5px;margin:-2px 0 10px">Generated live from the catalogue — add, edit or remove products and categories and the list changes instantly. Excluded: hidden products, noindex products and hidden categories.</p>
+    <p class="muted" style="font-size:12px"><b>${urls.length}</b> URLs — home, ${urls.filter(u => u.u.includes('/products/')).length} products, ${urls.filter(u => u.u.includes('/categories/')).length} categories.</p>
+    <pre class="seo-sitemap-xml" id="seo-sitemap-preview">${esc(sitemapXML())}</pre>
+    <div class="tag-row" style="margin-top:10px">
+      <button class="btn btn-ghost btn-sm" data-act="adm-seo-copy" data-out="sitemap">${IC('copy',13)} Copy XML</button>
+      <button class="btn btn-ghost btn-sm" data-act="adm-seo-download" data-out="sitemap">${IC('download',13)} Download sitemap.xml</button>
+    </div>
+  </div>
+
+  <div class="seo-section">
+    <h4>Redirects <span class="chip chip-meta" style="font-size:10.5px;padding:2px 8px">old slugs</span></h4>
+    <p class="muted" style="font-size:12.5px;margin:-2px 0 10px">Kept automatically when a product or category slug changes — the client follows them like a server-side 301. Copy them into your host's redirect rules too, if you deploy.</p>
+    ${reds.length ? `<div class="seo-red-list">${reds.map((r, i) => `<div class="seo-red-row"><span class="chip chip-meta" style="font-size:10px;padding:1px 7px">${r.type}</span><code class="seo-red-from">${esc(r.from)}</code><span class="seo-red-arrow">→</span><code class="seo-red-to">${esc(r.to)}</code><span class="muted" style="font-size:11px">${esc((r.at || '').slice(0, 10))}</span><button class="btn btn-sm btn-ghost" data-act="adm-seo-red-del" data-idx="${seoRedirects().length - 1 - i}" title="Delete redirect">${IC('trash',13)}</button></div>`).join('')}</div>
+      <div class="tag-row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" data-act="adm-seo-copy" data-out="redirects">${IC('copy',13)} Copy all rules</button></div>`
+      : `<p class="muted" style="font-size:13px">No redirects yet — change a slug in a product or category and the old URL is saved here automatically.</p>`}
+  </div>
+
+  <div class="tag-row" style="margin-top:14px;position:sticky;bottom:0;background:var(--page,#0e0714);padding:10px 0;border-top:1px solid var(--line-soft);z-index:2">
+    <button class="btn" data-act="adm-seo-save">${IC('check',15)} Save SEO settings</button>
+  </div>`;
+}
+function seoSnippetLines(kind, value){
+  const v = (value || '').trim();
+  if (kind === 'gsc') return '<meta name="google-site-verification" content="' + esc(v || 'verification-code') + '" />';
+  if (kind === 'ga4') {
+    const id = v || 'G-XXXXXXXXXX';
+    return [
+      '<!-- Google Analytics (GA4) -->',
+      '<script async src="https://www.googletagmanager.com/gtag/js?id=' + id + '">' + '</' + 'script>',
+      '<script>',
+      '  window.dataLayer = window.dataLayer || [];',
+      '  function gtag(){dataLayer.push(arguments);}',
+      '  gtag("js", new Date());',
+      '  gtag("config", "' + id + '");',
+      '</' + 'script>',
+    ].join('\n');
+  }
+  if (kind === 'pixel') {
+    const id = v || '123456789012345';
+    return [
+      '<!-- Meta Pixel -->',
+      '<script>',
+      '  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;f.getElementsByTagName(e)[0].parentNode.insertBefore(t,f.getElementsByTagName(e)[0])}(window, document,"script","https://connect.facebook.net/en_US/fbevents.js");',
+      '  fbq("init", "' + id + '");',
+      '  fbq("track", "PageView");',
+      '</' + 'script>',
+    ].join('\n');
+  }
+  return '';
+}
+function seoSnippet(kind){
+  const cfg = seoSettings();
+  if (kind === 'gsc') return seoSnippetLines('gsc', cfg.gsc);
+  if (kind === 'ga4') return seoSnippetLines('ga4', cfg.ga4);
+  if (kind === 'pixel') return seoSnippetLines('pixel', cfg.pixel);
+  if (kind === 'robots') return robotsPreview();
+  if (kind === 'sitemap') return sitemapXML();
+  if (kind === 'redirects') {
+    const list = seoRedirects();
+    if (!list.length) return '# No redirects yet';
+    return list.map(r => `${r.type}: /${r.type === 'product' ? 'products' : 'categories'}/${r.from} -> /${r.type === 'product' ? 'products' : 'categories'}/${r.to}`).join('\n');
+  }
+  return '';
+}
+function seoSave(kind){
+  const robotsRaw = (document.getElementById('seo-robots')?.value || '').trim();
+  const cfg = Object.assign(seoSettings(), { tpl: (document.getElementById('seo-tpl')?.value || '').trim() || DEFAULT_TITLE_TEMPLATE, ogImage: (document.getElementById('seo-og-image')?.value || '').trim(), ogTitle: (document.getElementById('seo-og-title')?.value || '').trim(), ogDescription: (document.getElementById('seo-og-desc')?.value || '').trim(), robots: robotsRaw ? robotsRaw : defaultRobotsText(), gsc: (document.getElementById('seo-gsc')?.value || '').trim(), ga4: (document.getElementById('seo-ga4')?.value || '').trim(), pixel: (document.getElementById('seo-pixel')?.value || '').trim() });
+  S.seo = cfg;
+  saveState();
+  return cfg;
+}
 /* ----- settings ----- */
 function admSettings(){
   const rate = rateUSD();
@@ -2016,6 +2351,26 @@ function welcomeModal(){
   </div>`);
   document.body.style.overflow = 'hidden';
 }
+
+/* ---------- live SEO preview (title template + OG card) ---------- */
+function updateSeoPreview(){
+  const store = SITE.name;
+  const tplEl = document.getElementById('seo-tpl');
+  const tpl = (tplEl && tplEl.value.trim()) || DEFAULT_TITLE_TEMPLATE;
+  const prev = document.getElementById('seo-tpl-preview');
+  if (prev) prev.innerHTML = `<span style="opacity:.65">Example:</span> <b>${esc(tplTitle(tpl, { title: 'Valorant Points in Pakistan', store }))}</b>`;
+  const imgKey = (document.getElementById('seo-og-image')?.value || '').trim();
+  const img = imgKey ? (IMG[imgKey] || '') : '';
+  const ogTitle = (document.getElementById('seo-og-title')?.value || '').trim() || tplTitle(tpl, { title: 'Product name', store });
+  const ogDesc = (document.getElementById('seo-og-desc')?.value || '').trim() || 'Share this link and show guests a clean card in WhatsApp, Instagram and Facebook.';
+  const card = document.getElementById('seo-og-preview');
+  if (card) card.innerHTML = `<div class="seo-card">${img ? `<img src="${img}" alt="">` : `<div class="seo-card-img-ph">${IC('image',22)}</div>`}<div class="seo-card-body"><span class="seo-card-domain">codesdukaan.pk</span><b>${esc(ogTitle)}</b><p>${esc(ogDesc)}</p></div></div>`;
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === 'seo-tpl' || t.id === 'seo-og-image' || t.id === 'seo-og-title' || t.id === 'seo-og-desc') updateSeoPreview();
+});
 
 /* ================= extra click handling (v2 acts) ================= */
 document.addEventListener('click', e => {
@@ -2132,6 +2487,42 @@ document.addEventListener('click', e => {
       break;
     }
     case 'adm-rate-reset': delete S.ratePKRtoUSD; saveState(); toast('Rate reset to default (PKR 276 / USD)', 'ok'); render(); break;
+    /* ----- admin: global SEO ----- */
+    case 'adm-seo-save': {
+      seoSave('global');
+      toast('SEO settings saved — storefront updated', 'ok');
+      render(); break;
+    }
+    case 'adm-seo-reset-tpl': {
+      const inp = document.getElementById('seo-tpl');
+      if (inp){ inp.value = DEFAULT_TITLE_TEMPLATE; updateSeoPreview(); }
+      break;
+    }
+    case 'adm-seo-reset-robots': {
+      const inp = document.getElementById('seo-robots');
+      if (inp) inp.value = defaultRobotsText();
+      break;
+    }
+    case 'adm-seo-copy': {
+      const k = el.dataset.out;
+      if (k && seoSnippet(k)){ _clip(seoSnippet(k)); toast('Copied to clipboard', 'ok'); }
+      else toast('Nothing to copy yet', 'err');
+      break;
+    }
+    case 'adm-seo-download': {
+      const k = el.dataset.out;
+      if (k === 'robots') _dl('robots.txt', robotsPreview(), 'text/plain;charset=utf-8');
+      else if (k === 'sitemap') _dl('sitemap.xml', sitemapXML(), 'application/xml;charset=utf-8');
+      if (k === 'robots' || k === 'sitemap') toast('Download started', 'ok');
+      break;
+    }
+    case 'adm-seo-red-del': {
+      const idx = +el.dataset.idx;
+      const before = seoRedirects().length;
+      S.redirects = seoRedirects().filter((_, i) => i !== idx);
+      if (seoRedirects().length !== before){ saveState(); toast('Redirect deleted', 'ok'); render(); }
+      break;
+    }
     /* ----- admin: products ----- */
     case 'adm-p-edit': admOpenEdit(el.dataset.pid); break;
     case 'adm-np-open': admOpenNew(); break;

@@ -106,6 +106,8 @@ const defaultState = () => ({
   cadmin: {},           // category edits {slug:{name,blurb,image,hidden}}
   cnew: [],             // custom categories added in demo admin
   ratePKRtoUSD: 276,    // admin-configurable PKR per 1 USD (default demo rate)
+  seo: null,             // global SEO settings — null = use defaults (tpl/OG defaults/robots/tracking ids)
+  redirects: [],         // [{from, to, type:'product'|'category', at}] — old slugs kept as 301-style redirect records
   seeded: false,
 });
 let S = defaultState();
@@ -315,6 +317,7 @@ const ROUTES = []; // filled by views: {re, name, fn}
 
 let LAST_RENDER_ROUTE = null, ROUTE_TRANSITION_TOKEN = 0;
 function render(skipRouteExit=false){
+  resolveRedirect();  // 301-style: legacy slug/id URLs land on the canonical URL
   const routeKey=location.hash||'#/';
   const app=document.getElementById('app');
   if(!app)return;
@@ -351,8 +354,7 @@ function render(skipRouteExit=false){
   bindGlobal();
   observeReveals();
   const seo = view && view.seo ? view.seo : null;
-  document.title = seo && seo.title ? seo.title : (view.title?view.title+' — ':'')+'CodesDukaan.pk · Buy Digital Codes in Pakistan';
-  setSeoTags(seo);
+  applyHeadSeo(view, seo);
 }
 /* reveal-on-scroll */
 let io = null;
@@ -363,27 +365,264 @@ function observeReveals(){
   document.querySelectorAll('.reveal').forEach(e => io.observe(e));
 }
 
-/* ---------- SEO meta ---------- */
+/* ---------- SEO ---------- */
+const SITE_BASE = 'https://codesdukaan.pk';
 const DEFAULT_META_DESC = 'Buy PlayStation, Xbox, Steam, Nintendo, iTunes gift cards, PUBG UC, Robux, game top-ups and software keys in Pakistan. Instant delivery, best rates.';
-function setSeoTags(seo){
-  const desc = (seo && seo.description) ? seo.description : DEFAULT_META_DESC;
-  const m = document.querySelector('meta[name="description"]');
-  if (m) m.setAttribute('content', desc);
-  let kw = document.querySelector('meta[name="keywords"]');
-  if (seo && seo.keywords){
-    if (!kw){ kw = document.createElement('meta'); kw.setAttribute('name', 'keywords'); document.head.appendChild(kw); }
-    kw.setAttribute('content', seo.keywords);
-  } else if (kw) kw.remove();
-  const setOg = (prop, content) => {
-    let el = document.querySelector(`meta[property="${prop}"]`);
-    if (!content){ if (el) el.remove(); return; }
-    if (!el){ el = document.createElement('meta'); el.setAttribute('property', prop); document.head.appendChild(el); }
-    el.setAttribute('content', content);
+const DEFAULT_TITLE_TEMPLATE = '{title} | CodesDukaan.pk';
+function defaultRobotsText(){
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /cart',
+    'Disallow: /checkout',
+    'Disallow: /account',
+  ].join('\n');
+}
+function slugify(s){
+  return String(s == null ? '' : s)
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+}
+function defaultSeoSettings(){
+  return {
+    tpl: DEFAULT_TITLE_TEMPLATE,
+    ogImage: 'codesdukaan-banner-1',
+    ogTitle: '',
+    ogDescription: '',
+    robots: defaultRobotsText(),
+    gsc: '', ga4: '', pixel: '',
   };
-  setOg('og:title', seo && seo.title ? seo.title : undefined);
-  setOg('og:description', desc);
-  setOg('og:type', 'website');
-  setOg('og:site_name', 'CodesDukaan');
+}
+function seoSettings(){ return Object.assign(defaultSeoSettings(), S.seo || {}); }
+function seoRedirects(){ return Array.isArray(S.redirects) ? S.redirects : []; }
+
+/* -- global helpers: current effective slug, urls, alt text -- */
+function effectiveProductSlug(p){
+  if (!p) return '';
+  const ov = S.padmin && S.padmin[p.id] && S.padmin[p.id].seo;
+  const src = ov || p.seo || {};
+  const s = src && src.slug;
+  if (typeof s === 'string' && s.trim()) return s.trim();
+  return p.slug || p.id || slugify(p.name) || 'product';
+}
+function effectiveCategorySlug(c){
+  if (!c) return '';
+  const ov = S.cadmin && S.cadmin[c.slug];
+  const s = ov && ov.seo && ov.seo.slug;
+  return (typeof s === 'string' && s.trim()) ? s.trim() : c.slug;
+}
+function productHref(p){ return '#/product/' + encodeURIComponent(effectiveProductSlug(p)); }
+function categoryHref(c){ return '#/category/' + encodeURIComponent(effectiveCategorySlug(c)); }
+function productURL(p){ return SITE_BASE + '/products/' + effectiveProductSlug(p); }
+function categoryURL(c){ return SITE_BASE + '/categories/' + effectiveCategorySlug(c); }
+function cleanImageUrl(key){ return key ? SITE_BASE + '/images/' + encodeURIComponent(key) : ''; }
+
+function variantAlt(p, v){
+  if (!p || !v) return '';
+  const ov = S.padmin && S.padmin[p.id] && S.padmin[p.id].seo;
+  const a = ov && ov.alts && ov.alts[v.id];
+  if (typeof a === 'string' && a.trim()) return a.trim();
+  let label = typeof VLABEL === 'function' ? VLABEL(p, v) : (v.n || '');
+  return label ? 'Artwork for ' + label : (p.name || '');
+}
+function seoAlt(p){
+  const ov = S.padmin && S.padmin[p.id] && S.padmin[p.id].seo;
+  const s = ov && ov.alt;
+  return (typeof s === 'string' && s.trim()) ? s.trim() : (p ? p.name : '');
+}
+function categoryAlt(c){
+  const ov = S.cadmin && S.cadmin[c.slug];
+  const s = ov && ov.seo && ov.seo.alt;
+  return (typeof s === 'string' && s.trim()) ? s.trim() : (c ? c.name : '');
+}
+
+function tplTitle(tpl, v){
+  const t = String(tpl || '').trim();
+  if (!t) return v.title;
+  const out = t.replace(/\{title\}/gi, v.title).replace(/\{store\}/gi, v.store);
+  return (out || '').trim() || v.title;
+}
+
+/* -- product/category lookups (slug-first, id/original-slug as legacy fallback) -- */
+function findProduct(param){
+  const prods = CATALOG();
+  return prods.find(p => effectiveProductSlug(p) === param) || prods.find(p => p.id === param) || null;
+}
+function findCategory(param){
+  const cats = DATA.CATS.filter(c => !c.hidden);
+  return cats.find(c => effectiveCategorySlug(c) === param) || cats.find(c => c.slug === param) || null;
+}
+
+/* -- canonical path for the current view -- */
+function canonicalPathFor(view){
+  const path = parseHash().path;
+  const m = path.match(/^\/(product|category)\/([^/]+)$/);
+  if (m) return m[1] === 'product' ? '/products/' + m[2] : '/categories/' + m[2];
+  return path === '/' ? '/' : path;
+}
+
+/* -- 301-style redirect resolution (client side) --
+   Rule records live in S.redirects ({from,to,type,at}). When a slug changes,
+   a record is saved so an old slug URL lands on the new page — the demo
+   equivalent of a server-side 301. */
+function resolveRedirect(){
+  const {path} = parseHash();
+  const m = path.match(/^\/(product|category)\/([^/]+)$/);
+  if (!m) return;
+  const type = m[1];
+  let param = m[2];
+  try { param = decodeURIComponent(param); } catch(e){}
+  const toHash = slug => ('#/' + type + '/' + encodeURIComponent(slug));
+  if (type === 'product'){
+    const p = findProduct(param);
+    if (p && effectiveProductSlug(p) === param) return;
+    if (p){ history.replaceState(null, '', toHash(effectiveProductSlug(p))); return; }
+    const rule = seoRedirects().find(r => r.from === param && r.type === 'product');
+    if (!rule) return;
+    const tp = findProduct(rule.to);
+    if (tp && effectiveProductSlug(tp) === rule.to) history.replaceState(null, '', toHash(rule.to));
+    return;
+  }
+  const c = findCategory(param);
+  if (c && effectiveCategorySlug(c) === param) return;
+  if (c){ history.replaceState(null, '', toHash(effectiveCategorySlug(c))); return; }
+  const rule = seoRedirects().find(r => r.from === param && r.type === 'category');
+  if (!rule) return;
+  if (findCategory(rule.to)) history.replaceState(null, '', toHash(rule.to));
+}
+
+/* -- head SEO injection: title, description, canonical, robots, OG, JSON-LD -- */
+function setHeadLink(rel, href){
+  let el = document.querySelector(`link[rel="${rel}"]`);
+  if (!href){ if (el) el.remove(); return; }
+  if (!el){ el = document.createElement('link'); el.setAttribute('rel', rel); document.head.appendChild(el); }
+  el.setAttribute('href', href);
+}
+function setHeadMetaName(name, content){
+  let el = document.querySelector(`meta[name="${name}"]`);
+  if (!content){ if (el) el.remove(); return; }
+  if (!el){ el = document.createElement('meta'); el.setAttribute('name', name); document.head.appendChild(el); }
+  el.setAttribute('content', content);
+}
+function setHeadProp(prop, content){
+  let el = document.querySelector(`meta[property="${prop}"]`);
+  if (!content){ if (el) el.remove(); return; }
+  if (!el){ el = document.createElement('meta'); el.setAttribute('property', prop); document.head.appendChild(el); }
+  el.setAttribute('content', content);
+}
+function productImageKey(p){
+  if (!p) return null;
+  const ov = S.padmin && S.padmin[p.id];
+  const hasOv = ov && Object.prototype.hasOwnProperty.call(ov, 'image');
+  const src = hasOv ? ov.image : (p.image || p.img);
+  if (!src || src === '__original__') return p.img || null;
+  if (src.startsWith('data:')) return null;
+  return src;
+}
+function injectProductJsonLd(p){
+  document.head.querySelectorAll('script[type="application/ld+json"]').forEach(e => e.remove());
+  if (!p) return;
+  const seo = (typeof productSeo === 'function') ? productSeo(p) : null;
+  const coming = !!p.coming || !!p.quote_only;
+  const sale = (typeof productSale === 'function') ? productSale(p) : null;
+  const price = (sale && sale.fromSale != null) ? sale.fromSale : (p.min != null ? p.min : 0);
+  const desc = (seo && seo.description) || (p.blurb || '').trim().slice(0, 160) || DEFAULT_META_DESC;
+  const key = productImageKey(p);
+  const img = key ? cleanImageUrl(key) : '';
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    'name': p.name,
+    'description': desc,
+    'sku': p.id,
+    'url': productURL(p),
+    'brand': {'@type': 'Brand', 'name': SITE.name},
+  };
+  if (img) data.image = [img];
+  if (p.rc && p.rating){
+    data.aggregateRating = {'@type': 'AggregateRating', 'ratingValue': p.rating, 'reviewCount': p.rc};
+  }
+  data.offers = {
+    '@type': 'Offer',
+    'price': Math.round(price || 0),
+    'priceCurrency': 'PKR',
+    'availability': coming ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+    'url': productURL(p),
+  };
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.textContent = JSON.stringify(data);
+  document.head.appendChild(script);
+}
+function applyHeadSeo(view, seo){
+  const cfg = seoSettings();
+  const store = SITE.name;
+  const s = seo || {};
+  // JSON-LD first (it manages its own stale-script cleanup)
+  if (view && view.name === 'product' && view.product) injectProductJsonLd(view.product);
+  else document.head.querySelectorAll('script[type="application/ld+json"]').forEach(e => e.remove());
+
+  // title
+  let title;
+  if (s.custom && s.title) title = s.title;                                  // explicit custom title — never templated
+  else title = tplTitle(cfg.tpl, { title: s.title || view.title || store, store });
+  document.title = title;
+
+  // description (custom > auto/default)
+  const desc = (s.description && s.description.trim()) || DEFAULT_META_DESC;
+  setHeadMetaName('description', desc);
+
+  // canonical
+  const canonical = SITE_BASE + canonicalPathFor(view);
+  setHeadLink('canonical', canonical);
+
+  // robots meta (noindex for admin-ish views + explicit noindex)
+  const noindex = !!(view && view.noindex) || !!s.noindex;
+  if (noindex) setHeadMetaName('robots', 'noindex,follow');
+  else setHeadMetaName('robots', null);
+
+  // keywords
+  setHeadMetaName('keywords', s.keywords ? s.keywords : null);
+
+  // OG tags
+  const canonicalURL = canonical;
+  // OG share previews: product/category pages keep their own page-specific share data;
+  // everywhere else (home, statics, search…) the global OG defaults apply, falling back to the page's own title/description.
+  const seoPage = !!(view && (view.name === 'product' || view.name === 'category'));
+  const ogTitle = (s.custom && s.title) ? s.title : (seoPage ? title : (cfg.ogTitle || title));
+  const ogDesc = (s.description && s.description.trim()) ? s.description : (seoPage ? desc : (cfg.ogDescription || desc));
+  setHeadProp('og:title', ogTitle);
+  setHeadProp('og:description', ogDesc);
+  setHeadProp('og:type', 'website');
+  setHeadProp('og:site_name', store);
+  setHeadProp('og:url', canonicalURL);
+  setHeadProp('og:image', ogImageURL(view));
+  setHeadProp('og:locale', 'en_US');
+  setHeadProp('twitter:card', 'summary_large_image');
+  setHeadProp('twitter:title', title);
+  setHeadProp('twitter:description', desc);
+
+  // Search Console verification (global — injected when set)
+  setHeadMetaName('google-site-verification', cfg.gsc ? cfg.gsc : null);
+}
+function ogImageURL(view){
+  const cfg = seoSettings();
+  const store = SITE.name;
+  if (view && view.name === 'product' && view.product){
+    const key = productImageKey(view.product);
+    if (key) return cleanImageUrl(key);
+  }
+  if (view && view.name === 'category' && view.category){
+    const c = view.category;
+    const img = c && (c.image || (S.cadmin && S.cadmin[c.slug] && S.cadmin[c.slug].image));
+    if (img && !img.startsWith('data:')) return cleanImageUrl(img);
+  }
+  if (cfg.ogImage && cfg.ogImage !== '__default__') return cleanImageUrl(cfg.ogImage);
+  return '';
 }
 
 /* ---------- small UI atoms ---------- */

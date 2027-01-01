@@ -83,7 +83,7 @@ function headerHTML(){
               <div class="cd-products-mega">
                 <div class="cd-popover-grid" role="list">${DATA.CATS.filter(c=>!c.hidden).map((c,categoryIndex)=>{
                   const products=CATALOG().filter(p=>p.cat===c.slug);
-                  return `<details class="cd-cat-menu" ${categoryIndex===0?'open':''}><summary><span>${esc(c.name)}</span>${IC('chevR',14)}</summary><div class="cd-subproducts"><div class="cd-subproducts-head"><b>${esc(c.name)}</b><span>${products.length} product${products.length===1?'':'s'}</span></div>${products.length?`<div class="cd-subproduct-list">${products.map(p=>`<a class="cd-subproduct" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>`:`<p class="muted" style="padding:10px">No products in this category yet.</p>`}<a class="cd-view-category" href="#/category/${c.slug}">View all ${esc(c.name)} ${IC('arrowR',13)}</a></div></details>`;
+                  return `<details class="cd-cat-menu" ${categoryIndex===0?'open':''}><summary><span>${esc(c.name)}</span>${IC('chevR',14)}</summary><div class="cd-subproducts"><div class="cd-subproducts-head"><b>${esc(c.name)}</b><span>${products.length} product${products.length===1?'':'s'}</span></div>${products.length?`<div class="cd-subproduct-list">${products.map(p=>`<a class="cd-subproduct" href="${productHref(p)}"><img src="${productImage(p)}" alt="${esc(seoAlt(p))}"><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span>${IC('arrowR',13)}</a>`).join('')}</div>`:`<p class="muted" style="padding:10px">No products in this category yet.</p>`}<a class="cd-view-category" href="${categoryHref(c)}">View all ${esc(c.name)} ${IC('arrowR',13)}</a></div></details>`;
                 }).join('')}</div>
                 <div class="cd-mega-hint">Hover over or tap a category to browse its products.</div>
               </div>
@@ -148,8 +148,8 @@ function refreshSuggest(){
   const {prods, cats} = searchResults(HDR.q);
   if (!HDR.q.trim()){ ul.hidden = true; return; }
   ul.hidden = false;
-  let html = cats.map(c => `<li><a class="s-item" data-act="go" href="#/category/${c.slug}"><span style="width:42px;height:42px;border-radius:var(--radius-sm);background:var(--raised);display:grid;place-items:center;color:var(--brand)">${IC('package',19)}</span><span><span class="t">${esc(c.name)}</span><br><span class="p">Category</span></span></a></li>`).join('');
-  html += prods.map(p => `<li><a class="s-item" data-act="go" href="#/product/${p.id}"><img src="${productImage(p)}" alt=""><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · ${esc(listPriceText(p, true))}</span></span></a></li>`).join('');
+  let html = cats.map(c => `<li><a class="s-item" data-act="go" href="${categoryHref(c)}"><span style="width:42px;height:42px;border-radius:var(--radius-sm);background:var(--raised);display:grid;place-items:center;color:var(--brand)">${IC('package',19)}</span><span><span class="t">${esc(c.name)}</span><br><span class="p">Category</span></span></a></li>`).join('');
+  html += prods.map(p => `<li><a class="s-item" data-act="go" href="${productHref(p)}"><img src="${productImage(p)}" alt="${esc(seoAlt(p))}"><span><span class="t">${esc(p.name)}</span><br><span class="p">${esc(p.platform)} · ${esc(listPriceText(p, true))}</span></span></a></li>`).join('');
   if (!html) html = `<li class="s-empty">No matches for “${esc(HDR.q)}” — try “PSN”, “Steam” or “Robux”.</li>`;
   ul.innerHTML = html;
 }
@@ -180,7 +180,7 @@ function footerHTML(){
         <div class="foot-col">
           <h4>Shop</h4>
           <ul>
-            ${DATA.CATS.filter(c=>!c.hidden).slice(0,7).map(c => `<li><a href="#/category/${c.slug}">${esc(c.name)}</a></li>`).join('')}
+            ${DATA.CATS.filter(c=>!c.hidden).slice(0,7).map(c => `<li><a href="${categoryHref(c)}">${esc(c.name)}</a></li>`).join('')}
             <li><a href="#/search?q=pubg">PUBG UC</a></li>
           </ul>
         </div>
@@ -221,13 +221,13 @@ function dealCard(d, idx){
   const save = v.p - d.sale;
   const end = dealEnd(idx, d.ends_h);
   return `<article class="deal-card reveal" data-end="${end}">
-    <a class="d-img" href="#/product/${p.id}" aria-label="${esc(p.name)}"><img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy"></a>
+    <a class="d-img" href="${productHref(p)}" aria-label="${esc(p.name)}"><img src="${productImage(p)}" alt="${esc(seoAlt(p))}" loading="lazy"></a>
     <div class="d-body">
       <div class="d-top">
         <span class="d-eyebrow">${esc(p.region)} · ${esc(p.platform)}</span>
         <span class="save">SAVE ${amt(save)}</span>
       </div>
-      <h4><a href="#/product/${p.id}">${esc(VLABEL(p, v))}</a></h4>
+      <h4><a href="${productHref(p)}">${esc(VLABEL(p, v))}</a></h4>
       <div class="d-sub">${esc(p.name)}</div>
       <div class="d-rate">${stars(5,12)} ${p.rc ? `<span>${p.rc} reviews</span>` : '<span>No reviews yet</span>'}</div>
       <div class="d-price"><b>${amt(d.sale)}</b> <s>${amt(v.p)}</s></div>
@@ -275,9 +275,9 @@ function exploreCol(catSlug){
   const prods = CATALOG().filter(p => p.cat === catSlug && !p.coming && !p.quote_only).slice(0, 4);
   if (!prods.length) return '';
   return `<div class="explore-col reveal">
-    <div class="e-head"><h4>${esc(c.name)}</h4><a href="#/category/${c.slug}">View all ${IC('arrowR',13)}</a></div>
-    ${prods.map(p => `<a class="explore-row" href="#/product/${p.id}">
-      <span class="er-img"><img src="${productImage(p)}" alt="" loading="lazy"></span>
+    <div class="e-head"><h4>${esc(c.name)}</h4><a href="${categoryHref(c)}">View all ${IC('arrowR',13)}</a></div>
+    ${prods.map(p => `<a class="explore-row" href="${productHref(p)}">
+      <span class="er-img"><img src="${productImage(p)}" alt="${esc(seoAlt(p))}" loading="lazy"></span>
       <span><b>${esc(p.name)}</b><span>${esc(c.name)}${p.rc ? ' · ' + p.rc + ' reviews' : ''}</span></span>
     </a>`).join('')}
   </div>`;
@@ -298,7 +298,7 @@ function cdPlatformMark(slug){
 }
 function cdCategoryTile(c){
   const n=CATALOG().filter(p=>p.cat===c.slug&&!p.coming).length;
-  return `<a class="cd-category-tile" href="#/category/${c.slug}">${c.image?`<img class="cd-category-image" src="${imageSrc(c.image)}" alt="">`:`<span class="cd-platform-logo cd-mark-${c.slug}">${cdPlatformMark(c.slug)}</span>`}<b>${esc(c.name)}</b></a>`;
+  return `<a class="cd-category-tile" href="${categoryHref(c)}">${c.image?`<img class="cd-category-image" src="${imageSrc(c.image)}" alt="${esc(categoryAlt(c))}">`:`<span class="cd-platform-logo cd-mark-${c.slug}">${cdPlatformMark(c.slug)}</span>`}<b>${esc(c.name)}</b></a>`;
 }
 function cdSlideTo(n){
   const slides=['codesdukaan-banner','codesdukaan-banner-1','codesdukaan-banner-2','codesdukaan-banner-3'];
@@ -321,7 +321,7 @@ function viewHome(){
   <main class="cd-home">
     <section class="cd-banner-section"><div class="wrap">
       <div class="cd-banner-slider">
-        <a class="cd-banner-link" href="#/category/playstation" aria-label="Shop gift cards"><img class="cd-banner-img" data-slide="0" src="${IMG['codesdukaan-banner']}" alt="All the gift cards at very low prices — shop now"></a>
+        <a class="cd-banner-link" href="${categoryHref(catOf('playstation'))}" aria-label="Shop gift cards"><img class="cd-banner-img" data-slide="0" src="${IMG['codesdukaan-banner']}" alt="All the gift cards at very low prices — shop now"></a>
         <div class="cd-slider-dots" role="group" aria-label="Choose banner slide">${[0,1,2,3].map(i=>`<button class="cd-slider-dot ${i===0?'is-current':''}" data-slide-to="${i}" aria-label="Slide ${i+1}" aria-pressed="${i===0?'true':'false'}"></button>`).join('')}</div>
       </div>
     </div></section>
@@ -336,16 +336,16 @@ function viewHome(){
       <div><span>${IC('headset',19)}</span><b>Real Support</b><small>Call or WhatsApp us</small></div>
     </div></div></section>
     <section class="cd-home-section"><div class="wrap">
-      <div class="cd-section-heading"><div><h2>Deals of the Day</h2><p>Limited-time prices on popular digital codes.</p></div><a href="#/category/playstation" class="cd-view-all">View products <span>→</span></a></div>
+      <div class="cd-section-heading"><div><h2>Deals of the Day</h2><p>Limited-time prices on popular digital codes.</p></div><a href="${categoryHref(catOf('playstation'))}" class="cd-view-all">View products <span>→</span></a></div>
       <div class="deals-grid cd-deals-grid">${DATA.DEALS.slice(0,4).map((d,i)=>dealCard(d,i)).join('')}</div>
     </div></section>
     <section class="cd-home-section cd-trending-section"><div class="wrap">
       <div class="cd-section-heading"><div><h2>Popular Products</h2><p>Customer favourites from CodesDukaan.</p></div><a href="#/search?q=" class="cd-view-all">Browse all <span>→</span></a></div>
-      <div class="cd-popular-grid">${trending.map(id=>{const p=byId(id);if(!p)return'';return `<a class="cd-popular-card" href="#/product/${p.id}"><img src="${productImage(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span><i>→</i></a>`}).join('')}</div>
+      <div class="cd-popular-grid">${trending.map(id=>{const p=byId(id);if(!p)return'';return `<a class="cd-popular-card" href="${productHref(p)}"><img src="${productImage(p)}" alt="${esc(seoAlt(p))}" loading="lazy"><span><b>${esc(p.name)}</b><small>${listPriceText(p)}</small></span><i>→</i></a>`}).join('')}</div>
     </div></section>
-    <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="#/category/playstation">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
+    <section class="cd-home-section"><div class="wrap"><div class="cd-promo-panel"><div><span class="cd-kicker">CodesDukaan · Since 2018</span><h2>Your digital codes,<br><em>delivered with care</em></h2><p>Gift cards, subscriptions, software keys and game top-ups — find your next favourite right here.</p><a class="cd-promo-button" href="${categoryHref(catOf('playstation'))}">Explore products <span>→</span></a></div><img src="${IMG['codesdukaan-logo']}" alt="CodesDukaan"></div></div></section>
   </main>`;
-  return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,after(){cdSliderBind();wireMagnetCategoryTiles();}};
+  return {name:'home',title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan',main,seo:{title:'CodesDukaan — Gift Cards & Digital Codes in Pakistan', custom:true},after(){cdSliderBind();wireMagnetCategoryTiles();}};
 }
 /* ---------------- CATEGORY ---------------- */
 let heartUid = 0;
@@ -378,22 +378,22 @@ function pcard(p){
       : `<div class="p-price"><span class="from">From</span><b>${amt(p.min)}</b><span class="to">– ${amt(p.max)}</span></div>`;
   })();
   return `<article class="pcard reveal" data-name="${esc(p.name.toLowerCase())}">
-    <a class="p-img" href="#/product/${p.id}">
-      <img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy">
+    <a class="p-img" href="${productHref(p)}">
+      <img src="${productImage(p)}" alt="${esc(seoAlt(p))}" loading="lazy">
       <span class="p-tag">${esc(p.coming ? 'Coming soon' : p.tag)}</span>
     </a>
     <button class="p-wish ${wish?'on':''}" data-act="wish" data-pid="${p.id}" aria-pressed="${wish}" aria-label="Wishlist — ${esc(p.name)}">${heartMarkup(16)}</button>
-    <a href="#/product/${p.id}"><div class="p-name">${esc(p.name)}</div></a>
+    <a href="${productHref(p)}"><div class="p-name">${esc(p.name)}</div></a>
     <div class="p-cat">${esc(cat ? cat.name : '')} ${p.rc ? `· ${stars(5,11)} ${p.rc}` : ''}</div>
     ${priceHTML}
-    <a class="p-cta" href="#/product/${p.id}">${p.coming ? 'Notify me' : p.quote_only ? 'Enquire' : 'Select options'} ${IC('arrowR',14)}</a>
+    <a class="p-cta" href="${productHref(p)}">${p.coming ? 'Notify me' : p.quote_only ? 'Enquire' : 'Select options'} ${IC('arrowR',14)}</a>
   </article>`;
 }
 function viewCategory(m){
   const slug = m[1];
-  const cat = catOf(slug);
+  const cat = findCategory(slug);
   if (!cat) return view404();
-  const prods = CATALOG().filter(p => p.cat === slug);
+  const prods = CATALOG().filter(p => p.cat === cat.slug);
   const main = `
   <div class="wrap">
     ${crumbs([{label:'Home', href:'#/'}, {label:cat.name}])}
@@ -412,7 +412,7 @@ function viewCategory(m){
     </div>
     <div id="cat-none" style="display:none" class="empty-wrap"><span class="ic-box">${IC('search',28)}</span><b>No products match</b><p>Try a different filter or browse another category.</p></div>
   </div>`;
-  return {name:'category', title: cat.name, main, after(){
+  return {name:'category', title: cat.name, main, category: cat, seo: categorySeo(cat), after(){
     const f = document.getElementById('cat-filter');
     if (f) f.addEventListener('input', () => {
       const q = f.value.trim().toLowerCase(); let visible = 0;
@@ -454,7 +454,7 @@ function wireMagnetCategoryTiles(){
 }
 
 function viewProduct(m){
-  const p = byId(m[1]);
+  const p = findProduct(m[1]);
   if (!p) return view404();
   const cat = catOf(p.cat);
   PSEL = {vid: null, qty: 1, expanded: false};
@@ -463,11 +463,11 @@ function viewProduct(m){
 
   const main = `
   <div class="wrap">
-    ${crumbs([{label:'Home', href:'#/'}, {label:cat.name, href:'#/category/'+cat.slug}, {label:p.name}])}
+    ${crumbs([{label:'Home', href:'#/'}, {label:cat.name, href:categoryHref(cat)}, {label:p.name}])}
     <div class="pp-top">
       <div class="pp-main">
         <div class="pp-head">
-          <div class="pp-thumb"><img src="${productImage(p)}" alt="${esc(p.name)}"></div>
+          <div class="pp-thumb"><img src="${productImage(p)}" alt="${esc(seoAlt(p))}"></div>
           <div class="pp-title">
             <h1>${esc(p.name)}</h1>
             <div class="pp-chips">
@@ -580,7 +580,7 @@ function viewProduct(m){
 
     ${relatedSection(p)}
   </div>`;
-  return {name:'product', title:p.name, main, seo: productSeo(p), after(){
+  return {name:'product', title:p.name, main, product: p, seo: productSeo(p), after(){
     const grid = document.getElementById('denom-grid');
     if (grid) grid.addEventListener('click', e => {
       const b = e.target.closest('.denom'); if (!b || b.classList.contains('oos')) return;
@@ -699,7 +699,7 @@ function selectVariant(p, vid){
     el.classList.toggle('sel', on); el.setAttribute('aria-checked', on ? 'true' : 'false');
   });
   const v = p.vars.find(x => x.id === vid);
-  const hero=document.querySelector('.pp-thumb img'); if(hero&&v) hero.src=imageSrc(vImage(p,v),p);
+  const hero=document.querySelector('.pp-thumb img'); if(hero&&v){ hero.src=imageSrc(vImage(p,v),p); hero.alt=variantAlt(p,v); }
   const st = document.getElementById('buy-status');
   if (st && v) st.innerHTML = buyStatusPriceHTML(p, v);
   const sel = document.getElementById('buy-selected');
@@ -742,9 +742,9 @@ function viewSearch(m, q){
     <div class="empty-wrap"><span class="ic-box">${IC('search',28)}</span><b>No results for “${esc(query)}”</b>
     <p>We add new codes every week. Ask us on WhatsApp and we'll try to source it for you.</p>
     <div class="tag-row"><a class="btn" href="${SITE.waLink}" target="_blank" rel="noopener">${IC('whatsapp',17)} Request a code</a><a class="btn btn-ghost" href="#/">Browse categories</a></div></div>` : `
-    <div class="cat-grid" style="margin-top:22px">${DATA.CATS.filter(c=>!c.hidden).map(c => `<a class="cat-tile" href="#/category/${c.slug}"><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small></a>`).join('')}</div>`}
+    <div class="cat-grid" style="margin-top:22px">${DATA.CATS.filter(c=>!c.hidden).map(c => `<a class="cat-tile" href="${categoryHref(c)}"><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small></a>`).join('')}</div>`}
   </div>`;
-  return {name:'search', title:'Search', main, after(){
+  return {name:'search', title:'Search', main, noindex:true, after(){
     const inp = document.getElementById('search-page-q');
     if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ go('/search?q=' + encodeURIComponent(inp.value.trim())); } });
   }};
@@ -764,7 +764,7 @@ function viewWishlist(){
     <p>Tap the heart on any product to keep it here for later.</p>
     <a class="btn" href="#/">Browse products ${IC('arrowR',16)}</a></div>`}
   </div>`;
-  return {name:'wishlist', title:'Wishlist', main};
+  return {name:'wishlist', title:'Wishlist', main, noindex:true};
 }
 
 /* ---------------- 404 ---------------- */
@@ -774,5 +774,5 @@ function view404(){
     <p>The page you're looking for doesn't exist in this demo. Head back to the store.</p>
     <a class="btn" href="#/">Back to home ${IC('arrowR',16)}</a>
   </div></div>`;
-  return {name:'404', title:'Not found', main};
+  return {name:'404', title:'Not found', main, noindex:true};
 }
