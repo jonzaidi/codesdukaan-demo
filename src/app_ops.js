@@ -505,6 +505,7 @@ function opsSidebar(activeTab){
     <div class="ops-sb-div"><span>Store</span></div>
     <nav class="ops-nav" aria-label="Store management">
       ${go('products', 'package', 'Products')}
+      ${go('media', 'image', 'Media')}
       ${go('keys', 'key', 'Licence keys')}
       ${go('approvals', 'shieldCheck', 'Approvals', badge(pendN))}
       ${go('customers', 'user', 'Customers')}
@@ -521,7 +522,7 @@ function opsSidebar(activeTab){
 }
 
 function opsSectionLabel(tab){
-  return { overview:'Overview', orders:'Orders', inventory:'Inventory', payments:'Payments', products:'Products', keys:'Licence keys', approvals:'Approvals', customers:'Customers', coupons:'Coupons', seo:'SEO', analytics:'Analytics', settings:'Settings' }[tab] || 'Overview';
+  return { overview:'Overview', orders:'Orders', inventory:'Inventory', payments:'Payments', products:'Products', media:'Media', keys:'Licence keys', approvals:'Approvals', customers:'Customers', coupons:'Coupons', seo:'SEO', analytics:'Analytics', settings:'Settings' }[tab] || 'Overview';
 }
 
 function opsTopBar(tab){
@@ -584,6 +585,7 @@ function opsShell(q){
   } else {
     const storeTabContent = {
       products: () => admProducts(),
+      media: () => admMedia(),
       keys: () => admKeys(q),
       approvals: () => admApprovals(),
       customers: () => admCustomers(),

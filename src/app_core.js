@@ -50,6 +50,7 @@ const IC = (() => {
     link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
     image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
     package:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
     ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
     tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
@@ -108,6 +109,8 @@ const defaultState = () => ({
   ratePKRtoUSD: 276,    // admin-configurable PKR per 1 USD (default demo rate)
   seo: null,             // global SEO settings — null = use defaults (tpl/OG defaults/robots/tracking ids)
   redirects: [],         // [{from, to, type:'product'|'category', at}] — old slugs kept as 301-style redirect records
+  media: [],             // admin-uploaded images [{key, name, dataUrl, title, alt, url, at}]
+  mediaMeta: {},          // built-in image overrides {IMG_KEY: {title, url, alt}}
   seeded: false,
 });
 let S = defaultState();
@@ -419,25 +422,59 @@ function productHref(p){ return '#/product/' + encodeURIComponent(effectiveProdu
 function categoryHref(c){ return '#/category/' + encodeURIComponent(effectiveCategorySlug(c)); }
 function productURL(p){ return SITE_BASE + '/products/' + effectiveProductSlug(p); }
 function categoryURL(c){ return SITE_BASE + '/categories/' + effectiveCategorySlug(c); }
-function cleanImageUrl(key){ return key ? SITE_BASE + '/images/' + encodeURIComponent(key) : ''; }
+function defaultMediaUrl(key){ return SITE_BASE + '/images/' + encodeURIComponent(key); }
+function mediaList(){ return Array.isArray(S.media) ? S.media : []; }
+function mediaItem(key){ return (key && key.startsWith('m-')) ? (mediaList().find(x => x.key === key) || null) : null; }
+function mediaDataUrl(key){
+  if (!key) return '';
+  if (key.startsWith('data:')) return key;
+  if (key.startsWith('m-')){ const it = mediaItem(key); return it ? it.dataUrl : ''; }
+  return IMG[key] || '';
+}
+function mediaMetaOf(key){
+  if (!key || key.startsWith('data:')) return null;
+  if (key.startsWith('m-')){
+    const it = mediaItem(key);
+    if (!it) return null;
+    return { key: it.key, title: it.title || it.name, alt: it.alt || '', url: it.url || defaultMediaUrl(it.key), at: it.at || null, isUpload: true, item: it };
+  }
+  const ov = (S.mediaMeta || {})[key] || {};
+  return { key, title: ov.title || key, alt: ov.alt || '', url: ov.url || defaultMediaUrl(key), at: null, isUpload: false };
+}
+function mediaUrl(key){ const m = mediaMetaOf(key); return m ? m.url : ''; }
+function mediaAltFor(key, fb){
+  const m = mediaMetaOf(key);
+  const a = m && m.alt;
+  return (typeof a === 'string' && a.trim()) ? a.trim() : (fb || '');
+}
+function cleanImageUrl(key){ const m = mediaMetaOf(key); return m ? m.url : (key ? defaultMediaUrl(key) : ''); }
 
 function variantAlt(p, v){
   if (!p || !v) return '';
   const ov = S.padmin && S.padmin[p.id] && S.padmin[p.id].seo;
   const a = ov && ov.alts && ov.alts[v.id];
   if (typeof a === 'string' && a.trim()) return a.trim();
+  const key = (S.padmin && S.padmin[p.id] && S.padmin[p.id].vimages || {})[v.id] || (p && p.vimages && p.vimages[v.id]) || '';
+  const alt = mediaAltFor(key, '');
+  if (alt && alt.trim()) return alt.trim();
   let label = typeof VLABEL === 'function' ? VLABEL(p, v) : (v.n || '');
   return label ? 'Artwork for ' + label : (p.name || '');
 }
 function seoAlt(p){
+  if (!p) return '';
   const ov = S.padmin && S.padmin[p.id] && S.padmin[p.id].seo;
   const s = ov && ov.alt;
-  return (typeof s === 'string' && s.trim()) ? s.trim() : (p ? p.name : '');
+  if (typeof s === 'string' && s.trim()) return s.trim();
+  const src = Object.prototype.hasOwnProperty.call(S.padmin?.[p.id] || {}, 'image') ? S.padmin[p.id].image : (p.image || p.img);
+  return mediaAltFor(src, p.name || '');
 }
 function categoryAlt(c){
+  if (!c) return '';
   const ov = S.cadmin && S.cadmin[c.slug];
   const s = ov && ov.seo && ov.seo.alt;
-  return (typeof s === 'string' && s.trim()) ? s.trim() : (c ? c.name : '');
+  if (typeof s === 'string' && s.trim()) return s.trim();
+  const img = c.image || (ov && ov.image) || '';
+  return mediaAltFor(img, c ? c.name : '');
 }
 
 function tplTitle(tpl, v){
