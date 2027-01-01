@@ -2008,6 +2008,26 @@ body.admin-mode .fab{display:none !important}
   .ops .ops-shell.sb-collapsed .ops-sb-foot:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
 }
 
+/* ---- viewport-contained shell + scrollable content column ----
+   The whole admin layout stays inside one screen: the shell is bounded to
+   the viewport and the main column scrolls itself. When the icon rail is
+   collapsed the main column is squeezed into a narrower column — before
+   this, the content could be pushed out of reach of a small screen.
+   The rail keeps overflow:visible so its tooltips still escape; the
+   ops-top bar keeps its sticky positioning inside the scroll column. */
+.ops .ops-shell{
+  height:100vh; height:100dvh; max-height:100vh; max-height:100dvh;
+  box-sizing:border-box; grid-template-rows:minmax(0,1fr);
+}
+.ops .ops-main{
+  min-width:0; min-height:0; overflow-x:hidden; overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:#2e2e2e transparent;
+}
+.ops .ops-main::-webkit-scrollbar{width:8px}
+.ops .ops-main::-webkit-scrollbar-track{background:transparent}
+.ops .ops-main::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:99px}
+
 /* ==========================================================================
    Frosted-glass cards (store) — subtle backdrop blur so the particle canvas
    behind the page glows softly through the cards instead of looking flat.
