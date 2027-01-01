@@ -427,7 +427,6 @@ function viewCheckout(){
 
       <aside class="co-summary">
         <h3>Order summary</h3>
-        <div class="co-items">${coItemsHTML(lines)}</div>
         ${couponBoxHTML()}
         <div class="co-totals-rows" style="margin-top:10px">
           <div class="t-row"><span>Subtotal</span><b>${amt(t.sub)}</b></div>
