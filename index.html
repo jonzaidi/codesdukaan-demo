@@ -2143,8 +2143,9 @@ body.admin-mode .fab{display:none !important}
 .media-meta-line{font-size:11.5px;color:#c8c4d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .media-card-body .btn{font-size:12px;padding:6px 10px;width:100%;justify-content:center}
 .media-actions{margin-top:auto;padding-top:4px}
-.media-edit-preview{display:grid;place-items:center;background:#0b0712;border:1px solid var(--line-soft);border-radius:var(--radius-md);max-height:260px;overflow:hidden;margin-bottom:14px}
-.media-edit-preview img{max-width:100%;max-height:250px;object-fit:contain}
+.media-field{margin-top:12px}
+.media-edit-preview{display:grid;place-items:center;background:#0b0712;border:1px solid var(--line-soft);border-radius:var(--radius-md);max-height:220px;overflow:hidden;margin-bottom:12px}
+.media-edit-preview img{max-width:100%;max-height:208px;object-fit:contain}
 .media-edit-preview img:not([src]), .media-edit-preview img[src=""]{display:none}
 @media(max-width:700px){.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-head{flex-direction:column;align-items:stretch}.media-head .tag-row{justify-content:stretch}.media-head .btn{width:100%}}
 </style>
@@ -6156,16 +6157,16 @@ function mediaEditModal(key){
       <div class="adm-modal">
         <h3 class="adm-mtitle">${isUpload ? 'Uploaded' : 'Built-in'} image</h3>
         <div class="media-edit-preview"><img src="${img}" alt="${esc(title)}"></div>
-        <div class="field" data-field-group="media">
+        <div class="media-field" data-field-group="media">
           <label class="field-label" for="media-title">Title</label>
           <input class="field" id="media-title" value="${esc(title)}" maxlength="120" placeholder="Image title">
         </div>
-        <div class="field" data-field-group="media">
+        <div class="media-field" data-field-group="media">
           <label class="field-label" for="media-url">Image URL</label>
           <input class="field" id="media-url" value="${esc(url)}" maxlength="300" spellcheck="false" placeholder="https://…/images/img.webp">
           <p class="muted" style="font-size:11.5px;margin:4px 0 0">Used in OG share cards, JSON-LD and copy actions.</p>
         </div>
-        <div class="field" data-field-group="media">
+        <div class="media-field" data-field-group="media">
           <label class="field-label" for="media-alt">Alt text <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(SEO)</span></label>
           <input class="field" id="media-alt" value="${esc(alt)}" maxlength="200" placeholder="What the image shows — used for search engines and screen readers">
           <p class="muted" style="font-size:11.5px;margin:4px 0 0">Shown on the storefront for products and categories using this image.</p>

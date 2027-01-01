@@ -1296,16 +1296,16 @@ function mediaEditModal(key){
       <div class="adm-modal">
         <h3 class="adm-mtitle">${isUpload ? 'Uploaded' : 'Built-in'} image</h3>
         <div class="media-edit-preview"><img src="${img}" alt="${esc(title)}"></div>
-        <div class="field" data-field-group="media">
+        <div class="media-field" data-field-group="media">
           <label class="field-label" for="media-title">Title</label>
           <input class="field" id="media-title" value="${esc(title)}" maxlength="120" placeholder="Image title">
         </div>
-        <div class="field" data-field-group="media">
+        <div class="media-field" data-field-group="media">
           <label class="field-label" for="media-url">Image URL</label>
           <input class="field" id="media-url" value="${esc(url)}" maxlength="300" spellcheck="false" placeholder="https://…/images/img.webp">
           <p class="muted" style="font-size:11.5px;margin:4px 0 0">Used in OG share cards, JSON-LD and copy actions.</p>
         </div>
-        <div class="field" data-field-group="media">
+        <div class="media-field" data-field-group="media">
           <label class="field-label" for="media-alt">Alt text <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(SEO)</span></label>
           <input class="field" id="media-alt" value="${esc(alt)}" maxlength="200" placeholder="What the image shows — used for search engines and screen readers">
           <p class="muted" style="font-size:11.5px;margin:4px 0 0">Shown on the storefront for products and categories using this image.</p>
